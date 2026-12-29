@@ -48,6 +48,7 @@ Module
     - game_notifications
     - game_highscore
     - game_social
+    - game_guild
     - game_blessing
     - game_store
     - game_quickloot

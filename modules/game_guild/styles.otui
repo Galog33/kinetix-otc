@@ -1,0 +1,1652 @@
+// Guild window. The official client has none (guilds are run on the website): the layout is ours, with its components.
+
+GuildButtonIcon < UIWidget
+  anchors.centerIn: parent
+  image-source: /images/game/battle/icon-battlelist-own-guild
+  image-auto-resize: true
+  phantom: true
+
+GuildButton < TibiaButton
+  width: $button-width-wider
+
+GuildSection < TibiaFrame2PixelUpFilledWithCaption
+
+GuildInfo < TibiaTextWrap
+  phantom: true
+
+// over an empty table, whose id it has with "Empty" at the end
+GuildEmpty < TibiaText
+  text-align: center
+  color: $text-disabled
+  height: 16
+  phantom: true
+
+GuildOnlineCell < TibiaTableCell
+  color: $text-vip-online
+
+  $checked:
+    color: $text-vip-online
+
+GuildEmblemCell < TibiaTableCell
+  TibiaGuildEmblemSmall
+    id: emblem
+    anchors.centerIn: parent
+    phantom: true
+
+GuildPageButton < TibiaButton
+  size: 20 20
+
+  $pressed:
+    icon-offset: 1 1
+
+GuildPager < UIWidget
+  size: 172 20
+  visible: false
+
+  GuildPageButton
+    id: first
+    anchors.left: parent.left
+    anchors.top: parent.top
+    icon: /images/icons/icon-arrowskip
+    $disabled:
+      icon: /images/icons/icon-arrowskip-disabled
+
+  GuildPageButton
+    id: back
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 25
+    icon: /images/icons/icon-arrow
+    $disabled:
+      icon: /images/icons/icon-arrow-disabled
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 47
+    size: 78 20
+    text-align: center
+
+  GuildPageButton
+    id: forward
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 127
+    icon: /images/icons/icon-arrow-right
+    $disabled:
+      icon: /images/icons/icon-arrow-right-disabled
+
+  GuildPageButton
+    id: last
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 152
+    icon: /images/icons/icon-arrowskip-right
+    $disabled:
+      icon: /images/icons/icon-arrowskip-right-disabled
+
+GuildTab < UIWidget
+  anchors.fill: parent
+
+GuildWindow < TibiaMainDialog
+  id: guildWindow
+  !text: tr('Guild')
+  size: 780 560
+
+  TibiaDialogTabBar
+    id: guestBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    compact-style: true
+    active-tab-width: 180
+    button-text-x-offset: 27
+    visible: false
+
+  TibiaDialogTabBar
+    id: memberBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    compact-style: true
+    active-tab-width: 180
+    button-text-x-offset: 27
+    visible: false
+
+  UIWidget
+    id: content
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 46
+    margin-bottom: 42
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaTextPositive
+    id: positive
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-right: 10
+    height: 16
+    visible: false
+
+  TibiaTextError
+    id: negative
+    anchors.left: parent.left
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-right: 10
+    height: 16
+    visible: false
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Close')
+
+// without a guild ----------------------------------------------------------------------------------------------------
+
+GuildHomeTab < GuildTab
+  GuildInfo
+    id: info
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 30
+
+  GuildSection
+    id: invitationsBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 36
+    height: 200
+    !text: tr('Invitations')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('No guild has invited you.')
+
+    GuildButton
+      id: acceptButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Join Guild')
+
+    GuildButton
+      id: declineButton
+      anchors.left: acceptButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Decline')
+
+    GuildButton
+      id: viewButton
+      anchors.left: declineButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('View Guild')
+
+  GuildSection
+    id: applicationsBox
+    anchors.top: invitationsBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    !text: tr('Your Applications')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('You have not applied to a guild.')
+
+    GuildButton
+      id: withdrawButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Withdraw')
+
+    GuildButton
+      id: viewButton
+      anchors.left: withdrawButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('View Guild')
+
+GuildFoundTab < GuildTab
+  GuildSection
+    id: form
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 450
+    !text: tr('New Guild')
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 27 0 0 10
+      size: 80 16
+      !text: tr('Name:')
+
+    TibiaTextField
+      id: name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 25 10 0 95
+      height: $button-height-default
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 56 0 0 10
+      size: 80 16
+      !text: tr('Emblem:')
+
+    TibiaGuildEmblem
+      id: emblem
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 54 0 0 95
+
+    GuildButton
+      id: emblemButton
+      anchors.left: emblem.right
+      anchors.verticalCenter: emblem.verticalCenter
+      margin-left: 10
+      !text: tr('Choose Emblem')
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 114 0 0 10
+      size: 300 16
+      !text: tr('Message for the members:')
+
+    TibiaTextArea
+      id: motto
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 132 10 0 10
+      height: 90
+
+    TibiaText
+      anchors.top: motto.bottom
+      anchors.left: parent.left
+      margin: 8 0 0 10
+      size: 300 16
+      !text: tr('Description for everyone:')
+
+    TibiaTextArea
+      id: description
+      anchors.top: motto.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 26 10 10 10
+
+  GuildSection
+    id: needs
+    anchors.top: parent.top
+    anchors.left: form.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    margin-bottom: 30
+    !text: tr('Requirements')
+
+    UIWidget
+      id: list
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 26 10 0 10
+      height: 90
+      layout:
+        type: verticalBox
+        spacing: 4
+
+    GuildInfo
+      id: info
+      anchors.top: list.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 8 10 10 10
+
+  TibiaButtonGold
+    id: foundButton
+    anchors.left: form.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Found Guild')
+
+GuildNeedRow < UIWidget
+  height: 16
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    image-auto-resize: true
+    phantom: true
+
+  TibiaTextElide
+    id: label
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 18
+    height: 16
+
+// all guilds ---------------------------------------------------------------------------------------------------------
+
+GuildSearchTab < GuildTab
+  TibiaTextSearchField
+    id: search
+    anchors.top: parent.top
+    anchors.left: parent.left
+    width: 260
+
+  TibiaTextCheckBox
+    id: open
+    anchors.left: search.right
+    anchors.verticalCenter: search.verticalCenter
+    margin-left: 15
+    width: 280
+    !text: tr('Only guilds that accept applications')
+
+  TibiaText
+    id: total
+    anchors.right: parent.right
+    anchors.verticalCenter: search.verticalCenter
+    size: 150 16
+    text-align: right
+
+  TibiaTableView
+    id: table
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 27
+    margin-bottom: 27
+
+  GuildEmpty
+    id: tableEmpty
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: table.verticalCenter
+    !text: tr('There are no such guilds.')
+
+  GuildButton
+    id: viewButton
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    !text: tr('View Guild')
+
+  GuildButton
+    id: applyButton
+    anchors.left: viewButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Apply to Guild')
+
+  GuildButton
+    id: warButton
+    anchors.left: applyButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Declare War')
+
+  GuildPager
+    id: pager
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+// my guild -----------------------------------------------------------------------------------------------------------
+
+GuildOverviewTab < GuildTab
+  TibiaFrame2PixelUpFilled
+    id: head
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 66
+
+    TibiaGuildEmblem
+      id: emblem
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 8 0 0 8
+
+    TibiaTextWhiteCaption
+      id: name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 8 0 0 70
+      size: 360 16
+
+    TibiaKeyValueRowLayout
+      id: leader
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 26 0 0 70
+      width: 360
+      !key: tr('Leader:')
+
+    TibiaKeyValueRowLayout
+      id: hall
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 42 0 0 70
+      width: 360
+      !key: tr('Guildhall:')
+
+    TibiaKeyValueRowLayout
+      id: founded
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin: 10 8 0 0
+      width: 290
+      !key: tr('Founded:')
+
+    TibiaKeyValueRowLayout
+      id: size
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin: 26 8 0 0
+      width: 290
+      !key: tr('Members:')
+
+    TibiaKeyValueRowLayout
+      id: status
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin: 42 8 0 0
+      width: 290
+      !key: tr('Status:')
+
+  GuildSection
+    id: mottoBox
+    anchors.top: head.bottom
+    anchors.left: parent.left
+    margin-top: 7
+    size: 440 165
+    !text: tr('Message for the Members')
+
+    TibiaReadOnlyTextArea
+      id: text
+      anchors.fill: parent
+      margin: 24 7 7 7
+
+  GuildSection
+    id: descriptionBox
+    anchors.top: mottoBox.bottom
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 440
+    !text: tr('Description')
+
+    TibiaReadOnlyTextArea
+      id: text
+      anchors.fill: parent
+      margin: 24 7 7 7
+
+  GuildSection
+    id: seatBox
+    anchors.top: head.bottom
+    anchors.left: mottoBox.right
+    anchors.right: parent.right
+    margin-top: 7
+    margin-left: 7
+    height: 165
+    !text: tr('Your Membership')
+
+    TibiaKeyValueRowLayout
+      id: rank
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 27 10 0 10
+      key-width: 110
+      !key: tr('Rank:')
+
+    TibiaKeyValueRowLayout
+      id: honour
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 44 10 0 10
+      key-width: 110
+      !key: tr('Title:')
+
+    TibiaKeyValueRowLayout
+      id: joined
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 61 10 0 10
+      key-width: 110
+      !key: tr('Member since:')
+
+    TibiaKeyValueRowLayout
+      id: bank
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 78 10 0 10
+      key-width: 110
+      value-fill: false
+      !key: tr('Guild bank:')
+
+    TibiaKeyValueRowLayout
+      id: wars
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 95 10 0 10
+      key-width: 110
+      !key: tr('Guild wars:')
+
+    TibiaKeyValueRowLayout
+      id: candidates
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 112 10 0 10
+      key-width: 110
+      !key: tr('Applications:')
+
+    GuildButton
+      id: leaveButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+      !text: tr('Leave Guild')
+
+  GuildSection
+    id: standingBox
+    anchors.top: seatBox.bottom
+    anchors.left: mottoBox.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    margin-left: 7
+    !text: tr('Leadership')
+
+    GuildInfo
+      id: info
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 26 10 34 10
+
+    TibiaComboBox
+      id: vices
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: 180
+      visible: false
+
+    TibiaButton
+      id: voteButton
+      anchors.left: vices.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-broad
+      visible: false
+      !text: tr('Vote')
+
+GuildMembersTab < GuildTab
+  TibiaTextSearchField
+    id: search
+    anchors.top: parent.top
+    anchors.left: parent.left
+    width: 260
+
+  TibiaText
+    id: total
+    anchors.right: parent.right
+    anchors.verticalCenter: search.verticalCenter
+    size: 200 16
+    text-align: right
+
+  TibiaTableView
+    id: table
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 27
+    margin-bottom: 27
+
+  GuildEmpty
+    id: tableEmpty
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: table.verticalCenter
+    !text: tr('No member has this name.')
+
+  GuildButton
+    id: rankButton
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    !text: tr('Change Rank')
+
+  GuildButton
+    id: titleButton
+    anchors.left: rankButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Change Title')
+
+  GuildButton
+    id: excludeButton
+    anchors.left: titleButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Exclude')
+
+  GuildButton
+    id: leaderButton
+    anchors.left: excludeButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    width: $button-width-widest
+    !text: tr('Pass Leadership')
+
+  GuildPager
+    id: pager
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+GuildCandidatesTab < GuildTab
+  GuildSection
+    id: invitationsBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 190
+    !text: tr('Invited Characters')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Nobody is invited.')
+
+    TibiaTextField
+      id: name
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      size: 200 20
+      !placeholder: tr('Name of the character')
+
+    GuildButton
+      id: inviteButton
+      anchors.left: name.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Invite')
+
+    GuildButton
+      id: cancelButton
+      anchors.left: inviteButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-widest
+      !text: tr('Cancel Invitation')
+
+    GuildPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+  GuildSection
+    id: applicationsBox
+    anchors.top: invitationsBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    !text: tr('Applications')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 90 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Nobody has applied.')
+
+    TibiaReadOnlyTextArea
+      id: message
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 34 7
+      height: 50
+
+    GuildButton
+      id: acceptButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Accept')
+
+    GuildButton
+      id: rejectButton
+      anchors.left: acceptButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Reject')
+
+    GuildPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+GuildRanksTab < GuildTab
+  GuildInfo
+    id: info
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 42
+
+  TibiaTableView
+    id: table
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 48
+    margin-bottom: 27
+
+  GuildButton
+    id: addButton
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    !text: tr('Add Rank')
+
+  GuildButton
+    id: renameButton
+    anchors.left: addButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Rename')
+
+  GuildButton
+    id: upButton
+    anchors.left: renameButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Move Up')
+
+  GuildButton
+    id: downButton
+    anchors.left: upButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Move Down')
+
+  GuildButton
+    id: removeButton
+    anchors.left: downButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Remove')
+
+GuildBankTab < GuildTab
+  GuildSection
+    id: bankBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 84
+    !text: tr('Guild Bank Account')
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 28 0 0 10
+      size: 140 16
+      !text: tr('Balance of the guild:')
+
+    TibiaCurrencyView
+      id: guildGold
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 26 0 0 155
+      width: 170
+      icon-id: GoldCoin
+      right-aligned: true
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 28 0 0 350
+      size: 140 16
+      !text: tr('Your bank balance:')
+
+    TibiaCurrencyView
+      id: ownGold
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 26 0 0 495
+      width: 170
+      icon-id: GoldCoin
+      right-aligned: true
+
+    TibiaText
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 57 0 0 10
+      size: 140 16
+      !text: tr('Amount:')
+
+    TibiaTextField
+      id: amount
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 55 0 0 155
+      size: 170 20
+
+    GuildButton
+      id: depositButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 55 0 0 350
+      !text: tr('Deposit')
+
+    GuildButton
+      id: withdrawButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 55 0 0 465
+      !text: tr('Withdraw Gold')
+
+  GuildSection
+    id: newsBox
+    anchors.top: bankBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    !text: tr('Guild Log')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Nothing has happened yet.')
+
+    TibiaTextCaption
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 9 10
+      size: 400 16
+      !text: tr('The log goes back 30 days.')
+
+    GuildPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+GuildWarsTab < GuildTab
+  GuildSection
+    id: warsBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 150
+    !text: tr('Current Guild Wars')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Your guild is not at war.')
+
+    GuildButton
+      id: declareButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Declare War')
+
+    GuildButton
+      id: viewButton
+      anchors.left: declareButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('View Guild')
+
+    GuildButton
+      id: surrenderButton
+      anchors.left: viewButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Surrender')
+
+  GuildSection
+    id: offersBox
+    anchors.top: warsBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 7
+    height: 150
+    !text: tr('Declarations of War')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('There are no declarations of war.')
+
+    GuildButton
+      id: acceptButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Accept')
+
+    GuildButton
+      id: termsButton
+      anchors.left: acceptButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Other Terms')
+
+    GuildButton
+      id: refuseButton
+      anchors.left: termsButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Reject')
+
+    GuildButton
+      id: cancelButton
+      anchors.left: refuseButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('Cancel War')
+
+    TibiaTextElide
+      id: comment
+      anchors.left: cancelButton.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 10 9 10
+      height: 16
+
+  GuildSection
+    id: pastBox
+    anchors.top: offersBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    !text: tr('Past Guild Wars')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 7 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Your guild has not been at war.')
+
+    GuildPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+GuildSettingsTab < GuildTab
+  GuildSection
+    id: mottoBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 440 170
+    !text: tr('Message for the Members')
+
+    TibiaTextArea
+      id: text
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildButton
+      id: saveButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+      !text: tr('Save')
+
+    TibiaTextCaption
+      id: count
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 9 10
+      size: 150 16
+
+  GuildSection
+    id: descriptionBox
+    anchors.top: mottoBox.bottom
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 440
+    !text: tr('Description')
+
+    TibiaTextArea
+      id: text
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildButton
+      id: saveButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+      !text: tr('Save')
+
+    TibiaTextCaption
+      id: count
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 9 10
+      size: 150 16
+
+  GuildSection
+    id: emblemBox
+    anchors.top: parent.top
+    anchors.left: mottoBox.right
+    anchors.right: parent.right
+    margin-left: 7
+    height: 90
+    !text: tr('Emblem')
+
+    TibiaGuildEmblem
+      id: emblem
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 28 0 0 10
+
+    GuildButton
+      id: emblemButton
+      anchors.left: emblem.right
+      anchors.verticalCenter: emblem.verticalCenter
+      margin-left: 10
+      !text: tr('Choose Emblem')
+
+  GuildSection
+    id: applicationsBox
+    anchors.top: emblemBox.bottom
+    anchors.left: mottoBox.right
+    anchors.right: parent.right
+    margin-top: 7
+    margin-left: 7
+    height: 108
+    !text: tr('Applications')
+
+    TibiaTextCheckBox
+      id: takes
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 28 10 0 10
+      !text: tr('Players may apply to the guild')
+
+    GuildInfo
+      id: info
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 48 10 7 10
+
+  GuildSection
+    id: endBox
+    anchors.top: applicationsBox.bottom
+    anchors.left: mottoBox.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    margin-left: 7
+    !text: tr('Leadership')
+
+    GuildInfo
+      id: info
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 26 10 34 10
+
+    GuildButton
+      id: leaderButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-widest
+      !text: tr('Pass Leadership')
+
+    GuildButton
+      id: disbandButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+      width: $button-width-widest
+      !text: tr('Disband Guild')
+
+// dialogs ------------------------------------------------------------------------------------------------------------
+
+GuildDialog < TibiaMainDialog
+  TibiaHorizontalSeparator
+    id: line
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaButton
+    id: cancelButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Cancel')
+
+  TibiaButton
+    id: okButton
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 10
+    !text: tr('Ok')
+
+GuildChoiceDialog < GuildDialog
+  size: 340 150
+
+  GuildInfo
+    id: label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 30
+
+  TibiaComboBox
+    id: choice
+    anchors.top: label.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+GuildTextDialog < GuildDialog
+  size: 400 240
+
+  GuildInfo
+    id: label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 42
+
+  TibiaTextArea
+    id: field
+    anchors.top: label.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 5
+    margin-bottom: 42
+
+GuildEmblemButton < TibiaButton
+  size: 58 58
+  text-elide: false
+
+  TibiaGuildEmblem
+    id: emblem
+    anchors.centerIn: parent
+    phantom: true
+
+GuildSymbolButton < TibiaButton
+  size: 38 38
+  text-elide: false
+
+  TibiaGuildEmblemSymbol
+    id: symbol
+    anchors.centerIn: parent
+
+GuildEmblemDialog < GuildDialog
+  !text: tr('Choose Emblem')
+  size: 568 478
+
+  GuildSection
+    id: patterns
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 268 146
+    !text: tr('Pattern')
+
+    UIWidget
+      id: list
+      anchors.fill: parent
+      margin: 23 7 7 11
+      layout:
+        type: grid
+        cell-size: 58 58
+        cell-spacing: 4
+        num-columns: 4
+
+  GuildSection
+    id: look
+    anchors.top: parent.top
+    anchors.left: patterns.right
+    anchors.right: parent.right
+    margin-left: 7
+    height: 146
+    !text: tr('Preview')
+
+  TibiaGuildEmblem
+    id: preview
+    anchors.horizontalCenter: look.horizontalCenter
+    anchors.verticalCenter: look.verticalCenter
+    margin-top: 8
+
+  TibiaGuildEmblemSmall
+    id: previewSmall
+    anchors.left: preview.right
+    anchors.bottom: preview.bottom
+    margin-left: 15
+
+  GuildSection
+    id: firstColor
+    anchors.top: patterns.bottom
+    anchors.left: parent.left
+    margin-top: 7
+    size: 265 122
+    !text: tr('First Color')
+
+    TibiaColorSelectionGrid
+      id: grid
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 24 0 0 9
+
+  GuildSection
+    id: secondColor
+    anchors.top: patterns.bottom
+    anchors.right: parent.right
+    margin-top: 7
+    size: 265 122
+    !text: tr('Second Color')
+
+    TibiaColorSelectionGrid
+      id: grid
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 24 0 0 9
+
+  GuildSection
+    id: symbols
+    anchors.top: firstColor.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 7
+    height: 109
+    !text: tr('Symbol')
+
+    TibiaScrollView
+      id: list
+      anchors.fill: parent
+      margin: 23 7 7 7
+      layout:
+        type: grid
+        cell-size: 38 38
+        cell-spacing: 1
+        num-columns: 13
+
+GuildPageDialog < TibiaMainDialog
+  size: 620 560
+
+  TibiaFrame2PixelUpFilled
+    id: head
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 66
+
+  TibiaGuildEmblem
+    id: emblem
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 8 0 0 8
+
+  TibiaTextWhiteCaption
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 8 0 0 70
+    size: 250 16
+
+  TibiaKeyValueRowLayout
+    id: leader
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 26 0 0 70
+    width: 250
+    !key: tr('Leader:')
+
+  TibiaKeyValueRowLayout
+    id: hall
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 42 0 0 70
+    width: 250
+    !key: tr('Guildhall:')
+
+  TibiaKeyValueRowLayout
+    id: founded
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 10 8 0 0
+    width: 250
+    !key: tr('Founded:')
+
+  TibiaKeyValueRowLayout
+    id: size
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 26 8 0 0
+    width: 250
+    !key: tr('Members:')
+
+  TibiaKeyValueRowLayout
+    id: status
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 42 8 0 0
+    width: 250
+    !key: tr('Status:')
+
+  TibiaReadOnlyTextArea
+    id: description
+    anchors.top: head.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 7
+    height: 90
+
+  TibiaTableView
+    id: wars
+    anchors.top: description.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 7
+    height: 84
+
+  GuildEmpty
+    id: warsEmpty
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: wars.verticalCenter
+    margin-top: 8
+    !text: tr('This guild is not at war.')
+
+  TibiaTableView
+    id: members
+    anchors.top: wars.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    margin-bottom: 42
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  GuildButton
+    id: applyButton
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    !text: tr('Apply to Guild')
+
+  GuildPager
+    id: pager
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+
+  TibiaButton
+    id: cancelButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Close')
+
+GuildWarDialog < GuildDialog
+  size: 480 376
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2
+    size: 150 16
+    !text: tr('Opponent:')
+
+  TibiaTextField
+    id: enemy
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-left: 155
+    size: 200 20
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 29
+    size: 150 16
+    !text: tr('Duration:')
+
+  TibiaSpinBox
+    id: days
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 27
+    margin-left: 155
+    width: $spinbox-width
+
+  TibiaTextCaption
+    id: daysHint
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 29
+    margin-left: 295
+    height: 16
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 56
+    size: 150 16
+    !text: tr('Kill Limit:')
+
+  TibiaSpinBox
+    id: kills
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 54
+    margin-left: 155
+    width: $spinbox-width
+
+  TibiaTextCaption
+    id: killsHint
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 56
+    margin-left: 295
+    height: 16
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 83
+    size: 150 16
+    !text: tr('Fee of your guild:')
+
+  TibiaTextField
+    id: fee
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 81
+    margin-left: 155
+    size: 130 20
+
+  TibiaTextCaption
+    id: feeHint
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 83
+    margin-left: 295
+    height: 16
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 110
+    size: 150 16
+    !text: tr('Fee of the opponent:')
+
+  TibiaTextField
+    id: enemyFee
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 108
+    margin-left: 155
+    size: 130 20
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 137
+    size: 300 16
+    !text: tr('Comment:')
+
+  TibiaTextArea
+    id: comment
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 155
+    height: 80
+
+  GuildInfo
+    id: note
+    anchors.top: comment.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 68

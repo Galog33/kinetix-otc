@@ -1,0 +1,37 @@
+// Design system: emblema de guilda. O cliente oficial nao tem este controle (as guildas ficam no site), entao o desenho
+// e nosso: um escudo quadrado com um padrao de duas cores de roupa e um simbolo oficial no meio.
+//
+// Uso: `TibiaGuildEmblem` (50x50) ou `TibiaGuildEmblemSmall` (26x26, linhas de lista) e `setEmblem(numero)` no Lua.
+// O numero e o do servidor: padrao, cor, cor e simbolo, um byte cada; 0 mostra o escudo vazio.
+// Logica, padroes e simbolos: modules/corelib/ui/uiguildemblem.lua.
+
+TibiaGuildEmblemSymbol < UIWidget
+  __class: UIGuildEmblemSymbol
+  size: 32 32
+  image-smooth: true
+  phantom: true
+
+TibiaGuildEmblem < UIWidget
+  __class: UIGuildEmblem
+  size: 50 50
+  image-source: /images/ui/backdrop-dark-grey
+  image-repeated: true
+  focusable: false
+
+  UIWidget
+    id: field
+    anchors.fill: parent
+    margin: 1
+    phantom: true
+
+  TibiaGuildEmblemSymbol
+    id: symbol
+    anchors.centerIn: parent
+
+  TibiaFrame1PixelDown
+    id: frame
+    anchors.fill: parent
+    phantom: true
+
+TibiaGuildEmblemSmall < TibiaGuildEmblem
+  size: 26 26

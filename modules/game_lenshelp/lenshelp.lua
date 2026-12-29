@@ -87,6 +87,7 @@ LensHelpWidgets = {
     CyclopediaButton = { SHORTCUTS, "buttonbar_lenshelp_cyclopedia" },
     preyButton = { SHORTCUTS, "buttonbar_lenshelp_prey_window" },
     socialButton = { SHORTCUTS, "buttonbar_lenshelp_social" },
+    guildButton = { SHORTCUTS, "buttonbar_lenshelp_guild" },
     ForgeButton = { SHORTCUTS, "buttonbar_lenshelp_exaltation_forge" },
     bosstiary = { SHORTCUTS, "buttonbar_lenshelp_bosstiary" },
     bossSlot = { SHORTCUTS, "buttonbar_lenshelp_bossslots" },
@@ -143,6 +144,9 @@ local function translated(key)
     end
     return tr(english)
 end
+
+-- the official client has no guild window, so its button has no text there
+LensHelpTexts["buttonbar_lenshelp_guild"] = "Click on this button to open the Guild dialog. There you can found a guild, look for one or, as a member, see and manage your own: its members, ranks, bank account and guild wars."
 
 -- caption and plain text of an entry { captionKey, textKey }
 function lensHelpText(entry)

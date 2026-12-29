@@ -40,6 +40,7 @@ local SHORTCUTS = {
         local forge = modules.game_forge and modules.game_forge.ForgeController
         if forge then forge:toggle() end
     end },
+    { 'Dialogs', 'Open Guild', '', '', open('game_guild', 'toggle') },
     { 'Dialogs', 'Open Options', '', '', open('client_options', 'toggle') },
     { 'Dialogs', 'Open Options - Custom Hotkeys', 'Ctrl+K', 'Ctrl+K', open('client_options', 'openCustomHotkeys') },
     { 'Dialogs', 'Open Prey Dialog', 'Ctrl+Y', 'Ctrl+Y', open('game_prey', 'toggle') },

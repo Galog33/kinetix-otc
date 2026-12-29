@@ -13,6 +13,7 @@ LensHelpLocalizedTexts.pt = {
     ["bestiary_tracker_widget_lenshelp_caption"] = "Rastreador do Bestiário",
     ["bosstracker_lenshelp"] = "Veja aqui quanto tempo falta para poder enfrentar de novo um determinado boss. Você pode buscar bosses ou ordenar a lista por nome ou por tempo de espera.",
     ["bosstracker_lenshelp_caption"] = "Esperas de boss",
+    ["buttonbar_lenshelp_guild"] = "Clique neste botão para abrir a janela da Guilda. Nela você pode fundar uma guilda, procurar uma ou, se já é membro, ver e cuidar da sua: membros, cargos, conta no banco e guerras.",
     ["buttonbar_lenshelp_analytics"] = "Clique neste botão para abrir as janelas dos analisadores. Elas mostram várias estatísticas interessantes sobre a sua caça.",
     ["buttonbar_lenshelp_battle"] = "A lista de batalha mostra todos os personagens e monstros que estão ao alcance de batalha. Use esta janela para escolher quem atacar.",
     ["buttonbar_lenshelp_bossslots"] = "Este botão abre a janela dos slots de boss. Nela você vê o boss com bônus do dia e escolhe os bosses dos slots que já liberou.",

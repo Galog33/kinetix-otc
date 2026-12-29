@@ -1,0 +1,8 @@
+Module
+  name: game_guild
+  description: Guild window (found, join, manage, bank and wars)
+  author: Kinetix
+  sandboxed: true
+  scripts: [ data, protocol, state, widgets, dialogs, guild, tab_home, tab_found, tab_search, tab_overview, tab_members, tab_candidates, tab_ranks, tab_bank, tab_wars, tab_settings ]
+  @onLoad: init()
+  @onUnload: terminate()
