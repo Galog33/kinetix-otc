@@ -36,7 +36,7 @@ on:
   merge_group:
   push:
     branches:
-      - main
+      - client-main
     paths:
       - "src/**"
       - "tests/**"

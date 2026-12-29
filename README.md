@@ -21,8 +21,21 @@ Cliente alternativo de Tibia para OTServ, com as janelas do jogo refeitas para f
 
 Capturas do próprio cliente, tiradas pela suíte de testes offline.
 
+## Independent fork
+
+This repository is the online source code backup for our independent Kinetix development. The default development branch is `client-main`, the local remote for this fork is `online-source-code-backup-client`, and the original project by [Lucas Giovanni](https://github.com/lucasgiovannibr/kinetix-otc) is available as `upstream`.
+
+```sh
+git clone --branch client-main --origin online-source-code-backup-client https://github.com/Galog33/kinetix-otc.git
+cd kinetix-otc
+git remote add upstream https://github.com/lucasgiovannibr/kinetix-otc.git
+```
+
+We develop locally and publish explicit source code checkpoints with `git push online-source-code-backup-client client-main`. Upstream updates are integrated deliberately. The existing `main` branch preserves a separate upstream snapshot.
+
 ## Sumário
 
+- [Independent fork](#independent-fork)
 - [Site do projeto](#site-do-projeto)
 - [O que este fork tem](#o-que-este-fork-tem)
 - [Começo rápido](#começo-rápido)
@@ -92,7 +105,7 @@ O estado de cada sistema, inclusive o que ainda não funciona, está no [site do
 1. Clone o repositório:
 
    ```powershell
-   git clone https://github.com/lucasgiovannibr/kinetix-otc.git
+   git clone --branch client-main --origin online-source-code-backup-client https://github.com/Galog33/kinetix-otc.git
    ```
 
 2. [Compile o cliente](#compilação). O repositório não inclui executável.
