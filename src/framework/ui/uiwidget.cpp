@@ -219,8 +219,9 @@ void UIWidget::drawChildren(const Rect& visibleRect, const DrawPoolType drawPane
     }
 }
 
-void UIWidget::addChild(const UIWidgetPtr& child)
+void UIWidget::addChild(const UIWidgetPtr& newChild)
 {
+    const UIWidgetPtr child = newChild;
     if (!child) {
         g_logger.traceWarning("attempt to add a null child into a UIWidget");
         return;
@@ -235,6 +236,11 @@ void UIWidget::addChild(const UIWidgetPtr& child)
         g_logger.traceWarning("attempt to add a child again into a UIWidget");
         return;
     }
+
+    // Detach first. Removing the child from its previous parent invalidates its
+    // cached index, so assigning the new index before removal corrupts both lists.
+    if (const auto oldParent = child->getParent(); oldParent && oldParent.get() != this)
+        oldParent->removeChild(child);
 
     const auto& oldLastChild = getLastChild();
 
@@ -276,8 +282,9 @@ void UIWidget::addChild(const UIWidgetPtr& child)
     g_ui.onWidgetAppear(child);
 }
 
-void UIWidget::insertChild(int32_t index, const UIWidgetPtr& child)
+void UIWidget::insertChild(int32_t index, const UIWidgetPtr& newChild)
 {
+    const UIWidgetPtr child = newChild;
     if (!child) {
         g_logger.traceWarning("attempt to insert a null child into a UIWidget");
         return;
@@ -288,6 +295,9 @@ void UIWidget::insertChild(int32_t index, const UIWidgetPtr& child)
         return;
     }
 
+    if (const auto oldParent = child->getParent(); oldParent && oldParent.get() != this)
+        oldParent->removeChild(child);
+
     const int32_t childrenSize = m_children.size();
 
     index = index <= 0 ? (childrenSize + index) : index - 1;
@@ -296,10 +306,6 @@ void UIWidget::insertChild(int32_t index, const UIWidgetPtr& child)
         //g_logger.traceWarning("attempt to insert a child UIWidget into an invalid index, using nearest index...");
         index = std::clamp<int>(index, 0, childrenSize);
     }
-
-    // there was no change of index
-    if (child->m_childIndex == index + 1)
-        return;
 
     // retrieve child by index
     const auto it = m_children.begin() + index;
@@ -338,8 +344,9 @@ void UIWidget::removeChildByIndex(uint32_t index) {
     }
 }
 
-void UIWidget::removeChild(const UIWidgetPtr& child)
+void UIWidget::removeChild(const UIWidgetPtr& removedChild)
 {
+    const UIWidgetPtr child = removedChild;
     // remove from children list
     if (hasChild(child)) {
         // defocus if needed
@@ -353,11 +360,14 @@ void UIWidget::removeChild(const UIWidgetPtr& child)
             unlockChild(child);
 
         const auto it = std::ranges::find(m_children, child);
+        if (it == m_children.end())
+            return;
+        const auto removedIndex = std::distance(m_children.begin(), it);
         m_children.erase(it);
         m_childrenById.erase(child->getId());
 
         { // cache index
-            for (size_t i = child->m_childIndex - 1, s = m_children.size(); i < s; ++i)
+            for (size_t i = removedIndex, s = m_children.size(); i < s; ++i)
                 m_children[i]->m_childIndex = i + 1;
 
             child->m_childIndex = -1;
@@ -582,50 +592,40 @@ void UIWidget::raiseChild(const UIWidgetPtr& child)
     updateChildrenIndexStates();
 }
 
-void UIWidget::moveChildToIndex(const UIWidgetPtr& child, const int index)
+void UIWidget::moveChildToIndex(const UIWidgetPtr& movedChild, const int index)
 {
-    if (isDestroyed())
+    if (isDestroyed() || !movedChild)
         return;
 
-    if (!child)
-        return;
-
-    // there was no change of index
-    if (child->m_childIndex == index)
-        return;
-
-    const size_t childrenSize = m_children.size();
-
-    if (static_cast<size_t>(index) - 1 >= childrenSize) {
+    const UIWidgetPtr child = movedChild;
+    if (index < 1 || static_cast<size_t>(index) > m_children.size()) {
         g_logger.traceError("moving {} to index {} on {}", child->getId(), index, m_id);
         return;
     }
 
-    // remove and push child again
     const auto it = std::ranges::find(m_children, child);
     if (it == m_children.end()) {
         g_logger.traceError("cannot find child");
         return;
     }
+    const auto oldIndex = std::distance(m_children.begin(), it);
+    const auto newIndex = static_cast<std::ptrdiff_t>(index) - 1;
+    if (oldIndex == newIndex)
+        return;
+
     m_children.erase(it);
-    m_children.insert(m_children.begin() + (index - 1), child);
+    m_children.insert(m_children.begin() + newIndex, child);
+
+    // Use the actual positions, not the potentially stale cached child index.
+    const auto first = std::min(oldIndex, newIndex);
+    const auto last = std::max(oldIndex, newIndex);
+    for (auto i = first; i <= last; ++i)
+        m_children[i]->m_childIndex = i + 1;
 
     if (m_htmlNode && child->m_htmlNode) {
         m_htmlNode->remove(child->m_htmlNode);
-        m_htmlNode->insert(child->m_htmlNode, index - 1);
+        m_htmlNode->insert(child->m_htmlNode, newIndex);
         refreshHtml(true);
-    }
-
-    { // cache index
-        auto start = child->m_childIndex;
-        auto end = index;
-        if (start >= index) {
-            start = index;
-            end = child->m_childIndex;
-        }
-
-        for (int i = start - 1; i < end; ++i)
-            m_children[i]->m_childIndex = i + 1;
     }
 
     updateChildrenIndexStates();
@@ -642,6 +642,7 @@ void UIWidget::reorderChildren(const std::vector<UIWidgetPtr>& childrens) {
     if (m_htmlNode) m_htmlNode->clear();
     for (const auto& children : childrens) {
         m_children.push_back(children);
+        children->m_childIndex = m_children.size();
         if (m_htmlNode)
             m_htmlNode->append(children->m_htmlNode);
     }
