@@ -147,6 +147,12 @@ end
 -- Single entry point used by the client_options side panel options and by the
 -- top bar arrows. Keeping it here guarantees that showing/hiding a panel also
 -- relocates its mini windows and refreshes the arrow states.
+local function setSidePanelAppearance(panel, visible)
+    panel:setOn(visible)
+    panel:setVisible(visible)
+    panel:setWidth(visible and SIDE_PANEL_WIDTH or 0)
+end
+
 function setSidePanelVisible(panel, visible)
     if not panel then
         return
@@ -157,9 +163,7 @@ function setSidePanelVisible(panel, visible)
         movePanel(panel)
     end
 
-    panel:setOn(visible)
-    panel:setVisible(visible)
-    panel:setWidth(visible and SIDE_PANEL_WIDTH or 0)
+    setSidePanelAppearance(panel, visible)
 
     saveCharacterSidePanel(panel, visible)
     updateSidePanelButtons()
@@ -428,12 +432,10 @@ local function waitMapReady(limit)
 end
 
 local function applyViewZoomLimits(mode)
-    -- The extended view fills the window, but the server still sends the
-    -- standard map viewport. Keep it within 15 x 11 visible tiles so a wide
-    -- display does not expose unloaded map tiles while the player walks.
-    local restrictZoom = limitedZoom or mode == 2
-    gameMapPanel:setMaxZoomOut(restrictZoom and 11 or 513)
-    gameMapPanel:setLimitVisibleRange(restrictZoom or mode == 1)
+    -- The server sends the standard viewport with a movement margin in all
+    -- three views. Keep the rendered area within 15 x 11 visible tiles.
+    gameMapPanel:setMaxZoomOut(11)
+    gameMapPanel:setLimitVisibleRange(limitedZoom or mode ~= 0)
 end
 
 function show()
@@ -667,7 +669,7 @@ local function giveBackIntegralMargin()
 end
 
 function updateStretchShrink()
-    if modules.client_options.getOption('dontStretchShrink') and not alternativeView then
+    if modules.client_options.getOption('dontStretchShrink') and currentViewMode ~= 2 then
         giveBackIntegralMargin()
         gameMapPanel:setVisibleDimension({
             width = 15,
@@ -676,7 +678,7 @@ function updateStretchShrink()
 
         -- Set gameMapPanel size to height = 11 * 32 + 2
         bottomSplitter:setMarginBottom(bottomSplitter:getMarginBottom() + (gameMapPanel:getHeight() - 32 * 11) - 10)
-    elseif not alternativeView and modules.client_options.getOption('scaleOnlyIntegralMultiples') then
+    elseif currentViewMode ~= 2 and modules.client_options.getOption('scaleOnlyIntegralMultiples') then
         -- the game window shrinks to the height of a whole map multiple; the chat takes the rest.
         -- UIMap draws inside the padding minus its 1 px border (updateMapSize), as __completeBorderSize in the QML
         local available = gameMapPanel:getHeight() + integralExtraMargin
@@ -2372,17 +2374,20 @@ function setupViewMode(mode)
         return
     end
 
+    local previousMode = currentViewMode
+    currentViewMode = mode
     updateSidePanelButtons()
 
-    if currentViewMode == 2 then
-        gameMapPanel:addAnchor(AnchorLeft, 'gameLeftPanel', AnchorRight)
-        gameMapPanel:addAnchor(AnchorRight, 'gameRightPanel', AnchorLeft)
+    if previousMode == 2 then
+        gameMapPanel:addAnchor(AnchorLeft, 'gameLeftActionPanel', AnchorRight)
+        gameMapPanel:addAnchor(AnchorRight, 'gameRightActionPanel', AnchorLeft)
+        gameMapPanel:setOn(false)
         gameMapPanel:addAnchor(AnchorBottom, 'bottomSplitter', AnchorTop)
         gameMapPanel:addAnchor(AnchorTop, 'gameTopPanel', AnchorBottom)
         gameRootPanel:addAnchor(AnchorTop, 'parent', AnchorTop)
-        gameLeftPanel:setOn(modules.client_options.getOption('showLeftPanel'))
-        gameRightExtraPanel:setOn(modules.client_options.getOption('showRightExtraPanel'))
-        gameLeftExtraPanel:setOn(modules.client_options.getOption('showLeftExtraPanel'))
+        setSidePanelAppearance(gameLeftPanel, modules.client_options.getOption('showLeftPanel'))
+        setSidePanelAppearance(gameRightExtraPanel, modules.client_options.getOption('showRightExtraPanel'))
+        setSidePanelAppearance(gameLeftExtraPanel, modules.client_options.getOption('showLeftExtraPanel'))
         gameLeftPanel:setImageColor('white')
         gameRightPanel:setImageColor('white')
         gameRightExtraPanel:setImageColor('white')
@@ -2423,21 +2428,22 @@ function setupViewMode(mode)
         gameRightPanel:setImageColor('alpha')
         gameRightExtraPanel:setImageColor('alpha')
         gameLeftExtraPanel:setImageColor('alpha')
-        gameLeftPanel:setOn(true)
-        gameLeftPanel:setVisible(true)
+        setSidePanelAppearance(gameLeftPanel, true)
         gameRightPanel:setOn(true)
-        gameRightExtraPanel:setOn(false)
-        gameRightExtraPanel:setVisible(false)
-        gameLeftExtraPanel:setOn(false)
-        gameLeftExtraPanel:setVisible(false)
+        setSidePanelAppearance(gameRightExtraPanel, false)
+        setSidePanelAppearance(gameLeftExtraPanel, false)
         gameMapPanel:setOn(true)
         gameBottomPanel:setImageColor('#ffffff88')
     end
 
     applyMobileMargins()
-    currentViewMode = mode
     applyExtendedViewLayout(mode == 2)
-    addEvent(updateMapFrame)
+    addEvent(function()
+        if currentViewMode == mode then
+            updateStretchShrink()
+            updateMapFrame()
+        end
+    end)
 end
 
 function limitZoom()
@@ -2821,6 +2827,7 @@ function applyExtendedViewLayout(extendedView)
     end
 
     addEvent(function()
+        if extendedView ~= isExtendedViewActive then return end
         modules.game_console.setExtendedView(extendedView)
         modules.game_minimap.extendedView(extendedView)
         modules.game_healthinfo.extendedView(extendedView)

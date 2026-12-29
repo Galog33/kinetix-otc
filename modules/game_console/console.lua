@@ -154,6 +154,7 @@ consolePanel = nil
 consoleContentPanel = nil
 local extendedViewButtonToggleChat = nil
 local extendedViewButtonShowAlphaChat = nil
+local transparentChatState = nil
 local gameBottomPanel = nil
 -- Tibia-like: when returnDisablesChat is enabled, pressing Enter in walk (WASD) mode opens a
 -- temporary chat (marked with '*') that returns to WASD after a single message is sent.
@@ -3133,21 +3134,27 @@ function onTextChange(text)
 end
 
 function setExtendedView(bool)
+    local dragButton = consolePanel:getChildById('extendedViewDraggable')
+    local hideButton = consolePanel:getChildById('extendedViewHide')
     if bool then
         consolePanel:setMarginRight(10)
         consolePanel:setMarginBottom(10)
-        consolePanel:getChildById('extendedViewDraggable'):show()
-        consolePanel:getChildById('extendedViewHide'):show()
-        consolePanel:getChildById('extendedViewHide'):setChecked(not gameBottomPanel:isVisible())
+        dragButton:show()
+        hideButton:show()
+        hideButton:setChecked(not gameBottomPanel:isVisible())
+        gameBottomPanel:setDraggable(not dragButton:isChecked())
     else
+        -- The transparent form can leave the chat phantom, disabled, and its
+        -- controls hidden. Restore it before docking the ordinary console.
+        returnChat()
         consolePanel:setMarginRight(0)
         consolePanel:setMarginBottom(0)
-        consolePanel:getChildById('extendedViewDraggable'):hide()
-        consolePanel:getChildById('extendedViewHide'):hide()
-        gameBottomPanel:show(true)
+        dragButton:hide()
+        hideButton:setChecked(false)
+        hideButton:hide()
+        gameBottomPanel:setDraggable(false)
         destroyButtonChat()
     end
-    gameBottomPanel:setDraggable(not bool)
 end
 
 function extendedViewDraggable(bool)
@@ -3155,74 +3162,70 @@ function extendedViewDraggable(bool)
 end
 
 function extendedViewCanSee(bool)
-    local consoleTabBar = gameBottomPanel:getChildById('consolePanel'):getChildById('consoleTabBar')
-    local consoleBuffer = consoleTabBar:getCurrentTab().tabPanel:getChildById('consoleBuffer')
-
-    local children = gameBottomPanel:getChildren()
-    if bool then
-        for _, child in pairs(children) do
-            child:setVisible(false)
+    if not bool then
+        local state = transparentChatState
+        if not state then return end
+        transparentChatState = nil
+        for widget, visible in pairs(state.visibility) do
+            if not widget:isDestroyed() then widget:setVisible(visible) end
         end
-        consoleBuffer:setVisible(true)
-        gameBottomPanel:setPhantom(true)
-        gameBottomPanel:setVisible(true)
-        gameBottomPanel:getChildById('consolePanel'):setVisible(true)
-        for _, child in pairs(gameBottomPanel:getChildById('consolePanel'):getChildren()) do
-            if child:getId() == "consoleContentPanel" then
-                child:disable()
-                child:setVisible(true)
-                child.tabPanel.consoleScrollBar:setVisible(false)
-            else
-                child:setVisible(false)
-            end
-        end
-        consoleTabBar:getCurrentTab().tabPanel:getChildById('consoleBuffer'):setImageSource("")
-        gameBottomPanel:setImageSource("")
-    else
-        for _, child in pairs(gameBottomPanel:getChildById('consolePanel'):getChildren()) do
-            if child:getId() == "consoleContentPanel" then
-                child:enable()
-                child:setVisible(false)
-            end
-        end
+        consoleContentPanel:setEnabled(state.contentEnabled)
+        if not state.buffer:isDestroyed() then state.buffer:setImageSource(state.bufferImage) end
+        gameBottomPanel:setImageSource(state.background)
+        gameBottomPanel:setPhantom(state.phantom)
+        local tab = consoleTabBar:getCurrentTab()
+        if tab then onTabChange(consoleTabBar, tab) end
+        return
     end
+    if transparentChatState then return end
+
+    local tab = consoleTabBar:getCurrentTab()
+    local panel = tab and tab.tabPanel
+    local buffer = panel and panel:getChildById('consoleBuffer')
+    local scrollbar = panel and panel:getChildById('consoleScrollBar')
+    if not buffer or not scrollbar then return end
+
+    local state = {
+        visibility = {}, contentEnabled = consoleContentPanel:isExplicitlyEnabled(),
+        buffer = buffer, bufferImage = buffer:getImageSource(),
+        background = gameBottomPanel:getImageSource(), phantom = gameBottomPanel:isPhantom()
+    }
+    transparentChatState = state
+    -- Keep the original visibility of individual controls, including channels
+    -- whose close button is normally hidden and optional splitters.
+    for _, widget in ipairs(gameBottomPanel:getChildren()) do
+        state.visibility[widget] = widget:isExplicitlyVisible()
+        widget:setVisible(widget == consolePanel)
+    end
+    for _, widget in ipairs(consolePanel:getChildren()) do
+        state.visibility[widget] = widget:isExplicitlyVisible()
+        widget:setVisible(widget == consoleContentPanel)
+    end
+    state.visibility[buffer] = buffer:isExplicitlyVisible()
+    state.visibility[scrollbar] = scrollbar:isExplicitlyVisible()
+    consoleContentPanel:disable()
+    buffer:setVisible(true)
+    scrollbar:setVisible(false)
+    buffer:setImageSource('')
+    gameBottomPanel:setImageSource('')
+    gameBottomPanel:setPhantom(true)
+    gameBottomPanel:show()
 end
 
 function returnChat()
-    local consoleTabBar = gameBottomPanel:getChildById('consolePanel'):getChildById('consoleTabBar')
-    local consoleBuffer = consoleTabBar:getCurrentTab().tabPanel:getChildById('consoleBuffer')
-
-    local children = gameBottomPanel:getChildren()
-    for _, child in pairs(children) do
-        if child:getId() == "cooldownWindow" then
-            child:setVisible(modules.client_options.getOption('showSpellGroupCooldowns'))
-        else
-            child:setVisible(true)
-        end
-    end
-    gameBottomPanel:getChildById('consolePanel'):setVisible(true)
-    for _, child in pairs(gameBottomPanel:getChildById('consolePanel'):getChildren()) do
-        child:setVisible(true)
-    end
-    consoleTabBar:getCurrentTab().tabPanel:getChildById('consoleBuffer'):setImageSource(
-        "/images/ui/3pixel-frame-borderimage")
-    gameBottomPanel:setImageSource("/images/ui/background-dark")
-    gameBottomPanel:setPhantom(false)
+    extendedViewCanSee(false)
+    gameBottomPanel:show()
 end
 
 function extendedViewHide(bool)
     if bool then
+        extendedViewCanSee(false)
         gameBottomPanel:hide()
         createButtonChat()
-        extendedViewCanSee(extendedViewButtonShowAlphaChat:isOn())
+        if extendedViewButtonShowAlphaChat:isOn() then extendedViewCanSee(true) end
     else
         consolePanel:getChildById('extendedViewHide'):setChecked(false)
-        gameBottomPanel:show(true)
-        extendedViewCanSee(false)
         returnChat()
-        if extendedViewButtonShowAlphaChat then
-            extendedViewButtonShowAlphaChat:setOn(false)
-        end
         destroyButtonChat()
     end
 end
@@ -3273,7 +3276,9 @@ function createButtonChat()
         else
             extendedViewButtonShowAlphaChat:setOn(true)
         end
-        extendedViewCanSee(extendedViewButtonShowAlphaChat:isOn())
+        local visible = extendedViewButtonShowAlphaChat:isOn()
+        extendedViewCanSee(visible)
+        if not visible then gameBottomPanel:hide() end
     end
 end
 
