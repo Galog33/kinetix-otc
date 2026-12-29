@@ -427,6 +427,15 @@ local function waitMapReady(limit)
     signalcall(g_game.onMapReady)
 end
 
+local function applyViewZoomLimits(mode)
+    -- The extended view fills the window, but the server still sends the
+    -- standard map viewport. Keep it within 15 x 11 visible tiles so a wide
+    -- display does not expose unloaded map tiles while the player walks.
+    local restrictZoom = limitedZoom or mode == 2
+    gameMapPanel:setMaxZoomOut(restrictZoom and 11 or 513)
+    gameMapPanel:setLimitVisibleRange(restrictZoom or mode == 1)
+end
+
 function show()
     connect(g_app, {
         onClose = tryExit
@@ -463,13 +472,7 @@ function show()
     end
 
     addEvent(function()
-        if not limitedZoom then
-            gameMapPanel:setMaxZoomOut(513)
-            gameMapPanel:setLimitVisibleRange(false)
-        else
-            gameMapPanel:setMaxZoomOut(11)
-            gameMapPanel:setLimitVisibleRange(true)
-        end
+        applyViewZoomLimits(currentViewMode)
     end)
 end
 
@@ -2391,9 +2394,10 @@ function setupViewMode(mode)
         gameBottomPanel:setImageColor('white')
     end
 
+    applyViewZoomLimits(mode)
+
     if mode == 0 then
         gameMapPanel:setKeepAspectRatio(true)
-        gameMapPanel:setLimitVisibleRange(false)
         gameMapPanel:setZoom(11)
         gameMapPanel:setVisibleDimension({
             width = 15,
@@ -2401,15 +2405,13 @@ function setupViewMode(mode)
         })
     elseif mode == 1 then
         gameMapPanel:setKeepAspectRatio(false)
-        gameMapPanel:setLimitVisibleRange(true)
         gameMapPanel:setZoom(11)
         gameMapPanel:setVisibleDimension({
             width = 15,
             height = 11
         })
     elseif mode == 2 then
-        local limit = limitedZoom
-        gameMapPanel:setLimitVisibleRange(limit)
+        gameMapPanel:setKeepAspectRatio(false)
         gameMapPanel:setZoom(11)
         gameMapPanel:setVisibleDimension({
             width = 15,
