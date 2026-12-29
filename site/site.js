@@ -1,4 +1,4 @@
-// Menu no celular e troca de captura na galeria. Sem isto, as miniaturas continuam abrindo a imagem.
+// Menu on mobile and capture swap in gallery. Without this, thumbnails continue opening the image.
 const abrir = document.querySelector('.abrir');
 abrir.addEventListener('click', () => {
   const aberto = abrir.closest('.menu').classList.toggle('aberto');
@@ -19,7 +19,7 @@ document.querySelectorAll('.galeria').forEach(galeria => {
     link.setAttribute('aria-current', 'true');
   }));
 });
-// Indice da pagina no menu: fecha o menu no celular e marca a secao que esta na tela.
+// Page index in menu: closes menu on mobile and marks the section currently on screen.
 const indice = [...document.querySelectorAll('.sub a')];
 indice.forEach(link => link.addEventListener('click', () => {
   abrir.closest('.menu').classList.remove('aberto');
@@ -37,11 +37,11 @@ if (indice.length) {
   marcar();
 }
 
-// Pagina "Tudo o que foi feito": filtra a lista enquanto a pessoa digita, sem ligar para acento nem maiuscula.
+// "All Done" page: filters list while typing, ignoring accents and case.
 const filtro = document.querySelector('.filtro');
 if (filtro) {
   const simples = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  // singular e plural acham a mesma coisa: nuvem e nuvens, leilao e leiloes, casa e casas
+  // singular and plural find the same thing: cloud and clouds, auction and auctions, house and houses
   const raiz = palavra => palavra.length < 5 ? palavra : palavra.replace(/(oes|aes|ao|ns|m|is|l|es|s)$/, '');
   const campo = filtro.querySelector('input');
   const resultado = filtro.querySelector('output');
@@ -66,7 +66,7 @@ if (filtro) {
     });
     document.querySelectorAll('.prontos .grupo').forEach(grupo => { grupo.hidden = !grupo.querySelector('.pronto:not([hidden])'); });
     document.querySelector('.vazio').hidden = total > 0;
-    resultado.textContent = !palavras.length ? inicial : total === 1 ? '1 resultado' : total + ' resultados';
+    resultado.textContent = !palavras.length ? inicial : total === 1 ? '1 result' : total + ' results';
   };
   campo.value = new URLSearchParams(location.search).get('q') || '';
   campo.addEventListener('input', filtrar);
