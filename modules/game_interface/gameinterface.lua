@@ -433,7 +433,9 @@ end
 
 local function applyViewZoomLimits(mode)
     -- The server sends the standard viewport with a movement margin in all
-    -- three views. Keep the rendered area within 15 x 11 visible tiles.
+    -- three views. Keep the rendered area within 15 x 11 visible tiles. Every
+    -- view also keeps that aspect ratio (black borders): filling the widget
+    -- instead would crop the picture, which looks zoomed in.
     gameMapPanel:setMaxZoomOut(11)
     gameMapPanel:setLimitVisibleRange(limitedZoom or mode ~= 0)
 end
@@ -2409,14 +2411,14 @@ function setupViewMode(mode)
             height = 11
         })
     elseif mode == 1 then
-        gameMapPanel:setKeepAspectRatio(false)
+        gameMapPanel:setKeepAspectRatio(true)
         gameMapPanel:setZoom(11)
         gameMapPanel:setVisibleDimension({
             width = 15,
             height = 11
         })
     elseif mode == 2 then
-        gameMapPanel:setKeepAspectRatio(false)
+        gameMapPanel:setKeepAspectRatio(true)
         gameMapPanel:setZoom(11)
         gameMapPanel:setVisibleDimension({
             width = 15,
@@ -2438,6 +2440,11 @@ function setupViewMode(mode)
 
     applyMobileMargins()
     applyExtendedViewLayout(mode == 2)
+    -- plain black around the letterboxed picture instead of the panel texture
+    -- (after the branches: setOn() applies the style again)
+    gameMapPanel:setImageSource(mode == 0 and '/images/ui/background' or '')
+    gameMapPanel:setBackgroundColor(mode == 0 and 'alpha' or 'black')
+
     addEvent(function()
         if currentViewMode == mode then
             updateStretchShrink()
@@ -2558,14 +2565,12 @@ function updateMapFrame()
 
     local padding = gameMapPanel:getPaddingRect()
     local width, height = padding.width - 2, padding.height - 2
-    if currentViewMode == 0 then
-        local dimension = gameMapPanel:getVisibleDimension()
-        local scaled = math.floor(height * dimension.width / dimension.height)
-        if scaled <= width then
-            width = scaled
-        else
-            height = math.floor(width * dimension.height / dimension.width)
-        end
+    local dimension = gameMapPanel:getVisibleDimension()
+    local scaled = math.floor(height * dimension.width / dimension.height)
+    if scaled <= width then
+        width = scaled
+    else
+        height = math.floor(width * dimension.height / dimension.width)
     end
     local left = math.floor((padding.width - 1) / 2) - math.floor((width - 1) / 2)
     local top = math.floor((padding.height - 1) / 2) - math.floor((height - 1) / 2)

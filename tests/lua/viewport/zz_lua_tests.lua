@@ -28,6 +28,24 @@ local function checkRange()
         'visible range exceeds streamed tiles: ' .. dimension.width .. ' x ' .. dimension.height)
 end
 
+-- All 15 x 11 tiles must be drawn inside the map widget, keeping their shape:
+-- what does not fit the ratio stays black instead of being cropped by a zoom.
+local function checkWholeViewShown()
+    assert(map:isKeepAspectRatioEnabled(), 'map fills the widget, which crops the view')
+    local camera = map:getCameraPosition()
+    local first = map:getTileRect({ x = camera.x - 7, y = camera.y - 5, z = camera.z })
+    local last = map:getTileRect({ x = camera.x + 7, y = camera.y + 5, z = camera.z })
+    assert(first.width > 0 and last.width > 0, 'tiles were not projected')
+    local left, top, right, bottomEdge = first.x, first.y, last.x + last.width, last.y + last.height
+    local area = map:getPaddingRect()
+    assert(left >= area.x - 2 and top >= area.y - 2 and right <= area.x + area.width + 2 and
+        bottomEdge <= area.y + area.height + 2,
+        string.format('view cropped: tiles %d,%d..%d,%d, widget %d,%d %dx%d', left, top, right, bottomEdge,
+            area.x, area.y, area.width, area.height))
+    local ratio = (right - left) / (bottomEdge - top)
+    assert(math.abs(ratio - 15 / 11) < 0.05, 'picture is stretched: ' .. ratio)
+end
+
 local function checkRegularLayout()
     local left = gi.getLeftActionPanel()
     local right = gi.getRightActionPanel()
@@ -108,6 +126,20 @@ for view = 0, 2 do
             end
         end)
         if mode ~= 2 then test('mode ' .. mode .. ': regular layout with sidebars and action bars', checkRegularLayout) end
+        g_window.resize({ width = 1920, height = 600 })
+        map:setZoom(11)
+    end)
+    step(function()
+        test('mode ' .. mode .. ': wide window shows black borders, not a zoom', checkWholeViewShown)
+        if mode ~= 0 then
+            test('mode ' .. mode .. ': borders are not textured', function()
+                assert(map:getImageSource() == '', 'panel texture around the map: ' .. map:getImageSource())
+            end)
+        end
+        map:setCameraPosition({ x = 1002, y = 1001, z = 7 })
+    end)
+    step(function()
+        test('mode ' .. mode .. ': walking keeps the whole view', checkWholeViewShown)
         g_window.resize({ width = 1600, height = 900 })
     end)
     step(function()
