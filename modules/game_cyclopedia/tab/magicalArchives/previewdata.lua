@@ -67,7 +67,7 @@ SpellPreviewData = {
     ["exori con"] = { effect = 10, missile = 28, target = true },
     ["exori amp kor"] = { missile = 25, target = true },
     ["adevo mas hur"] = { effect = 14, self = true },
-    ["explosionrune"] = { effect = 5, missile = 41, area = { "010", "131", "010" } },
+    ["explosionrune"] = { effect = 5, missile = 41, area = { "111", "131", "111" } },
     ["exori moe"] = { effect = 18, self = true, area = { "0011100", "0111110", "1111111", "1113111", "1111111", "0111110", "0011100" } },
     ["exura med ico"] = { effect = 13, self = true },
     ["exori gran"] = { effect = 10, area = { "111", "131", "111" } },

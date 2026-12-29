@@ -126,6 +126,7 @@ end
 function castSpell(text, option)
     local words = normalize(text)
     local info = AIMED_SPELLS[words]
+    signalcall(g_game.onTalkSent, words)
     if not info or not g_game.isOnline() then
         return originalTalk(text)
     end

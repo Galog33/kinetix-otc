@@ -1263,6 +1263,8 @@ function show()
         syncBasicMirrors()
     end
     controller.ui:show()
+    -- in the next cycle: most of the callers ask for the hotkeys right after this
+    addEvent(updateOutdatedKeybinds)
     controller.ui:raise()
     controller.ui:focus()
     if extraWidgets.optionsButton then

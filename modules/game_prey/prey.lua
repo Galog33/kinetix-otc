@@ -219,6 +219,8 @@ end
 local function setHelp(widget, lines)
     widget.helpLines = lines
     widget.onHoverChange = function(self, hovered)
+        -- this handler replaces the one of the tooltips, which shows the names of the creatures in the grid
+        g_tooltip.onHoverChange(self, hovered)
         if hovered then
             showHelp(self.helpLines())
         elseif not self.keepHelp then

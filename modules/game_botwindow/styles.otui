@@ -1,0 +1,109 @@
+// Styles of the bot window. Margins between siblings are 1 px bigger than the gap (the anchor starts on the last pixel).
+
+// "name: value" of the shortcuts, the value at the right edge
+BotKeyRow < TibiaText
+  height: 14
+  text-align: left
+
+  TibiaTextDefault
+    id: value
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    text-auto-resize: true
+    text-align: right
+
+// on/off: grey while off, green while on
+BotToggleButton < TibiaButtonHigh
+  $on:
+    image-source: /images/ui/buttons/button-green-up
+    text-offset: 0 1
+  $pressed:
+    text-offset: 1 2
+  $on pressed:
+    image-source: /images/ui/buttons/button-green-down
+    text-offset: 1 2
+
+BotBox < TibiaFrame2PixelUpFilledWithCaption
+  padding: 22 7 7 7
+
+BotTermsWindow < TibiaMainDialog
+  !text: tr('Bot: Terms of Use')
+  size: 500 380
+
+  TibiaReadOnlyTextArea
+    id: text
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: agree.top
+    margin-bottom: $margin-unrelated
+
+  TibiaTextCheckBox
+    id: agree
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin-bottom: $margin-unrelated
+    !text: tr('I agree')
+
+  TibiaHorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: $margin-unrelated
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: $button-width-broad
+    !text: tr('Close')
+
+  TibiaButton
+    id: continueButton
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: $margin-related
+    width: $button-width-broad
+    !text: tr('Continue')
+
+BotProfileNameWindow < TibiaMainDialog
+  size: 320 130
+
+  TibiaText
+    id: label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+
+  TibiaTextField
+    id: name
+    anchors.top: label.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 20
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: cancelButton.top
+    margin-bottom: $margin-unrelated
+
+  TibiaButton
+    id: cancelButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: $button-width-broad
+    !text: tr('Cancel')
+
+  TibiaButton
+    id: okButton
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: $margin-related
+    width: $button-width-broad
+    !text: tr('Ok')

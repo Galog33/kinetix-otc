@@ -1,0 +1,80 @@
+// Status panel of the bot: small window of the side bars. Fixed height, nothing scrolls.
+BotStatusRow < UIWidget
+  height: 14
+
+  TibiaText
+    id: name
+    anchors.left: parent.left
+    anchors.top: parent.top
+    size: 64 14
+    text-align: left
+    phantom: true
+
+  TibiaTextElide
+    id: value
+    anchors.left: name.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    height: 14
+    text-align: left
+    phantom: true
+
+MiniWindow
+  id: botStatusWindow
+  height: 124
+  // translated in Lua (setTranslatedCaption)
+  caption: Bot Status
+  caption-icon: /images/icons/icon-healing
+  header-buttons: none
+  &save: true
+
+  UIWidget
+    id: contentsPanel
+    anchors.top: miniwindowHeader.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 1 4 4 4
+    padding: 3
+    phantom: true
+
+    BotStatusRow
+      id: state
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStatusRow
+      id: profile
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStatusRow
+      id: target
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStatusRow
+      id: route
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStatusRow
+      id: last
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStatusRow
+      id: problem
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right

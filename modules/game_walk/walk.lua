@@ -36,6 +36,9 @@ local turnModifiers = {
 }
 
 local DEFAULT_KEY_DELAY = 200
+
+-- when the map was last clicked to walk there
+local clickedAt = 0
 local boundTurnKeys = {}
 
 WalkController = Controller:new()
@@ -53,6 +56,20 @@ local function cancelWalkEvent()
         walkEvent = nil
     end
     nextWalkDir = nil
+end
+
+--- In the browser, a click on the map wins over the walk keys that were already down: one whose
+--- release was never seen would keep pulling the character away. They walk again once pressed again.
+function dropHeldWalkKeys()
+    if not g_platform.isBrowser() then return end
+    clickedAt = g_clock.millis()
+    stopSmartWalk()
+    cancelWalkEvent()
+end
+
+--- repeatTicks: for how long the key has been down.
+local function isDroppedKey(repeatTicks)
+    return repeatTicks ~= nil and repeatTicks > 0 and g_clock.millis() - repeatTicks <= clickedAt
 end
 
 --- Generalized floor change check.
@@ -276,8 +293,8 @@ local function registerWalkActions()
                 g_window.setKeyDelay(keyCode, 30)
                 changeWalkDir(dir, true)
             end },
-            { type = KEY_PRESS, callback = function(_, keyCode)
-                if modules.game_interface.isTypingKey(keyCode) then return end
+            { type = KEY_PRESS, callback = function(_, keyCode, repeatTicks)
+                if modules.game_interface.isTypingKey(keyCode) or isDroppedKey(repeatTicks) then return end
                 smartWalk(dir)
             end }
         }, gameRootPanel)
@@ -382,7 +399,9 @@ function bindWalkKey(key, dir)
         changeWalkDir(dir, true)
     end, gameRootPanel, true)
 
-    g_keyboard.bindKeyPress(key, function() smartWalk(dir) end, gameRootPanel)
+    g_keyboard.bindKeyPress(key, function(_, _, repeatTicks)
+        if not isDroppedKey(repeatTicks) then smartWalk(dir) end
+    end, gameRootPanel)
 end
 
 function bindTurnKey(key, dir)

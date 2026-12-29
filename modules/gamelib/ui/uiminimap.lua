@@ -132,6 +132,7 @@ local function onFlagMouseRelease(widget, pos, button)
         end
 
         if widget:getParent().autowalk then
+            modules.game_walk.dropHeldWalkKeys()
             player:autoWalk(widget.pos)
         end
         return true
@@ -373,6 +374,7 @@ function UIMinimap:onMouseRelease(pos, button)
         end
 
         if self.autowalk then
+            modules.game_walk.dropHeldWalkKeys()
             player:autoWalk(mapPos)
         end
         return true

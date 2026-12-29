@@ -15,6 +15,11 @@ local function keybindColor(name)
     local style = g_ui.getStyle('KeybindColor' .. name)
     return style and style.color
 end
+-- Action Bar Hotkeys: the rows created at once (more than fit in the table), the keys shown and the event of the other rows
+local ACTION_BAR_BUTTONS = 50
+local ACTION_BAR_FIRST_ROWS = 40
+local actionBarKeys = {}
+local actionBarRowsEvent
 local actionBarNames = { 'Bottom', 'Bottom', 'Bottom', 'Left', 'Left', 'Left', 'Right', 'Right', 'Right' }
 
 -- the English names are the key of the saved hotkeys (Keybind, row.category and row.action): only the shown text is
@@ -419,6 +424,25 @@ function resetActions()
             tr('Custom Hotkeys'), tr('General Hotkeys'), tr('Action Bar Hotkeys')))
 end
 
+local function getSearchText()
+    return panels.keybindsPanel.search.field:getText():trim():lower()
+end
+
+local function matchesSearch(row, searchText)
+    if searchText == '' then
+        return true
+    end
+    -- the whole name (the cell may be shortened) and the English one, by which many players know the action
+    local texts = { row.fullName or row:getChildByIndex(1):getText(), row.englishName or '',
+        row:getChildByIndex(2):getText(), row:getChildByIndex(3):getText() }
+    for _, text in ipairs(texts) do
+        if text:lower():find(searchText, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
 local function editActionBarKey(button)
     local column = button:getParent()
     local row = column:getParent()
@@ -450,41 +474,95 @@ local function editActionBarKey(button)
     end
 end
 
-local function updateActionBarKeybinds()
-    if not (modules.game_actionbar and modules.game_actionbar.getActionBarHotkeys) then
-        return
-    end
+local function isActionBarTable(table_)
+    return table_.rows[1] ~= nil and table_.rows[1].barId ~= nil
+end
 
-    local preset = panels.keybindsPanel.presets.list:getCurrentOption()
-    if not preset then
-        return
-    end
+local function actionBarKey(barId, buttonId)
+    return actionBarKeys[string.format('%d.%d', barId, buttonId)] or ''
+end
 
-    local keys = modules.game_actionbar.getActionBarHotkeys(preset.text, getChatModeName())
+local function actionBarName(barId, buttonId)
+    return string.format('[color=%s]%s[/color] %s %d.%02d', keybindColor('Category'), actionBarPrefix(barId), tr('Action Button'), barId, buttonId)
+end
+
+local function addActionBarRow(table_)
+    local index = #table_.rows
+    local barId, buttonId = math.floor(index / ACTION_BAR_BUTTONS) + 1, index % ACTION_BAR_BUTTONS + 1
+    local name = actionBarName(barId, buttonId)
+    local row = table_:addRow({ {
+        coloredText = {
+            text = name,
+            color = keybindColor('Action')
+        },
+        width = 290
+    }, {
+        style = 'EditableKeybindsTableColumn',
+        text = actionBarKey(barId, buttonId),
+        width = 100
+    }, {
+        style = 'KeybindsTableColumn',
+        text = ''
+    } })
+    row.barId = barId
+    row.buttonId = buttonId
+    row.shownName = name
+    row.englishName = string.format('%s Action Bar: Action Button %d.%02d', actionBarNames[barId], barId, buttonId)
+    row:getChildByIndex(2).edit.onClick = editActionBarKey
+    row:setVisible(matchesSearch(row, getSearchText()))
+end
+
+-- the rows out of view are created a few milliseconds per cycle, so the client does not stop
+local function addRemainingActionBarRows()
     local table_ = panels.keybindsPanel.tablePanel.keybinds
-    for barId = 1, #actionBarNames do
-        for buttonId = 1, 50 do
-            local prefix = actionBarPrefix(barId)
-            local row = table_:addRow({ {
-                coloredText = {
-                    text = string.format('[color=%s]%s[/color] %s %d.%02d', keybindColor('Category'), prefix, tr('Action Button'), barId, buttonId),
-                    color = keybindColor('Action')
-                },
-                width = 290
-            }, {
-                style = 'EditableKeybindsTableColumn',
-                text = keys[string.format('%d.%d', barId, buttonId)] or '',
-                width = 100
-            }, {
-                style = 'KeybindsTableColumn',
-                text = ''
-            } })
-            row.barId = barId
-            row.buttonId = buttonId
-            row.englishName = string.format('%s Action Bar: Action Button %d.%02d', actionBarNames[barId], barId, buttonId)
-            row:getChildByIndex(2).edit.onClick = editActionBarKey
+    local finish = g_clock.realMillis() + 4
+    actionBarRowsEvent = nil
+    while #table_.rows < #actionBarNames * ACTION_BAR_BUTTONS do
+        if g_clock.realMillis() >= finish then
+            actionBarRowsEvent = scheduleEvent(addRemainingActionBarRows, 10)
+            return
         end
+        addActionBarRow(table_)
     end
+end
+
+local function stopActionBarRows()
+    removeEvent(actionBarRowsEvent)
+    actionBarRowsEvent = nil
+end
+
+-- the page always has the same rows: the ones already in the table only get the new keys (and names, in another language)
+local function updateActionBarKeybinds()
+    stopActionBarRows()
+    local table_ = panels.keybindsPanel.tablePanel.keybinds
+    local preset = panels.keybindsPanel.presets.list:getCurrentOption()
+    if not preset or not (modules.game_actionbar and modules.game_actionbar.getActionBarHotkeys) then
+        table_:clearData()
+        return
+    end
+
+    actionBarKeys = modules.game_actionbar.getActionBarHotkeys(preset.text, getChatModeName())
+    if isActionBarTable(table_) then
+        table_:selectRow(nil)
+        for _, row in ipairs(table_.rows) do
+            local name, key = actionBarName(row.barId, row.buttonId), actionBarKey(row.barId, row.buttonId)
+            if row.shownName ~= name then
+                row.shownName = name
+                row:getChildByIndex(1):parseColoredText(name, keybindColor('Action'))
+            end
+            local cell = row:getChildByIndex(2)
+            if cell:getText() ~= key then
+                cell:setText(key)
+                cell.sortvalue = key
+            end
+        end
+    else
+        table_:clearData()
+    end
+    while #table_.rows < ACTION_BAR_FIRST_ROWS do
+        addActionBarRow(table_)
+    end
+    addRemainingActionBarRows()
 end
 
 -- ------------------------------------------------------------ custom hotkeys
@@ -727,12 +805,23 @@ local function updateCustomHotkeys()
     end
 end
 
+-- the preset, the language or the character changed with the page closed: the rows are made when it is seen
+local keybindsOutdated = false
+
 function updateKeybinds()
-    panels.keybindsPanel.tablePanel.keybinds:clearData()
+    keybindsOutdated = not panels.keybindsPanel:isVisible()
+    if keybindsOutdated then
+        return
+    end
 
     if hotkeyPage == 'actionbar' then
         return updateActionBarKeybinds()
-    elseif hotkeyPage == 'custom' then
+    end
+
+    stopActionBarRows()
+    panels.keybindsPanel.tablePanel.keybinds:clearData()
+
+    if hotkeyPage == 'custom' then
         return updateCustomHotkeys()
     end
 
@@ -764,6 +853,12 @@ function updateKeybinds()
         local keys = Keybind.getKeybindKeys(keybind.category, keybind.action, getChatMode(), comboBox.text,
             changedOptions['resetKeybinds'])
         addKeybind(keybind.category, keybind.action, keys.primary, keys.secondary)
+    end
+end
+
+function updateOutdatedKeybinds()
+    if keybindsOutdated and panels.keybindsPanel and panels.keybindsPanel:isVisible() then
+        updateKeybinds()
     end
 end
 
@@ -1014,29 +1109,9 @@ function searchActions(field, text, oldText)
 end
 
 function performeSearchActions()
-    local searchText = panels.keybindsPanel.search.field:getText():trim():lower()
-
-    local rows = panels.keybindsPanel.tablePanel.keybinds.dataSpace:getChildren()
-    if searchText:len() > 0 then
-        for _, row in ipairs(rows) do
-            row:hide()
-        end
-
-        for _, row in ipairs(rows) do
-            -- the whole name (the cell may be shortened) and the English one, by which many players know the action
-            local texts = { row.fullName or row:getChildByIndex(1):getText(), row.englishName or '',
-                row:getChildByIndex(2):getText(), row:getChildByIndex(3):getText() }
-            for _, text in ipairs(texts) do
-                if text:lower():find(searchText, 1, true) then
-                    row:show()
-                    break
-                end
-            end
-        end
-    else
-        for _, row in ipairs(rows) do
-            row:show()
-        end
+    local searchText = getSearchText()
+    for _, row in ipairs(panels.keybindsPanel.tablePanel.keybinds.dataSpace:getChildren()) do
+        row:setVisible(matchesSearch(row, searchText))
     end
 
     removeEvent(actionSearchEvent)
@@ -1160,6 +1235,8 @@ function init_binds()
 end
 
 function terminate_binds()
+    stopActionBarRows()
+
     if presetWindow then
         presetWindow:destroy()
         presetWindow = nil

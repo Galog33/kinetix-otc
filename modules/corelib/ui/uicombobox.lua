@@ -136,6 +136,9 @@ function UIComboBox:getPopupMaxHeight()
 end
 
 function UIComboBox:onLanguageChange(translate)
+    if self.keepLanguage then
+        return
+    end
     for _, option in ipairs(self.options or {}) do
         option.text = option.key and tr(option.key) or translate(option.text) or option.text
         option.tooltip = translate(option.tooltip) or option.tooltip

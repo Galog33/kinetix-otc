@@ -1,0 +1,258 @@
+// Cavebot tab of the bot window: the route in use, its points and its map, what to do with monsters and the start button.
+
+// number of a point on the map: green the one the bot goes to, yellow the chosen one
+BotRouteMark < UIWidget
+  size: 7 7
+  focusable: false
+  phantom: true
+  border-width: 1
+  border-color: #000000
+  background-color: #c0c0c0
+  $checked:
+    background-color: #f0c040
+  $on:
+    background-color: #40e040
+
+BotCavebotPage < UIWidget
+  padding: 6
+
+  TibiaText
+    id: routeLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 46 20
+    text-align: left
+    !text: tr('Route:')
+
+  TibiaComboBox
+    id: routes
+    anchors.top: parent.top
+    anchors.left: routeLabel.right
+    margin-left: 5
+    width: 274
+
+  TibiaButton
+    id: deleteRoute
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 86
+    !text: tr('Delete')
+
+  TibiaButton
+    id: renameRoute
+    anchors.top: parent.top
+    anchors.right: deleteRoute.left
+    margin-right: 5
+    width: 86
+    !text: tr('Rename')
+
+  TibiaButton
+    id: newRoute
+    anchors.top: parent.top
+    anchors.right: renameRoute.left
+    margin-right: 5
+    width: 86
+    !text: tr('New')
+
+  BotBox
+    id: pointsBox
+    !text: tr('Points')
+    anchors.top: routeLabel.bottom
+    anchors.left: parent.left
+    margin-top: 7
+    width: 330
+    height: 287
+
+    BotBoxHelp
+      !tooltip: tr('Press Record and walk: the points, stairs, ladders, doors, ropes and shovels are written by themselves. A point in red will not work: its reason is in the tooltip. Right click on a point for more options.') .. '\n\n' .. tr('Town: go to the locker, bank, shop or boat and use Add beside it. End the hunt with "Check supplies": with enough it goes back to the label, without it goes on to the steps below. Loot is only what you have more of than when the cavebot was started; what you already had is never sold or stored.')
+
+    TibiaTableView
+      id: points
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: recordButton.top
+      margin-bottom: 6
+
+    TibiaButton
+      id: recordButton
+      anchors.left: parent.left
+      anchors.bottom: addButton.top
+      margin-bottom: 5
+      width: 155
+      !text: tr('Record')
+
+    TibiaButton
+      id: hereButton
+      anchors.right: parent.right
+      anchors.bottom: recordButton.bottom
+      width: 155
+      !text: tr('Point Here')
+
+    TibiaButton
+      id: addButton
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 58
+      !text: tr('Add')
+
+    TibiaButton
+      id: editButton
+      anchors.left: addButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 5
+      width: 59
+      !text: tr('Edit')
+
+    TibiaButton
+      id: removeButton
+      anchors.left: editButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 5
+      width: 59
+      !text: tr('Remove')
+
+    TibiaButton
+      id: upButton
+      anchors.left: removeButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 5
+      width: 58
+      !text: tr('Up')
+
+    TibiaButton
+      id: downButton
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      width: 59
+      !text: tr('Down')
+
+  BotBox
+    id: mapBox
+    !text: tr('Map')
+    anchors.top: pointsBox.top
+    anchors.left: pointsBox.right
+    anchors.right: parent.right
+    margin-left: 6
+    height: 287
+
+    TibiaSunkenRectangle
+      id: mapFrame
+      anchors.fill: parent
+
+      Minimap
+        id: map
+        anchors.fill: parent
+        margin: 1
+
+  BotBox
+    id: monstersBox
+    !text: tr('Monsters')
+    anchors.top: pointsBox.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    width: 197
+    height: 114
+
+    BotBoxHelp
+      !tooltip: tr('The targets are chosen as in the Combat tab. To walk up to the monster, turn on "Chase Opponent" in the combat controls. A target that loses no health for 10 seconds is left alone.')
+
+    TibiaComboBox
+      id: caveMonsters
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    TibiaText
+      id: stopLabel
+      anchors.top: caveMonsters.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 7
+      height: 14
+      text-align: left
+      !text: tr('Monsters to stop:')
+
+    TibiaSpinBox
+      id: caveStopAt
+      anchors.top: stopLabel.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      width: 114
+      minimum: 1
+      maximum: 10
+
+  BotBox
+    id: walkBox
+    !text: tr('Rules')
+    anchors.top: monstersBox.top
+    anchors.left: monstersBox.right
+    anchors.right: runBox.left
+    margin-left: 6
+    margin-right: 5
+    height: 114
+
+    TibiaTextCheckBox
+      id: caveLoot
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Loot corpses')
+      !tooltip: tr('Uses the Quick Loot with your own loot list. With strangers on the screen, only what you attacked is looted.')
+
+    TibiaTextCheckBox
+      id: caveRepeat
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Repeat the route')
+      !tooltip: tr('After the last point it goes back to the first one. Off: it stops at the end.')
+
+    TibiaTextCheckBox
+      id: caveFields
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Cross fields')
+      !tooltip: tr('When there is no other way, walks over fire, poison and energy fields. They hurt.')
+
+    TibiaButton
+      id: suppliesButton
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      !text: tr('Supplies')
+
+  BotBox
+    id: runBox
+    !text: tr('Progress')
+    anchors.top: monstersBox.top
+    anchors.right: parent.right
+    width: 197
+    height: 114
+
+    BotToggleButton
+      id: startButton
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Start')
+
+    TibiaTextWrap
+      id: state
+      anchors.top: startButton.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+      height: 28
+      text-align: topLeft
+
+    TibiaTextElide
+      id: laps
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 14
+      text-align: left

@@ -439,6 +439,69 @@ step(function()
         assert(ok, err)
     end)
 end)
+-- Action Bar Hotkeys: 450 rows, the ones out of view come in the next cycles and stay for the next visits
+step(function()
+    openPage({ 1, 2 })
+    test('action bar hotkeys: the rows in view are there at once', function()
+        local table_ = find('keybindsPanel', 'keybinds')
+        options.setHotkeyPage('general')
+        options.setHotkeyPage('actionbar')
+        local count = #table_.dataSpace:getChildren()
+        assert(count >= 40 and count < 450, 'rows: ' .. count)
+        local field = find('keybindsPanel', 'search').field
+        field:setText('9.50')
+        options.performeSearchActions()
+    end)
+end)
+for _ = 1, 10 do step(function() end) end
+step(function()
+    local table_ = find('keybindsPanel', 'keybinds')
+    local field = find('keybindsPanel', 'search').field
+    test('action bar hotkeys: all the rows, in order, and the search reaches the late ones', function()
+        local rows = table_.dataSpace:getChildren()
+        eq(#rows, 450)
+        for index, row in ipairs(rows) do
+            eq((row.barId - 1) * 50 + row.buttonId, index, 'order')
+            eq(row:isExplicitlyVisible(), index == 450, 'row ' .. index)
+        end
+        field:setText('')
+        options.performeSearchActions()
+        eq(rows[1]:isExplicitlyVisible(), true)
+    end)
+    test('action bar hotkeys: a new key changes the row that is there', function()
+        local bar = modules.game_actionbar
+        local getKeys = bar.getActionBarHotkeys
+        local row = table_.dataSpace:getChildByIndex(5)
+        row.mark = true
+        table_:selectRow(row)
+        bar.getActionBarHotkeys = function() return { ['1.5'] = 'Ctrl+Shift+Y' } end
+        local ok, err = pcall(options.updateKeybinds)
+        bar.getActionBarHotkeys = getKeys
+        assert(ok, err)
+        eq(#table_.dataSpace:getChildren(), 450)
+        row = table_.dataSpace:getChildByIndex(5)
+        eq(row.mark, true, 'same row'); eq(row:getChildByIndex(2):getText(), 'Ctrl+Shift+Y'); eq(row:isChecked(), false)
+        options.updateKeybinds()
+        eq(row:getChildByIndex(2):getText(), getKeys(Keybind.currentPreset, 'chatOn')['1.5'] or '')
+    end)
+    test('action bar hotkeys: another page has its own rows', function()
+        options.setHotkeyPage('general')
+        for _, row in ipairs(table_.dataSpace:getChildren()) do eq(row.barId, nil) end
+    end)
+    test('hotkey list: not made again while the window is closed', function()
+        table_.dataSpace:getChildByIndex(1).mark = true
+        options.hide()
+        options.updateKeybinds()
+        eq(table_.dataSpace:getChildByIndex(1).mark, true, 'closed')
+        options.show()
+    end)
+end)
+step(function()
+    test('hotkey list: made again when the window comes back', function()
+        local row = find('keybindsPanel', 'keybinds').dataSpace:getChildByIndex(1)
+        assert(row, 'rows'); eq(row.mark, nil)
+    end)
+end)
 -- hotkey dialogs
 step(function()
     openPage({ 1, 1 })

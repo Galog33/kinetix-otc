@@ -1,0 +1,141 @@
+// Design system: secao de uma mini janela de analise (Misc Analyser e Bonus Analyser, recursos do projeto).
+// Titulo claro, seta opcional que recolhe (icon-arrow7x7-down e -right), linhas com o galho hierarchy-branch.png (o mesmo
+// do Drop Tracker oficial) e um separador no fim. Nao copie estas linhas numa tela: herde o componente.
+// No Lua (modules/corelib/ui/uianalysersection.lua): setTitle, setCollapsible, setCollapsed, setEmptyText,
+// setEntries(lista); a tela liga section.onCollapsedChange(section, collapsed).
+
+// uma linha: galho, imagem (ou item) opcional, nome cortado pela largura, valor a direita; com tempo, a barra fina embaixo
+TibiaAnalyserEntry < UIWidget
+  height: 16
+  phantom: false
+  focusable: false
+
+  UIWidget
+    id: branch
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 3
+    margin-left: 3
+    size: 7 7
+    image-source: /images/ui/hierarchy-branch
+    phantom: true
+
+  UIWidget
+    id: iconSlot
+    anchors.top: parent.top
+    anchors.left: branch.right
+    margin-top: 1
+    margin-left: 3
+    size: 12 12
+    phantom: true
+
+    UIWidget
+      id: image
+      anchors.centerIn: parent
+      image-auto-resize: true
+      phantom: true
+
+    UIItem
+      id: item
+      anchors.fill: parent
+      virtual: true
+      phantom: true
+      visible: false
+
+  TibiaTextDefault
+    id: entryValue
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-right: 2
+    text-auto-resize: true
+    phantom: true
+
+  TibiaText
+    id: entryName
+    anchors.top: parent.top
+    anchors.left: iconSlot.right
+    anchors.right: entryValue.left
+    margin-left: 3
+    margin-right: 3
+    height: 14
+    text-elide: true
+    phantom: true
+
+  TibiaText
+    id: entryTime
+    anchors.top: entryName.bottom
+    anchors.right: parent.right
+    margin-right: 2
+    text-auto-resize: true
+    phantom: true
+    visible: false
+
+  TibiaSlimProgressBar
+    id: entryBar
+    anchors.top: entryName.bottom
+    anchors.left: iconSlot.left
+    anchors.right: entryTime.left
+    margin-top: 5
+    margin-right: 4
+    phantom: true
+    visible: false
+
+TibiaAnalyserSection < UIWidget
+  __class: UIAnalyserSection
+  phantom: true
+  focusable: false
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  UIWidget
+    id: header
+    height: 16
+    phantom: true
+    focusable: false
+    // a header that does not collapse is phantom, so this cursor only shows where a click works
+    cursor: pointer
+    @onClick: self:getParent():toggleCollapsed()
+
+    TibiaTextWhiteCaption
+      id: title
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: arrow.left
+      margin-left: 2
+      height: 14
+      text-elide: true
+      phantom: true
+
+    UIWidget
+      id: arrow
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-top: 4
+      margin-right: 3
+      size: 7 7
+      image-source: /images/ui/icon-arrow7x7-down
+      phantom: true
+      visible: false
+
+      $on:
+        image-source: /images/ui/icon-arrow7x7-right
+
+  UIWidget
+    id: rows
+    phantom: true
+    focusable: false
+    layout:
+      type: verticalBox
+      fit-children: true
+
+  UIWidget
+    id: footer
+    height: 8
+    phantom: true
+
+    TibiaHorizontalSeparator
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2

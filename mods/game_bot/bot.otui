@@ -44,13 +44,11 @@ BotTabBarButton < UIButton
 
 MiniWindow
   caption-icon: /images/topbuttons/bot
-  !caption: tr('Bot')
+  !caption: tr('Advanced Scripts')
   id: botWindow
-  !text: tr('Bot')
+  !text: tr('Advanced Scripts')
   height: 600
-  @onClose: modules.game_bot.onMiniWindowClose()
   &save: true
-  &autoOpen: 10
 
   MiniWindowContents
     ComboBox

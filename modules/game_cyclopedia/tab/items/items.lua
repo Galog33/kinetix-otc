@@ -1235,20 +1235,21 @@ function Cyclopedia.loadItemsCategories()
     local tempItemList = {}
 
     for _, data in pairs(types) do
+        -- every getMarketData builds a new table: the name is read here once, not at each comparison of the sort
         local marketData = data:getMarketData()
         if not tempItemList[marketData.category] then
             tempItemList[marketData.category] = {}
         end
 
-        if marketData then
-            table.insert(Cyclopedia.AllItemList, data)
-        end
-
-        table.insert(tempItemList[marketData.category], data)
+        table.insert(Cyclopedia.AllItemList, data)
+        table.insert(tempItemList[marketData.category], { data = data, name = marketData.name:lower() })
     end
 
     for category, itemList in pairs(tempItemList) do
-        table.sort(itemList, Cyclopedia.compareItems)
+        table.sort(itemList, function(a, b) return a.name < b.name end)
+        for index, entry in ipairs(itemList) do
+            itemList[index] = entry.data
+        end
         Cyclopedia.ItemList[category] = itemList
     end
 end

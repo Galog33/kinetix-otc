@@ -281,6 +281,9 @@ function terminate()
 
     closeShapeDialogs()
 
+    removeEvent(WeaponProficiency.refreshEvent)
+    WeaponProficiency.refreshEvent = nil
+
     if WeaponProficiency.window then
         WeaponProficiency.window:destroy()
         WeaponProficiency.window = nil
@@ -1439,8 +1442,22 @@ function WeaponProficiency:toggleFilterOption(button)
     self:refreshItemList()
 end
 
--- Refresh item list based on current filters and category
+-- Several callers ask for the list at the same moment (opening the window does it three times, and the server answers
+-- weapon by weapon): it is filled once, in the next cycle. keepScroll only when all of them ask for it.
 function WeaponProficiency:refreshItemList(keepScroll)
+    if self.refreshEvent then
+        self.refreshKeepsScroll = self.refreshKeepsScroll and keepScroll
+        return
+    end
+    self.refreshKeepsScroll = keepScroll
+    self.refreshEvent = addEvent(function()
+        self.refreshEvent = nil
+        self:fillItemList(self.refreshKeepsScroll)
+    end)
+end
+
+-- Fill the item list based on current filters and category
+function WeaponProficiency:fillItemList(keepScroll)
     if not self.window then
         return
     end

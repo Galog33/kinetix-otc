@@ -124,6 +124,28 @@ local function run()
         grid:setItems({}); eq(grid.slots:getChildCount(), 0)
     end)
 
+    later('component: a new list keeps the slots that did not change, in the new order', function()
+        local function item(key, level) return { id = SWORD, key = key, proficiencyLevel = level } end
+        grid:setItems({ item('a'), item('b'), item('c'), item('d') })
+        for _, cell in ipairs(grid.slots:getChildren()) do cell.mark = cell.key end
+        local changed = item('d', 2)
+        grid:setItems({ changed, item('c'), item('e'), item('a') }, true)
+        local cells = grid.slots:getChildren()
+        local order, marks = {}, {}
+        for index, cell in ipairs(cells) do order[index] = cell.key; marks[index] = cell.mark or '-' end
+        eq(table.concat(order), 'dcea'); eq(table.concat(marks), '-c-a', 'kept')
+        cells[1].slot:onClick(); eq(clicked, changed)
+        local setRarityItem, frames = ItemsDatabase.setRarityItem, 0
+        ItemsDatabase.setRarityItem = function(...) frames = frames + 1; return setRarityItem(...) end
+        local ok, err = pcall(grid.setItems, grid, grid:getItems(), true)
+        ItemsDatabase.setRarityItem = setRarityItem
+        assert(ok, err); eq(frames, 4, 'frames of the kept slots')
+        local last = item('a')
+        grid:setItems({ last }); eq(grid.slots:getChildCount(), 1)
+        grid.slots:getChildByIndex(1).slot:onClick(); eq(clicked, last, 'entry of the new list')
+        grid:setItems({})
+    end)
+
     -- Exaltation Forge ----------------------------------------------------------------------------------------
     local forge = modules.game_forge.ForgeController
     local function grids()

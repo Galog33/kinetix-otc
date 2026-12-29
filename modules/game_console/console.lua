@@ -456,6 +456,10 @@ function clearOtherSelections(consoleBuffer)
 end
 
 function clearSelection(consoleBuffer)
+    -- a full channel comes here at every message: its 1000 lines are only touched when something is selected
+    if not consoleBuffer.selection and not consoleBuffer.selectionText then
+        return
+    end
     for _, label in pairs(consoleBuffer:getChildren()) do
         label:clearSelection()
     end

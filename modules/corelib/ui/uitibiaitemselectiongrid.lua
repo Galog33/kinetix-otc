@@ -13,6 +13,17 @@ local function keyOf(entry)
     return entry.key or string.format('%d_%d', entry.id, entry.tier or 0)
 end
 
+local SHOWN_FIELDS = { 'id', 'tier', 'countText', 'tooltip', 'proficiencyLevel', 'mastery' }
+
+local function looksSame(a, b)
+    for _, field in ipairs(SHOWN_FIELDS) do
+        if a[field] ~= b[field] then
+            return false
+        end
+    end
+    return true
+end
+
 function UITibiaItemSelectionGrid.create()
     local grid = UITibiaItemSelectionGrid.internalCreate()
     grid:setFocusable(false)
@@ -43,6 +54,7 @@ end
 function UITibiaItemSelectionGrid:addSlot(entry)
     local cell = g_ui.createWidget('TibiaItemSelectionSlot', self.slots)
     cell.key = keyOf(entry)
+    cell.entry = entry
     local slot = cell.slot
     slot.item:setItemId(entry.id)
     ItemsDatabase.setRarityItem(slot.item, slot.item:getItem())
@@ -53,7 +65,7 @@ function UITibiaItemSelectionGrid:addSlot(entry)
     end
     addStars(slot, entry)
     slot.onClick = function()
-        signalcall(self.onItemClick, self, entry)
+        signalcall(self.onItemClick, self, cell.entry)
     end
     connect(slot, {
         onHoverChange = function(_, hovered)
@@ -61,6 +73,40 @@ function UITibiaItemSelectionGrid:addSlot(entry)
         end
     })
     cell:setOn(cell.key == self.selectedKey)
+    return cell
+end
+
+-- the slots that show the same as before are kept, the others are created again
+function UITibiaItemSelectionGrid:updateSlots()
+    local old = {}
+    for _, cell in ipairs(self.slots:getChildren()) do
+        if old[cell.key] then
+            cell:destroy()
+        else
+            old[cell.key] = cell
+        end
+    end
+    for index, entry in ipairs(self.entries) do
+        local key = keyOf(entry)
+        local cell = old[key]
+        old[key] = nil
+        if cell and looksSame(cell.entry, entry) then
+            cell.entry = entry
+            -- the frame also depends on the options and on the value of the item
+            ItemsDatabase.setRarityItem(cell.slot.item, cell.slot.item:getItem())
+        else
+            if cell then
+                cell:destroy()
+            end
+            cell = self:addSlot(entry)
+        end
+        if self.slots:getChildByIndex(index).key ~= key then
+            self.slots:moveChildToIndex(cell, index)
+        end
+    end
+    for _, cell in pairs(old) do
+        cell:destroy()
+    end
 end
 
 -- keepScroll: the same list with new data, the list stays where the user left it
@@ -68,10 +114,7 @@ function UITibiaItemSelectionGrid:setItems(entries, keepScroll)
     local scrollBar = self:getScrollBar()
     local scroll = keepScroll and scrollBar and scrollBar:getValue() or 0
     self.entries = entries or {}
-    self.slots:destroyChildren()
-    for _, entry in ipairs(self.entries) do
-        self:addSlot(entry)
-    end
+    self:updateSlots()
     if scrollBar then
         scrollBar:setValue(scroll)
     end

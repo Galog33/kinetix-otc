@@ -1,0 +1,254 @@
+// Combat tab of the bot window: seven attacks in order of priority, the choice of the target, the rules and the stances.
+
+BotAttackRow < BotRow
+  TibiaComboBox
+    id: priority
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 48
+
+  TibiaSpinBox
+    id: creatures
+    anchors.right: priority.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    width: 114
+    minimum: 1
+    maximum: 20
+
+  TibiaText
+    id: sign
+    anchors.right: creatures.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    size: 13 14
+    text-align: right
+    text: %
+
+  TibiaSpinBox
+    id: mana
+    anchors.right: sign.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    width: 114
+    minimum: 0
+    maximum: 99
+
+  TibiaTextElide
+    id: label
+    anchors.left: slot.right
+    anchors.right: mana.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    margin-right: 6
+    height: 14
+    text-align: left
+
+BotColumnTitle < TibiaText
+  height: 14
+  text-align: center
+
+BotStanceRow < BotRow
+  TibiaTextElide
+    id: label
+    anchors.left: slot.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    height: 14
+    text-align: left
+
+  BotLock
+    id: lock
+
+BotCombatPage < UIWidget
+  padding: 6
+
+  BotBox
+    id: attacksBox
+    !text: tr('Attacks')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 305
+
+    BotBoxHelp
+      !tooltip: tr('Priority 1 goes first. An attack waits while your mana is below its limit or while its area has fewer creatures than you ask. The first five rows are spells, the last two are runes.')
+
+    BotColumnTitle
+      id: priorityTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 72
+      margin-right: -7
+      !text: tr('Priority')
+
+    BotColumnTitle
+      id: creaturesTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 114
+      margin-right: 58
+      !text: tr('Creatures')
+
+    BotColumnTitle
+      id: manaTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 114
+      margin-right: 195
+      !text: tr('Mana from')
+
+    BotAttackRow
+      id: attacks1
+      anchors.top: manaTitle.bottom
+      margin-top: 4
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks2
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks3
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks4
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks5
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks6
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotAttackRow
+      id: attacks7
+      anchors.top: prev.bottom
+      margin-top: 3
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+  BotBox
+    id: targetBox
+    !text: tr('Target')
+    anchors.top: attacksBox.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    width: 197
+    height: 126
+
+    BotBoxHelp
+      !tooltip: tr('Only monsters are chosen, never players or summons. The target is kept until it dies or gets away.')
+
+    TibiaTextCheckBox
+      id: autoAttack
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Attack by itself')
+      !tooltip: tr('Casts the attacks above when their conditions are met.')
+
+    TibiaTextCheckBox
+      id: autoTarget
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Choose the target')
+      !tooltip: tr('Attacks a monster on the screen when you have no target.')
+
+    TibiaComboBox
+      id: targetMode
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+
+  BotBox
+    id: rulesBox
+    !text: tr('Rules')
+    anchors.top: targetBox.top
+    anchors.left: targetBox.right
+    anchors.right: stanceBox.left
+    margin-left: 6
+    margin-right: 5
+    height: 126
+
+    TibiaTextCheckBox
+      id: aimTarget
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Aim at the target')
+      !tooltip: tr('Waves and beams go towards your target. Off: they go where your character is facing.')
+
+    TibiaTextCheckBox
+      id: combo
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Combo in order')
+      !tooltip: tr('The attacks take turns in the order of the priorities. Off: the best one that is ready always goes.')
+
+    TibiaTextCheckBox
+      id: handFirst
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('My attacks first')
+      !tooltip: tr('When you use an attack yourself, the bot leaves the attacks to you for 2 seconds.')
+
+    TibiaTextCheckBox
+      id: safe
+      anchors.top: prev.bottom
+      margin-top: 6
+      anchors.left: parent.left
+      anchors.right: parent.right
+      !text: tr('Spare players')
+      !tooltip: tr('No attack goes to a player, nor to an area with a player who is not in your party.')
+
+  BotBox
+    id: stanceBox
+    !text: tr('Stance')
+    anchors.top: targetBox.top
+    anchors.right: parent.right
+    width: 197
+    height: 126
+
+    BotBoxHelp
+      !tooltip: tr('Keeps the chosen stance on. If it was already on when you entered the game, the first cast turns it off and the bot casts it again.')
+
+    BotStanceRow
+      id: stance
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotStanceRow
+      id: aura
+      anchors.top: prev.bottom
+      margin-top: 8
+      anchors.left: parent.left
+      anchors.right: parent.right

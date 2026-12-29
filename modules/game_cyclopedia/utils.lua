@@ -742,13 +742,6 @@ function Cyclopedia.formatSaleData(data)
     return sell, buy
 end
 
-function Cyclopedia.compareItems(item1, item2)
-    local marketData1 = item1:getMarketData()
-    local marketData2 = item2:getMarketData()
-
-    return marketData1.name:lower() < marketData2.name:lower()
-end
-
 function Cyclopedia.hasHandedFilter(categoryId)
     local ids = {17, 18, 19, 20, 21, 1000}
     if table.contains(ids, categoryId) then

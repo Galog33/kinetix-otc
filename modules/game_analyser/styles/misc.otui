@@ -1,0 +1,72 @@
+// Recurso do projeto: o cliente oficial nao tem esta janela. Secoes: data/styles/components/analysersection.otui
+
+MiniWindow
+  caption-icon: /modules/game_cyclopedia/images/minor-charm-echoes
+  !caption: tr('Misc Analyser')
+  id: miscAnalyserMiniWindow
+  &type: 'miscAnalyser'
+  !text: tr('Misc Analyser')
+  height: 225
+  &save: true
+  &autoOpen: false
+
+  ScrollablePanel
+    id: contentsPanel
+    anchors.fill: parent
+    margin: 16 18 5 5
+    vertical-scrollbar: miniwindowScrollBar
+    scroll-bar: true
+    scroll-bar-anchor: parent
+    scroll-bar-margin: 16 3 3
+    scroll-bar-step: 14
+    layout:
+      type: verticalBox
+
+    UIWidget
+      id: sessionRow
+      height: 18
+      phantom: true
+
+      TibiaText
+        id: sessionLabel
+        !text: tr('Session:')
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-left: 2
+        text-auto-resize: true
+
+      TibiaText
+        id: session
+        text: 00:00h
+        anchors.top: parent.top
+        anchors.right: parent.right
+        margin-right: 2
+        text-auto-resize: true
+
+    TibiaAnalyserSection
+      id: charm
+
+    TibiaAnalyserSection
+      id: imbuement
+
+    TibiaAnalyserSection
+      id: itemUpgrade
+
+  UIWidget
+    id: miniborder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/miniborder
+    size: 14 14
+    margin-left: 2
+    margin-bottom: 2
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 3
+    minimum: 64
+    margin-left: 3
+    margin-right: 3

@@ -84,6 +84,12 @@ function ControllerAnalyser:startEvent()
             if SupplyAnalyser then
                 SupplyAnalyser:checkSupplyHour()
             end
+            if MiscAnalyser then
+                MiscAnalyser:updateSession()
+            end
+            if BonusAnalyser then
+                BonusAnalyser:checkTicks()
+            end
         end
 	end, 1000)
 	ControllerAnalyser.event2000 = cycleEvent(function()

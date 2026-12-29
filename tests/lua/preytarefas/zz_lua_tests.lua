@@ -198,6 +198,19 @@ step(function()
         has(prey.describeActivePrey(data), 'Automatic Bonus Reroll: enabled'); data.option = 0
         has(prey.describeActivePrey(data), 'Automatic Extend Prey: disabled')
     end)
+    test('creature of a list: its name as tooltip, together with the explanation', function()
+        local creature = part(2, 'grid'):getChildren()[1]
+        signalcall(creature.onHoverChange, creature, true)
+        g_tooltip.tick(g_clock.millis() + g_tooltip.getDelay(creature), g_window.getMousePosition(), false)
+        eq(g_tooltip.isShown(), true, 'shown'); eq(g_tooltip.getLabel():getText(), 'Rat')
+        local text = {}
+        for _, line in ipairs(prey.preyWindow:recursiveGetChildById('description'):getChildren()) do
+            text[#text + 1] = line:getText()
+        end
+        has(table.concat(text, ' '), 'Select a new prey creature', 'explanation')
+        signalcall(creature.onHoverChange, creature, false)
+        eq(g_tooltip.isShown(), false, 'hidden')
+    end)
     signalcall(part(1, 'bonusReroll').onHoverChange, part(1, 'bonusReroll'), true)
 end)
 shot('prey')

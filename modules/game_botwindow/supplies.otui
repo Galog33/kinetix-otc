@@ -1,0 +1,155 @@
+// Dialogs of the Cavebot tab: the supplies of the profile and the choice of an old route to import.
+
+BotSupplyRow < UIWidget
+  height: 34
+
+  BotSlot
+    id: slot
+    anchors.left: parent.left
+    anchors.top: parent.top
+
+  TibiaSpinBox
+    id: max
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 124
+    minimum: 0
+    maximum: 5000
+
+  TibiaSpinBox
+    id: min
+    anchors.right: max.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    width: 124
+    minimum: 0
+    maximum: 5000
+
+  TibiaTextElide
+    id: label
+    anchors.left: slot.right
+    anchors.right: min.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 7
+    margin-right: 6
+    height: 14
+    text-align: left
+
+BotLimitRow < UIWidget
+  height: 20
+
+  TibiaSpinBox
+    id: value
+    anchors.right: parent.right
+    anchors.top: parent.top
+    width: 124
+    minimum: 0
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    height: 14
+    text-align: left
+
+BotSuppliesWindow < TibiaMainDialog
+  !text: tr('Supplies')
+  size: 460 390
+
+  TibiaTextWrap
+    id: help
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 28
+    text-align: topLeft
+    !text: tr('With less than the minimum of any of these, the route goes on to town instead of back to the hunt.')
+
+  BotColumnTitle
+    id: maxTitle
+    anchors.top: help.bottom
+    anchors.right: parent.right
+    margin-top: 6
+    width: 124
+    !text: tr('Buy up to')
+
+  BotColumnTitle
+    anchors.top: maxTitle.top
+    anchors.right: maxTitle.left
+    margin-right: 10
+    width: 124
+    !text: tr('Minimum')
+
+  UIWidget
+    id: rows
+    anchors.top: maxTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 186
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  BotLimitRow
+    id: minCapacity
+    anchors.top: rows.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  BotLimitRow
+    id: minStamina
+    anchors.top: minCapacity.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: $margin-unrelated
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: $button-width-broad
+    !text: tr('Close')
+
+BotImportWindow < TibiaMainDialog
+  !text: tr('Import Route')
+  size: 380 300
+
+  TibiaTableView
+    id: files
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: separator.top
+    margin-bottom: $margin-unrelated
+
+  TibiaHorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: cancelButton.top
+    margin-bottom: $margin-unrelated
+
+  TibiaButton
+    id: cancelButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: $button-width-broad
+    !text: tr('Cancel')
+
+  TibiaButton
+    id: okButton
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: $margin-related
+    width: $button-width-broad
+    !text: tr('Import')

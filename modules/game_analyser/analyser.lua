@@ -7,7 +7,7 @@ openedWindows = {}
 cancelNextRelease = nil
 
 -- height of the Analytics Selector (analyser.otui): the content of AnalyticsSelectorWidget.qml never scrolls
-SELECTOR_HEIGHT = 229
+SELECTOR_HEIGHT = 273
 
 local analyserWindows = {
   huntingButton = 'styles/hunting',
@@ -18,7 +18,9 @@ local analyserWindows = {
   xpButton = 'styles/xp',
   dropButton = 'styles/droptracker',
   partyButton = 'styles/partyhunt',
-  bossButton = 'styles/boss'
+  bossButton = 'styles/boss',
+  miscButton = 'styles/misc',
+  bonusButton = 'styles/bonus'
 }
 
 -- Utility function to get combat name from effect ID
@@ -76,6 +78,21 @@ function openAnalyserValueWindow(title, description, value, onAccept)
   end, function() valueWindow = nil end, string.format('%d', tonumber(value) or 0), 9)
   valueWindow.lineEdit:setValidCharacters('0123456789')
   return valueWindow
+end
+
+-- data of the Misc and of the Bonus Analyser, extensions of the project (extended opcodes, not official packets)
+local function onMiscData(protocol, opcode, buffer)
+  MiscAnalyser:onData(buffer)
+end
+
+local function onBonusData(protocol, opcode, buffer)
+  BonusAnalyser:onData(buffer)
+end
+
+-- names, tooltips and the rows made of more than one text are written again in the new language
+local function onLanguageChanged()
+  MiscAnalyser:updateWindow(true)
+  BonusAnalyser:updateWindow(true)
 end
 
 -- objects
@@ -177,6 +194,16 @@ function init()
   BossCooldown:create()
   BossCooldown:updateWindow()
 
+  MiscAnalyser:create()
+  MiscAnalyser:updateWindow(true)
+
+  BonusAnalyser:create()
+  BonusAnalyser:updateWindow(true)
+
+  ProtocolGame.registerExtendedOpcode(MiscAnalyser.OPCODE, onMiscData)
+  ProtocolGame.registerExtendedOpcode(BonusAnalyser.OPCODE, onBonusData)
+  connect(g_app, { onLanguageChanged = onLanguageChanged })
+
   connect(g_game, {
     onGameStart = onlineAnalyser,
     onGameEnd = offlineAnalyser,
@@ -231,6 +258,9 @@ function terminate()
     offlineAnalyser()
   end
   Keybind.delete("Windows", "Show/hide party hunt analyser")
+  ProtocolGame.unregisterExtendedOpcode(MiscAnalyser.OPCODE)
+  ProtocolGame.unregisterExtendedOpcode(BonusAnalyser.OPCODE)
+  disconnect(g_app, { onLanguageChanged = onLanguageChanged })
   if analyserButton then
     analyserButton:destroy()
     analyserButton = nil
@@ -326,6 +356,14 @@ function startNewSession(login)
   PartyHuntAnalyser:updateWindow(true, true)
   PartyHuntAnalyser:startEvent()
 
+  MiscAnalyser:reset()
+  if login then
+    BonusAnalyser:clear()
+    BonusAnalyser:loadConfigJson()
+    BonusAnalyser:request()
+  end
+  BonusAnalyser:updateWindow(true)
+
   ControllerAnalyser:startEvent()
 end
 
@@ -419,6 +457,10 @@ function refreshOpenedAnalyser(buttonId)
     XPAnalyser:forceUpdateUI()
   elseif buttonId == 'bossButton' then
     toggleBossCDFocus(false)
+  elseif buttonId == 'miscButton' then
+    MiscAnalyser:updateWindow(true)
+  elseif buttonId == 'bonusButton' then
+    BonusAnalyser:updateWindow(true)
   end
 end
 
@@ -462,9 +504,11 @@ function offlineAnalyser()
     pcall(function() InputAnalyser:saveConfigJson() end)
     pcall(function() XPAnalyser:saveConfigJson() end)
     pcall(function() DropTrackerAnalyser:saveConfigJson() end)
+    pcall(function() BonusAnalyser:saveConfigJson() end)
     pcall(function() saveGainAndWastConfigJson() end)
   end
   BossCooldown.cooldown = {}
+  BonusAnalyser:clear()
   stopAnalyserEvents()
 end
 
@@ -538,6 +582,11 @@ function toggleAnalysers(buttonId)
     elseif buttonId == 'bossButton' then
       toggleBossCDFocus(false)
       widget:focus()
+    elseif buttonId == 'miscButton' then
+      MiscAnalyser:updateWindow(true)
+    elseif buttonId == 'bonusButton' then
+      BonusAnalyser:updateWindow(true)
+      BonusAnalyser:request()
     elseif buttonId == 'xpAnalyser' then
       XPAnalyser:checkAnchos()
       XPAnalyser:forceUpdateUI()  -- Update UI with any accumulated XP data
@@ -759,12 +808,14 @@ end
 
 function moveChildAnalyser(type, panel, height, minimzed)
   local window = {
+    ['bonusAnalyser'] = 'bonusButton',
     ['bossCooldowns'] = 'bossButton',
     ['damageInputAnalyser'] = 'damageButton',
     ['lootTracker'] = 'dropButton',
     ['huntingSessionAnalyser'] = 'huntingButton',
     ['impactAnalyser'] = 'impactButton',
     ['lootAnalyser'] = 'lootButton',
+    ['miscAnalyser'] = 'miscButton',
     ['partyHuntAnalyser'] = 'partyButton',
     ['wasteAnalyser'] = 'supplyButton',
     ['xpAnalyser'] = 'xpButton'

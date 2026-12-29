@@ -1,0 +1,64 @@
+// Recurso do projeto: o cliente oficial nao tem esta janela. Secoes: data/styles/components/analysersection.otui
+
+MiniWindow
+  caption-icon: /images/icons/icon-star-gold
+  !caption: tr('Bonus Analyser')
+  id: bonusAnalyserMiniWindow
+  &type: 'bonusAnalyser'
+  !text: tr('Bonus Analyser')
+  height: 225
+  &save: true
+  &autoOpen: false
+
+  ScrollablePanel
+    id: contentsPanel
+    anchors.fill: parent
+    margin: 16 18 5 5
+    vertical-scrollbar: miniwindowScrollBar
+    scroll-bar: true
+    scroll-bar-anchor: parent
+    scroll-bar-margin: 16 3 3
+    scroll-bar-step: 14
+    layout:
+      type: verticalBox
+
+    // shown while no section has a row
+    TibiaTextWrap
+      id: noBonus
+      !text: tr('No active bonus.')
+      margin-left: 2
+      height: 14
+
+    TibiaAnalyserSection
+      id: event
+
+    TibiaAnalyserSection
+      id: xpBoost
+
+    TibiaAnalyserSection
+      id: potion
+
+    TibiaAnalyserSection
+      id: potionCooldown
+
+    TibiaAnalyserSection
+      id: foodCooldown
+
+  UIWidget
+    id: miniborder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    image-source: /images/ui/miniborder
+    size: 14 14
+    margin-left: 2
+    margin-bottom: 2
+
+  ResizeBorder
+    id: bottomResizeBorder
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 3
+    minimum: 64
+    margin-left: 3
+    margin-right: 3

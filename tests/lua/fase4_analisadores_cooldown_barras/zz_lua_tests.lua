@@ -128,9 +128,10 @@ step(function()
     local TEXTS = {
         huntingButton = 'Hunting Session Analyser', lootButton = 'Loot Analyser', supplyButton = 'Supply Analyser',
         impactButton = 'Impact Analyser', damageButton = 'Damage Input Analyser', xpButton = 'XP Analyser',
-        dropButton = 'Drop Tracker', partyButton = 'Party Hunt Analyser', bossButton = 'Boss Cooldowns'
+        dropButton = 'Drop Tracker', partyButton = 'Party Hunt Analyser', bossButton = 'Boss Cooldowns',
+        miscButton = 'Misc Analyser', bonusButton = 'Bonus Analyser'
     }
-    test('13-19 nine TibiaButton with the cyclopedia_open_* texts', function()
+    test('13-19 nine TibiaButton with the cyclopedia_open_* texts and the two of the project', function()
         assert(window, 'analyser window')
         for id, text in pairs(TEXTS) do
             local button = window:recursiveGetChildById(id)
@@ -182,9 +183,9 @@ step(function()
     test('13-19 premium image is the rcc file cyclopedia-hunting-session-premium', function()
         eq(g_resources.fileExists('/modules/game_analyser/images/cyclopedia-hunting-session-premium.png'), true, 'file')
     end)
-    test('13-19 selector height: 9 buttons, 8 x marginNarrow, no scroll', function()
-        eq(analyser.SELECTOR_HEIGHT, 229, 'height')
-        eq(window:getMaximumHeight(), 229, 'max height')
+    test('13-19 selector height: 11 buttons, 10 x marginNarrow, no scroll', function()
+        eq(analyser.SELECTOR_HEIGHT, 273, 'height')
+        eq(window:getMaximumHeight(), 273, 'max height')
     end)
     test('13-20 Hunt Analyser title (huntinganalyser_caption)', function()
         local hunting = analyser.openedWindows['huntingButton']

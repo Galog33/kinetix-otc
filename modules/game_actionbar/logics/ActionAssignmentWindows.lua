@@ -212,7 +212,8 @@ function assignSpell(button, multiSlotIndex, custom)
         for spellName, spellData in pairs(spells) do
             local usable = playerVocation == 0 or (table.contains(spellData.vocations, playerVocation) and
                                (not spellData.level or playerLevel >= spellData.level))
-            if not onlyLearnt or usable then
+            local allowed = not (custom and custom.filter) or custom.filter(spellData)
+            if allowed and (not onlyLearnt or usable) then
                 local widget = g_ui.createWidget('SpellPreview', spellList)
                 radio:addWidget(widget)
                 widget:setId(spellData.id)
@@ -679,8 +680,9 @@ end
 -- /*=============================================
 -- =      Custom hotkeys (options window)        =
 -- =============================================*/
-function assignCustomSpell(words, parameter, onAccept, onClose)
-    assignSpell(nil, nil, { words = words, parameter = parameter, onAccept = onAccept, onClose = onClose })
+-- filter (optional): function(spellData) -> true for the spells that can be chosen
+function assignCustomSpell(words, parameter, onAccept, onClose, filter)
+    assignSpell(nil, nil, { words = words, parameter = parameter, onAccept = onAccept, onClose = onClose, filter = filter })
     return assignWindow ~= nil
 end
 

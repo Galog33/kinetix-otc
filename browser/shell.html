@@ -46,6 +46,8 @@
         -webkit-user-select: none; /* Safari */
         -ms-user-select: none; /* IE 10 and IE 11 */
         user-select: none; /* Standard syntax */
+        outline: none;
+        caret-color: transparent;
       }
       #start {
         position: absolute;
@@ -102,6 +104,11 @@
       function startGame() {
         document.getElementById("start").style.display = "none";
         callMain();
+        // This box only receives the keyboard: text pasted into it must not stay on the screen
+        const textInput = document.getElementById("title-text");
+        textInput.addEventListener("input", function () {
+          textInput.textContent = "";
+        });
         document.addEventListener("touchstart", function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
