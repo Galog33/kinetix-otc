@@ -3,8 +3,13 @@ local smartWalkDir = nil
 local walkEvent = nil
 local lastTurn = 0
 local nextWalkDir = nil
-local lastCancelWalkTime = 0
+local walkEventNow = false
+local presses = {} -- directions pressed and not walked yet, the oldest first
+local pressEvent = nil
 
+local MAX_PRESSES = 2
+local PRESS_LIFETIME = 500
+local PRESS_RETRY = 10
 
 local keys = {
     { "Up",      North },
@@ -49,6 +54,15 @@ local function stopSmartWalk()
     smartWalkDir = nil
 end
 
+--- Forgets the presses not walked yet.
+local function clearPresses()
+    presses = {}
+    if pressEvent then
+        removeEvent(pressEvent)
+        pressEvent = nil
+    end
+end
+
 --- Cancels the current walk event if active.
 local function cancelWalkEvent()
     if walkEvent then
@@ -65,6 +79,7 @@ function dropHeldWalkKeys()
     clickedAt = g_clock.millis()
     stopSmartWalk()
     cancelWalkEvent()
+    clearPresses()
 end
 
 --- repeatTicks: for how long the key has been down.
@@ -153,15 +168,58 @@ local function walk(dir)
     return true
 end
 
---- Adds a walk event with an optional delay.
-local function addWalkEvent(dir, delay, modifiers)
-    if g_clock.millis() - lastCancelWalkTime > 20 then
-        cancelWalkEvent()
-        lastCancelWalkTime = g_clock.millis()
+--- Walks to the oldest press, or tries again soon if the current step is not over.
+local function walkPresses()
+    if pressEvent then
+        removeEvent(pressEvent)
+        pressEvent = nil
     end
 
+    local player = g_game.getLocalPlayer()
+    if not player then
+        presses = {}
+        return
+    end
+
+    local lifetime = math.max(PRESS_LIFETIME, player:getStepDuration())
+    while presses[1] and g_clock.millis() - presses[1].time > lifetime do
+        table.remove(presses, 1)
+    end
+    if not presses[1] then
+        return
+    end
+
+    if player:canWalk() then
+        walk(table.remove(presses, 1).dir)
+    end
+    if presses[1] then
+        pressEvent = scheduleEvent(walkPresses, PRESS_RETRY)
+    end
+end
+
+--- Handles the press of a walk key. Each one is a step, even if released before the current step ends.
+local function pressWalk(dir)
+    if g_keyboard.getModifiers() ~= KeyboardNoModifier then
+        return
+    end
+
+    presses[math.min(#presses + 1, MAX_PRESSES)] = { dir = smartWalkDir or dir, time = g_clock.millis() }
+    walkPresses()
+end
+
+--- Adds a walk event with an optional delay.
+local function addWalkEvent(dir, delay, modifiers)
+    if walkEvent and walkEventNow and not delay then
+        return -- one is already about to run
+    end
+    cancelWalkEvent()
+    walkEventNow = not delay
+
     local action = function()
-        if g_keyboard.getModifiers() == (modifiers or KeyboardNoModifier) then
+        walkEvent = nil
+        if presses[1] then
+            walkPresses()
+        elseif g_keyboard.getModifiers() == (modifiers or KeyboardNoModifier) then
             walk(smartWalkDir or dir)
         end
     end
@@ -174,13 +232,25 @@ function smartWalk(dir)
     addWalkEvent(dir)
 end
 
+--- Handles a walk key being pressed (0 ticks) or held.
+local function onWalkKeyPress(dir, repeatTicks)
+    if repeatTicks == 0 then
+        pressWalk(dir)
+    else
+        smartWalk(dir)
+    end
+end
+
 --- Changes the current walking direction.
 local function changeWalkDir(dir, pop)
     -- Remove all occurrences of the specified direction
     while table.removevalue(smartWalkDirs, dir) do end
 
     if pop then
+        -- what was kept for a held key ends with it
+        nextWalkDir = nil
         if #smartWalkDirs == 0 then
+            cancelWalkEvent()
             stopSmartWalk()
             return
         end
@@ -215,6 +285,7 @@ local function turn(dir, repeated)
     end
 
     cancelWalkEvent()
+    clearPresses()
 
     local TURN_DELAY_REPEATED = 150
     local TURN_DELAY_DEFAULT = 50
@@ -295,7 +366,7 @@ local function registerWalkActions()
             end },
             { type = KEY_PRESS, callback = function(_, keyCode, repeatTicks)
                 if modules.game_interface.isTypingKey(keyCode) or isDroppedKey(repeatTicks) then return end
-                smartWalk(dir)
+                onWalkKeyPress(dir, repeatTicks)
             end }
         }, gameRootPanel)
     end
@@ -308,6 +379,7 @@ end
 -- the chat was turned on or off: the release of a key held now is not seen anymore
 function resetWalkKeys()
     stopSmartWalk()
+    clearPresses()
 end
 
 --- Handles player teleportation events.
@@ -324,11 +396,18 @@ local function onTeleport(player, newPos, oldPos)
 
     local delay = (offsetX >= 3 or offsetY >= 3 or offsetZ >= 2) and TELEPORT_DELAY or STAIRS_DELAY
     player:lockWalk(delay)
+    clearPresses()
 end
 
 --- Handles the end of a walking event.
 local function onWalkFinish(player)
-    if nextWalkDir then
+    if presses[1] then
+        -- in the next cycle: the engine is still finishing this step
+        if pressEvent then
+            removeEvent(pressEvent)
+        end
+        pressEvent = addEvent(walkPresses)
+    elseif nextWalkDir then
         if not g_game.getFeature(GameAllowPreWalk) then
             walk(nextWalkDir)
         else
@@ -370,7 +449,7 @@ function WalkController:onGameStart()
         onAutoWalk = onAutoWalk
     })
 
-    modules.game_interface.getRootPanel().onFocusChange = stopSmartWalk
+    modules.game_interface.getRootPanel().onFocusChange = resetWalkKeys
     modules.game_joystick.addOnJoystickMoveListener(function(dir) g_game.walk(dir) end)
 
     if not g_game.isOfficialTibia() then
@@ -382,7 +461,7 @@ end
 
 --- Cleans up resources when the game ends.
 function WalkController:onGameEnd()
-    stopSmartWalk()
+    resetWalkKeys()
 end
 
 --- Utility functions for binding and unbinding keys.
@@ -400,7 +479,7 @@ function bindWalkKey(key, dir)
     end, gameRootPanel, true)
 
     g_keyboard.bindKeyPress(key, function(_, _, repeatTicks)
-        if not isDroppedKey(repeatTicks) then smartWalk(dir) end
+        if not isDroppedKey(repeatTicks) then onWalkKeyPress(dir, repeatTicks) end
     end, gameRootPanel)
 end
 
