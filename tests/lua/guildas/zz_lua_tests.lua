@@ -109,6 +109,7 @@ end
 step(function()
     g_minimap.saveOtmm = function() end -- the explored minimap of the user stays as it is
     g_game.setClientVersion(g_game.getFixedClientVersion())
+    g_game.setProtocolVersion(1540)
     if EnterGame and EnterGame.hide then EnterGame.hide() end
     local file = assert(io.open(RECORD, 'w'))
     file:write('< 100 0017' .. '01000010' .. '3200' .. ('0300000080'):rep(3) .. '0000' .. '0000' .. '1900' .. '00' ..
