@@ -75,9 +75,9 @@ local DEFAULT_USE_BACKLOG = false
 local SCREENSHOT_DIR = "screenshots" -- pasta do oficial ("screenshots" no client.exe)
 local BACKLOG_INTERVAL = 1000 -- "takes a screenshot every second and caches the last 5 of them"
 local SOUND_SCREENSHOT = 2773 -- ACTION_SCREENSHOT; o oficial toca ao gravar (FUN_140569a20)
--- ASSUMED(15.40): "threshold of deep red health" = a faixa vermelho-escuro da barra de vida (8% ou menos),
--- a mesma de Creature::setHealthPercent
-local LOW_HEALTH_PERCENT = 8
+-- ASSUMED(15.40): "threshold of deep red health" = as duas faixas mais escuras da cor da vida (abaixo de 10%),
+-- as mesmas de getHealthPercentColor
+local LOW_HEALTH_PERCENT = 10
 -- 0x75 tipo 6: MONSTER_UNLOCK_DETAIL_GRADE3 (4) e a entrada completa; 1 a 3 sao desbloqueios parciais
 local BESTIARY_COMPLETED_STEP = 4
 
@@ -243,7 +243,7 @@ function onScreenshotHealthChange(localPlayer, health, maxHealth)
     if not maxHealth or maxHealth <= 0 then
         return
     end
-    local inDeepRed = health > 0 and (health * 100 / maxHealth) <= LOW_HEALTH_PERCENT
+    local inDeepRed = health > 0 and (health * 100 / maxHealth) < LOW_HEALTH_PERCENT
     if inDeepRed and lowHealthArmed then
         lowHealthArmed = false
         onAutoScreenshotEvent("LowHealth")
@@ -394,7 +394,7 @@ function screenshot_onGameStart()
 
     local player = g_game.getLocalPlayer()
     lowHealthArmed = not player or player:getMaxHealth() <= 0 or
-        (player:getHealth() * 100 / player:getMaxHealth()) > LOW_HEALTH_PERCENT
+        (player:getHealth() * 100 / player:getMaxHealth()) >= LOW_HEALTH_PERCENT
 
     notificationsController:registerEvents(LocalPlayer, {
         onTakeScreenshot = onServerScreenshot,

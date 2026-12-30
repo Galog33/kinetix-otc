@@ -68,6 +68,7 @@ OptionPage
             anchors.verticalCenter: parent.verticalCenter
             !text: tr('Show Arcs')
             margin-left: 275
+            // as the box before it: "Mostrar arcos" does not fit in 75
             width: 110
             @onCheckChange: modules.client_options.setBasicShowArcs(self:isChecked())
           OptionInfo

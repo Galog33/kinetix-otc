@@ -23,12 +23,12 @@ Screenshots taken by the offline test suite.
 
 ## Independent fork
 
-This repository is the online source code backup for our independent Kinetix development. The default development branch is `client-main`, the local remote for this fork is `online-source-code-backup-client`, and the original project by [Lucas Giovanni](https://github.com/lucasgiovannibr/kinetix-otc) is available as `upstream`.
+This repository is the online source code backup for our independent Kinetix development. The default development branch is `client-main`, the local remote for this fork is `online-source-code-backup-client`, and the original project by [Lucas Giovanni](https://github.com/kinetix-hub/kinetix-otc) is available as `upstream`.
 
 ```sh
 git clone --branch client-main --origin online-source-code-backup-client https://github.com/Galog33/kinetix-otc.git
 cd kinetix-otc
-git remote add upstream https://github.com/lucasgiovannibr/kinetix-otc.git
+git remote add upstream https://github.com/kinetix-hub/kinetix-otc.git
 ```
 
 We develop locally and publish explicit source code checkpoints with `git push online-source-code-backup-client client-main`. Upstream updates are integrated deliberately. The existing `main` branch preserves a separate upstream snapshot.
@@ -48,7 +48,7 @@ We develop locally and publish explicit source code checkpoints with `git push o
 
 ## Project website
 
-**[English project documentation](site/index.html)** · [Original upstream website](https://lucasgiovannibr.github.io/kinetix-otc/)
+**[English project documentation](site/index.html)** · [Original upstream website](https://kinetix-hub.github.io/kinetix-otc/)
 
 A page for each game system, in player language: how to use it, what is implemented, what is remaining, and what is still different from the official version. The [What remains](site/falta.html) page gathers all pending items.
 

@@ -15,6 +15,25 @@ CreatureTypeSummonOwn = 3
 CreatureTypeSummonOther = 4
 CreatureTypeHidden = 5
 
+-- colour of the health, the same in every bar, arc and list: the bands and tones of the official client
+-- (Creature::setHealthPercent has the same ones for the bars drawn on the map)
+local HealthColors = {
+    { below = 4, color = '#600000' },
+    { below = 10, color = '#C00000' },
+    { below = 30, color = '#C03030' },
+    { below = 60, color = '#C0C000' },
+    { below = 95, color = '#60C060' }
+}
+
+function getHealthPercentColor(percent)
+    for _, band in ipairs(HealthColors) do
+        if percent < band.below then
+            return band.color
+        end
+    end
+    return '#00C000'
+end
+
 VocationsServer = {
     None = 0,
     Sorcerer = 1,

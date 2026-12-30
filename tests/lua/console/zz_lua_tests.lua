@@ -1097,6 +1097,49 @@ end)
 step(function() g_app.doScreenshot('wtest_console_pt.png') end)
 step(function() end)
 
+-- two tabs with one name: the messages of the channel go by its number
+step(function()
+    test('a channel named as another tab gets its own messages', function()
+        local id = 0x1234
+        local channel = console.addChannel(tr('Server Log'), id)
+        eq(console.getChannelTab(id), channel, 'by number'); eq(channel ~= console.serverTab, true, 'another tab')
+        console.addText('to the channel', console.SpeakTypesSettings.say, channel)
+        console.addText('to the server', console.SpeakTypesSettings.say, console.serverTab)
+        assert(find(channel, 'to the channel'), 'channel'); eq(find(console.serverTab, 'to the channel'), nil, 'not the server')
+        assert(find(console.serverTab, 'to the server'), 'server'); eq(find(channel, 'to the server'), nil, 'not the channel')
+        console.onCloseChannel(id)
+        eq(console.getChannelTab(id), nil, 'closed'); eq(channel.closedByServer, true, 'stays with the notice')
+        console.removeTab(channel)
+    end)
+    test('the chat over the map comes back as it was', function()
+        local panel = modules.game_interface.getBottomPanel()
+        local root = panel:getChildById('consolePanel')
+        local function look()
+            local out = { panel:isExplicitlyVisible(), panel:isPhantom(), panel:getImageSource() }
+            for _, parent in ipairs({ panel, root }) do
+                for _, child in ipairs(parent:getChildren()) do
+                    out[#out + 1] = child:getId() .. tostring(child:isExplicitlyVisible()) .. tostring(child:isExplicitlyEnabled())
+                end
+            end
+            for i = 1, #out do out[i] = tostring(out[i]) end
+            return table.concat(out, ' ')
+        end
+        local before = look()
+        console.extendedViewCanSee(true)
+        assert(look() ~= before, 'only the text')
+        console.extendedViewCanSee(true) -- asked again
+        console.returnChat()
+        eq(look(), before, 'after')
+        -- from the chat put away, as its button does
+        console.extendedViewHide(true)
+        console.extendedViewCanSee(true)
+        local bar = console.getCurrentTab().tabPanel:getChildById('consoleScrollBar')
+        eq(bar:isExplicitlyVisible(), false, 'no scroll bar over the map')
+        console.extendedViewHide(false)
+        eq(bar:isExplicitlyVisible(), true, 'the bar comes back'); eq(look(), before, 'after the button')
+    end)
+end)
+
 step(function()
     test('logout clears tabs whose captions changed language and hides their navigation arrows', function()
         local locales = modules.client_locales

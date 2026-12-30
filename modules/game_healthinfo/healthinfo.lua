@@ -1,17 +1,23 @@
 local iconTopMenu = nil
+
+-- EnergyBar.qml: the fill image is cut at the part that is left, never squeezed, and disappears at zero
+local function setEnergy(energy, value, maxValue)
+    energy.text:setText(value)
+    local whole = energy.total:getWidth()
+    local width = maxValue > 0 and math.floor(whole * math.max(0, math.min(1, value / maxValue)) + 0.5) or 0
+    energy.current.fill:setWidth(whole)
+    energy.current:setWidth(width)
+    energy.current:setVisible(width > 0)
+end
+
 local function healthManaEvent()
     local player = g_game.getLocalPlayer()
     if not player then
         return
     end
 
-    healthManaController.ui.health.text:setText(player:getHealth())
-    healthManaController.ui.health.current:setWidth(math.max(12, math.ceil(
-        (healthManaController.ui.health.total:getWidth() * player:getHealth()) / player:getMaxHealth())))
-
-    healthManaController.ui.mana.text:setText(player:getMana())
-    healthManaController.ui.mana.current:setWidth(math.max(12, math.ceil(
-        (healthManaController.ui.mana.total:getWidth() * player:getMana()) / player:getMaxMana())))
+    setEnergy(healthManaController.ui.health, player:getHealth(), player:getMaxHealth())
+    setEnergy(healthManaController.ui.mana, player:getMana(), player:getMaxMana())
 end
 
 local SHOW_SETTING = 'show_side_status_bars'

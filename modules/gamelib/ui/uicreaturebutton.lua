@@ -14,17 +14,6 @@ local CreatureButtonColors = {
 -- name: #F7F7F7 hovered (isTemporarySelected), #C0C0C0 in the viewport, #808080 outside
 local NAME_HOVERED, NAME_IN_VIEW, NAME_OUT_OF_VIEW = '#F7F7F7', '#C0C0C0', '#808080'
 
--- life bar: the bands of TibiaStyle.qml (<4, <10, <30, <60, <95 and the rest). ASSUMED(15.40): the colours
--- (GetColorForHealthPercent is C++); the tones the OTClient already used
-local LifeBarColors = {
-    { below = 4, color = '#850C0C' },
-    { below = 10, color = '#910F0F' },
-    { below = 30, color = '#BF0A0A' },
-    { below = 60, color = '#A1A100' },
-    { below = 95, color = '#50A150' },
-    { below = math.huge, color = '#00BC00' }
-}
-
 -- ASSUMED(15.40): "in the viewport" as the visible map area of the client (8 x 6 squares around the player, same floor)
 local VIEW_RANGE_X, VIEW_RANGE_Y = 8, 6
 
@@ -41,15 +30,6 @@ end
 
 function UICreatureButton.getCreatureButtonColors()
     return CreatureButtonColors
-end
-
-function UICreatureButton.getLifeBarColor(percent)
-    for _, band in ipairs(LifeBarColors) do
-        if percent < band.below then
-            return band.color
-        end
-    end
-    return LifeBarColors[#LifeBarColors].color
 end
 
 function UICreatureButton:setCreature(creature)
@@ -295,7 +275,7 @@ function UICreatureButton:refreshBars()
     end
     local health = self.healthPercent or 100
     self.lifeBar:setPercent(health)
-    self.lifeBar:setFillColor(UICreatureButton.getLifeBarColor(health))
+    self.lifeBar:setFillColor(getHealthPercentColor(health))
     if self.manaBar and self.manaPercent then
         self.manaBar:setPercent(self.manaPercent)
         self.manaBar:setFillColor(MANA_COLOR)

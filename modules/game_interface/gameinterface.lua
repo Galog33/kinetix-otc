@@ -443,7 +443,7 @@ local function applyViewZoomLimits(mode)
     -- view also keeps that aspect ratio (the GameMapPanel texture shows around
     -- it): filling the widget instead would crop the picture, which looks zoomed in.
     gameMapPanel:setMaxZoomOut(11)
-    gameMapPanel:setLimitVisibleRange(limitedZoom or mode ~= 0)
+    gameMapPanel:setLimitVisibleRange(true)
 end
 
 function show()

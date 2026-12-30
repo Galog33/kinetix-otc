@@ -253,9 +253,17 @@ void DrawPoolManager::preDraw(const DrawPoolType type, const std::function<void(
         beforeRelease();
 
     if (pool->hasFrameBuffer()) {
+        // where the scene goes on the screen counts as a change too: with nothing moving in it, the image would stay at the
+        // old place while what is drawn over it (names, bars, lights) already follows the new one
+        size_t hash = 0;
+        for (const auto& rect : { dest, src }) {
+            for (const int value : { rect.left(), rect.top(), rect.width(), rect.height() })
+                stdext::hash_combine(hash, value);
+        }
+
         addAction([pool, dest, src, colorClear] {
             pool->m_framebuffer->prepare(dest, src, colorClear);
-        });
+        }, hash);
     }
 
     pool->release();

@@ -48,12 +48,19 @@ TibiaSidebarPanel
     UIWidget
       id: current
       anchors.left: total.left
-      image-source: /images/healthmana/hitpoints_bar_filled
-      image-border-left: 5
-      image-border-right: 7
       anchors.verticalCenter: total.verticalCenter
       height: 11
       width: 47
+      clipping: true
+
+      UIWidget
+        id: fill
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        image-source: /images/healthmana/hitpoints_bar_filled
+        image-border-left: 5
+        image-border-right: 7
 
   UIWidget
     id: mana
@@ -100,9 +107,16 @@ TibiaSidebarPanel
     UIWidget
       id: current
       anchors.left: total.left
-      image-source: /images/healthmana/mana_bar_filled
-      image-border-left: 5
-      image-border-right: 7
       anchors.verticalCenter: total.verticalCenter
       height: 11
       width: 47
+      clipping: true
+
+      UIWidget
+        id: fill
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        image-source: /images/healthmana/mana_bar_filled
+        image-border-left: 5
+        image-border-right: 7

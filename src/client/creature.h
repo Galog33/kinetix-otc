@@ -54,6 +54,8 @@ public:
     void internalDraw(Point dest, const Color& color = Color::white);
     void drawFrames(const Point& dest);
     void drawInformation(const MapPosInfo& mapRect, const Point& dest, int mapFlags);
+    // icons under the bars: party, skull, summon, NPC category, guild and the lists of the server
+    void drawInformationIcons(const MapPosInfo& mapRect, int barsLeft, int anchorY, int drawFlags, bool bindToMap);
 
     void setId(const uint32_t id) override { m_id = id; }
     void setMasterId(const uint32_t id) { m_masterId = id; }

@@ -590,9 +590,9 @@ local function run(finish)
         eq(r3:getTooltip(), 'A Player With A Very Long Name', 'tooltip of the cut name')
         eq(r1:getTooltip(), nil, 'no tooltip when it fits')
         -- life bands <4, <10, <30, <60, <95
-        eq(hex(r4.lifeBar.fill:getBackgroundColor()), '#850c0c', 'below 4')
-        eq(UICreatureButton.getLifeBarColor(95), '#00BC00', '95 and up')
-        eq(UICreatureButton.getLifeBarColor(94), '#50A150', 'below 95')
+        eq(hex(r4.lifeBar.fill:getBackgroundColor()), '#600000', 'below 4')
+        eq(getHealthPercentColor(95), '#00C000', '95 and up')
+        eq(getHealthPercentColor(94), '#60C060', 'below 95')
         -- party view: 26 px, mana under the life, both full in #707070 outside the shared XP distance
         local member = fakeCreature(5, 'Party Member', 70, { shield = ShieldBlueSharedExp, pos = { x = 101, y = 101, z = 7 }, look = 130 })
         local p1 = g_ui.createWidget('TibiaBattleListEntryParty', battleRows)

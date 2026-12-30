@@ -367,17 +367,18 @@ end
 -- =            button behavior             =
 -- =============================================*/
 --- Executes the action assigned to a button
+--- isPress: the key is held, and the system repeats it. Only these wait: each new press or click counts.
 function onExecuteAction(button, isPress)
+    local cache = getButtonCache(button)
     if modules.game_interface.getMainRightPanel():isFocusable() or modules.game_interface.getLeftPanel():isFocusable() then
         return true
     end
 
-    -- every new press or click runs; only the auto-repeat of a held key is throttled
     local now = g_clock.millis()
-    if isPress and button.cache.nextDownKey > now then
+    if isPress and cache.nextDownKey > now then
         return true
     end
-    button.cache.nextDownKey = now + (isPress and 600 or 500)
+    cache.nextDownKey = now + (isPress and 600 or 500)
 
     local action = button.cache.actionType
     if action == 0 then

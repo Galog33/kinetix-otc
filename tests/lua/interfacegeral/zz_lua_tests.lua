@@ -337,6 +337,37 @@ step(function()
 end)
 
 step(function()
+    -- the order the engine keeps (getChildIndex) and the real one (getChildren) have to be the same
+    local function order(parent)
+        local out = {}
+        for i, child in ipairs(parent:getChildren()) do
+            eq(parent:getChildIndex(child), i, 'index of ' .. child:getId())
+            out[i] = child:getId()
+        end
+        return table.concat(out, ' ')
+    end
+    test('widgets keep their order as they change parents', function()
+        local first, second = g_ui.createWidget('UIWidget', rootWidget), g_ui.createWidget('UIWidget', rootWidget)
+        local function fill(parent, names)
+            for name in names:gmatch('%S+') do g_ui.createWidget('UIWidget', parent):setId(name) end
+        end
+        fill(first, 'a b c d'); fill(second, 'x y')
+        local b, c = first:getChildById('b'), first:getChildById('c')
+        second:addChild(b)
+        eq(order(first), 'a c d', 'added: old'); eq(order(second), 'x y b', 'added: new')
+        second:insertChild(1, c)
+        eq(order(first), 'a d', 'inserted: old'); eq(order(second), 'c x y b', 'inserted: new')
+        second:moveChildToIndex(b, 2)
+        eq(order(second), 'c b x y', 'moved')
+        second:reorderChildren({ c, second:getChildById('y'), second:getChildById('x'), b })
+        eq(order(second), 'c y x b', 'reordered')
+        second:removeChild(second:getChildById('y'))
+        eq(order(second), 'c x b', 'removed')
+        first:destroy(); second:destroy()
+    end)
+end)
+
+step(function()
     modules.client_locales.changeLocale(language)
     g_logger.warning(string.format('LUATEST SUMMARY passed=%d failed=%d', passed, failed))
     g_app.exit()

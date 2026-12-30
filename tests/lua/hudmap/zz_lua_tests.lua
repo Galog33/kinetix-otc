@@ -291,10 +291,24 @@ for mode = 0, 2 do
             local off = map:getX() + map:getWidth() / 2 - middle
             eq(off > 0 and off < 30, true, 'center ' .. off)
         end)
+        test('view mode ' .. mode .. ': no more tiles than the server sends', function()
+            local seen = map:getVisibleDimension()
+            eq(seen.width <= 15 and seen.height <= 11, true, seen.width .. ' x ' .. seen.height)
+        end)
     end)
     shot('view' .. mode)
 end
 step(function() modules.game_interface.setupViewMode(viewMode) end)
+step(function()
+    test('back from the whole screen: the side panels are as in the options', function()
+        local interface, options = modules.game_interface, modules.client_options
+        for option, panel in pairs({ showLeftPanel = interface.getLeftPanel(), showLeftExtraPanel = interface.getLeftExtraPanel(),
+            showRightExtraPanel = interface.getRightExtraPanel() }) do
+            eq(panel:isExplicitlyVisible(), options.getOption(option), option)
+            eq(panel:getWidth() > 0, options.getOption(option), option .. ' width')
+        end
+    end)
+end)
 step(function()
     test('sliders stay on with arcs off while Show in HUD is on', function()
         box('showArcsCheckBox'):setChecked(false)

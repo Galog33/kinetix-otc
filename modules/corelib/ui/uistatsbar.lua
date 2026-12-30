@@ -106,15 +106,15 @@ function UIStatsBar:onStyleApply(styleName, styleNode)
     end
 end
 
--- the official steps of the health colour (progressbar-<size>-<step>)
-local HEALTH_STEPS = { 100, 95, 60, 30, 10 }
+-- the official steps of the health colour (progressbar-<size>-<step>): the image is named after the limit it stays below
+local HEALTH_STEPS = { 4, 10, 30, 60, 95 }
 
 local function fillSource(self, percent)
     local vertical = self.statsOrientation == 'vertical'
     if self.statsType == 'health' then
-        local step = 4
+        local step = 100
         for _, limit in ipairs(HEALTH_STEPS) do
-            if percent >= limit then
+            if percent < limit then
                 step = limit
                 break
             end
@@ -158,13 +158,14 @@ function UIStatsBar:setValue(value, total)
         return
     end
 
+    local text = value .. '/' .. total
     value = math.min(total, math.max(0, value))
     self.currentValue = value
     self.currentTotal = total
 
     anchorBar(self)
     local vertical = self.statsOrientation == 'vertical'
-    local length = math.floor(((vertical and self:getHeight() or self:getWidth()) - 2) * value / total)
+    local length = math.floor(((vertical and self:getHeight() or self:getWidth()) - 2) * value / total + 0.5)
     if vertical then
         self.bar:setHeight(length)
     else
@@ -177,7 +178,7 @@ function UIStatsBar:setValue(value, total)
     -- Text
     if self.showText then
         self.text:show()
-        self.text:setText(value .. '/' .. total)
+        self.text:setText(text)
     else
         self.text:hide()
     end

@@ -355,11 +355,8 @@ end
 local LARGE_HEIGHT = 27
 local LARGE_HALF_HEIGHT = 13
 
--- current and total mana shield, or nil when there is none to show
+-- current and total mana shield, or nil when there is none to show. Of any vocation, as under the name and in the arc
 function StatsBar.getManaShield(player)
-    if player:isKnight() or player:isPaladin() or player:isMonk() then
-        return nil
-    end
     local shield, maxShield = player:getManaShield(), player:getMaxManaShield()
     if shield > 0 and maxShield > 0 then
         return shield, maxShield

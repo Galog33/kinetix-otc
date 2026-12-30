@@ -973,8 +973,10 @@ function openHelp()
     g_game.joinChannel(getHelpChannelId())
 end
 
-function addTab(name, focus)
-    local tab = getTab(name)
+function addTab(name, focus, tab)
+    if tab == nil then
+        tab = getTab(name)
+    end
     if tab then -- is channel already open
         if not focus then
             focus = true
@@ -1067,7 +1069,13 @@ end
 function addChannel(name, id)
     channels[id] = name
     local focus = not table.find(ignoredChannels, id)
-    local tab = addTab(name, focus)
+    -- a player or another tab may have the same name: only one the server closed is taken again
+    local before = getChannelTab(id)
+    if not before then
+        local named = getTab(name)
+        before = named and named.closedByServer and named or false
+    end
+    local tab = addTab(name, focus, before)
     tab.channelId = id
     tab.closedByServer = nil
     return tab

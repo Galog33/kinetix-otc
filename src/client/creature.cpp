@@ -264,21 +264,30 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
         backgroundRect.moveTop(textRect.bottom() + minNameBarSpacing);
     }
 
+    // the icons follow the creature sideways, even when the bars are held by the edge of the map
+    const int barsLeft = backgroundRect.left();
+
+    const auto& localPlayer = isLocalPlayer() ? g_game.getLocalPlayer() : nullptr;
+    const bool showHealthBar = (drawFlags & Otc::DrawBars) && !isNpc();
+    const bool showManaBar = localPlayer && (drawFlags & Otc::DrawManaBar);
+    const bool showShieldBar = showManaBar && localPlayer->getManaShield() > 0;
+    const bool showHarmony = localPlayer && (drawFlags & Otc::DrawHarmony) && localPlayer->isMonk();
+
+    // the bars grow upwards from a fixed line over the creature and push the name (CreatureHUD.qml). One pixel is left
+    // below them, except when the line of the mana shield is there; harmony has two rows, the points and the serene state
+    const int barHeight = backgroundRect.height();
+    const int barsHeight = (showHealthBar ? barHeight : 0) + (showManaBar ? barHeight : 0) + (showShieldBar ? 1 : 0)
+        + (showHarmony ? 2 * barHeight : 0) + (showShieldBar ? 0 : 1);
+    const int nameSpacing = backgroundRect.top() - textRect.bottom();
+    textRect.translate(0, barHeight + 1 - barsHeight);
+
+    // only the name is held by the top and the bottom of the map, the bars stay right below it
     if (!isScaled) {
         backgroundRect.bind(parentRect);
         textRect.bind(parentRect);
     }
-
-    // distance them
-    uint8_t offset = 12 * mapRect.scaleFactor;
-    if (isLocalPlayer()) {
-        offset *= 2 * mapRect.scaleFactor;
-    }
-
-    if (textRect.top() == parentRect.top())
-        backgroundRect.moveTop(textRect.top() + offset);
-    if (backgroundRect.bottom() == parentRect.bottom())
-        textRect.moveTop(backgroundRect.top() - offset);
+    backgroundRect.moveTop(textRect.bottom() + nameSpacing);
+    const int anchorY = backgroundRect.top() + barsHeight;
 
     g_drawPool.select(DrawPoolType::CREATURE_INFORMATION);
     if (isScaled)
@@ -289,48 +298,41 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
     const auto& addBar = [&](const double percent, const Color& color) {
         g_drawPool.addFilledRect(nextBar, Color::black);
         Rect fillRect = nextBar.expanded(-1);
-        fillRect.setWidth(percent * 29);
+        fillRect.setWidth(std::lround(std::clamp(percent, 0., 1.) * 29));
         g_drawPool.addFilledRect(fillRect, color);
-
-        backgroundRect = nextBar;
         nextBar.translate(0, nextBar.height());
     };
 
-    if ((drawFlags & Otc::DrawBars) && !isNpc())
+    if (showHealthBar)
         addBar(m_healthPercent / 100.0, fillColor);
 
-    if (isLocalPlayer()) {
-        if (const auto& player = g_game.getLocalPlayer()) {
-            if (drawFlags & Otc::DrawManaBar) {
-                if (player->getManaShield() > 0) {
-                    // one pixel line over the mana, with the size of what is left of the shield
-                    const double maxManaShield = std::max<double>(player->getMaxManaShield(), player->getManaShield());
-                    const int width = std::max<int>(3, std::lround(nextBar.width() * player->getManaShield() / maxManaShield));
-                    g_drawPool.addFilledRect(Rect(nextBar.topLeft(), width, 1), Color::black);
-                    g_drawPool.addFilledRect(Rect(nextBar.x() + 1, nextBar.y(), width - 2, 1), Color(0xD4, 0x37, 0xFF));
-                    nextBar.translate(0, 1);
-                }
+    if (showShieldBar) {
+        // one pixel line over the mana, with the size of what is left of the shield
+        const double maxManaShield = std::max<double>(localPlayer->getMaxManaShield(), localPlayer->getManaShield());
+        const int width = std::max<int>(3, std::lround(nextBar.width() * localPlayer->getManaShield() / maxManaShield));
+        g_drawPool.addFilledRect(Rect(nextBar.topLeft(), width, 1), Color::black);
+        g_drawPool.addFilledRect(Rect(nextBar.x() + 1, nextBar.y(), width - 2, 1), Color(0xD4, 0x37, 0xFF));
+        nextBar.translate(0, 1);
+    }
 
-                const double maxMana = player->getMaxMana();
-                addBar(maxMana ? player->getMana() / maxMana : 1, Color::blue);
-            }
+    if (showManaBar) {
+        const double maxMana = localPlayer->getMaxMana();
+        addBar(maxMana ? localPlayer->getMana() / maxMana : 1, Color::blue);
+    }
 
-            if (drawFlags & Otc::DrawHarmony && player->isMonk()) {
-                // Harmony
-                g_drawPool.addFilledRect(nextBar, Color::black);
-                for (int i = 0; i < 5; i++) {
-                    const Rect pointRect(nextBar.x() + 1 + i * (5 + 1), nextBar.y() + 1, 5, nextBar.height() - 2);
-                    g_drawPool.addFilledRect(pointRect, i < player->getHarmony() ? Color(0xFF, 0x98, 0x54) : Color(0x39, 0x39, 0x39));
-                }
-                nextBar.translate(0, nextBar.height());
-
-                // Serene
-                const Rect sereneRect(nextBar.x() + 9, nextBar.y(), 11 + 2, nextBar.height());
-                g_drawPool.addFilledRect(sereneRect, Color::black);
-                g_drawPool.addFilledRect(sereneRect.expanded(-1), player->isSerene() ? Color(0xD4, 0x37, 0xFF) : Color(0x39, 0x39, 0x39));
-                backgroundRect = nextBar;
-            }
+    if (showHarmony) {
+        // Harmony
+        g_drawPool.addFilledRect(nextBar, Color::black);
+        for (int i = 0; i < 5; i++) {
+            const Rect pointRect(nextBar.x() + 1 + i * (5 + 1), nextBar.y() + 1, 5, nextBar.height() - 2);
+            g_drawPool.addFilledRect(pointRect, i < localPlayer->getHarmony() ? Color(0xFF, 0x98, 0x54) : Color(0x39, 0x39, 0x39));
         }
+        nextBar.translate(0, nextBar.height());
+
+        // Serene
+        const Rect sereneRect(nextBar.x() + 9, nextBar.y(), 11 + 2, nextBar.height());
+        g_drawPool.addFilledRect(sereneRect, Color::black);
+        g_drawPool.addFilledRect(sereneRect.expanded(-1), localPlayer->isSerene() ? Color(0xD4, 0x37, 0xFF) : Color(0x39, 0x39, 0x39));
     }
 
     g_drawPool.setDrawOrder(DrawOrder::SECOND);
@@ -355,43 +357,110 @@ void Creature::drawInformation(const MapPosInfo& mapRect, const Point& dest, con
         }
     }
 
-    if (drawFlags & Otc::DrawMarks && m_skull != Otc::SkullNone && m_skullTexture)
-        g_drawPool.addTexturedPos(m_skullTexture, backgroundRect.x() + 15.5 + 12, backgroundRect.y() + 5);
-
-    if (drawFlags & Otc::DrawMarks && m_shield != Otc::ShieldNone && m_shieldTexture && m_showShieldTexture)
-        g_drawPool.addTexturedPos(m_shieldTexture, backgroundRect.x() + 15.5, backgroundRect.y() + 5);
-
-    if (drawFlags & Otc::DrawMarks && m_emblem != Otc::EmblemNone && m_emblemTexture)
-        g_drawPool.addTexturedPos(m_emblemTexture, backgroundRect.x() + 15.5 + 12, backgroundRect.y() + 16);
-
-    if (drawFlags & Otc::DrawMarks && m_type != Proto::CreatureTypeUnknown && m_typeTexture)
-        g_drawPool.addTexturedPos(m_typeTexture, backgroundRect.x() + 15.5 + 12 + 12, backgroundRect.y() + 16);
-
-    if (drawFlags & Otc::DrawNpcIcons && m_icon != Otc::NpcIconNone && m_iconTexture)
-        g_drawPool.addTexturedPos(m_iconTexture, backgroundRect.x() + 15.5 + 12, backgroundRect.y() + 5);
-
     if (g_gameConfig.drawTyping() && getTyping() && m_typingIconTexture)
         g_drawPool.addTexturedPos(m_typingIconTexture, p.x + (nameSize.width() / 2.0) + 2, textRect.y() - 4);
 
-    if (drawFlags & Otc::DrawMarks && m_icons && !m_icons->atlasGroups.empty()) {
-        int iconOffset = 0;
-        for (const auto& iconTex : m_icons->atlasGroups) {
-            if (!iconTex.texture) continue;
-            const Rect dest(backgroundRect.x() + 15.5 + 12, backgroundRect.y() + 5 + iconOffset * 14, iconTex.clip.size());
-            g_drawPool.addTexturedRect(dest, iconTex.texture, iconTex.clip);
-            // draw count only when greater than 0
-            if (iconTex.count > 0) {
-                m_icons->numberText.setText(std::to_string(iconTex.count));
-                const auto textSize = m_icons->numberText.getTextSize();
-                const Rect numberRect(dest.right() + 2, dest.y() + (dest.height() - textSize.height()) / 2, textSize);
-                m_icons->numberText.draw(numberRect, Color::white);
-            }
-            ++iconOffset;
-        }
-    }
+    drawInformationIcons(mapRect, barsLeft, anchorY, drawFlags, !isScaled);
 
     g_drawPool.resetDrawOrder();
     g_drawPool.select(DrawPoolType::MAP);
+}
+
+// Layout of the official client (CreatureHUD.qml): a row centered 16 px to the right of the creature with the party shield,
+// the skull and the summon mark, or only the category of an NPC; the guild emblem centered below it; the other icons in a
+// column below, each one with its value at the right.
+void Creature::drawInformationIcons(const MapPosInfo& mapRect, const int barsLeft, const int anchorY, const int drawFlags,
+                                    const bool bindToMap)
+{
+    constexpr int SPACING = 2;
+    constexpr int BARS_WIDTH = 31;
+
+    const bool drawMarks = drawFlags & Otc::DrawMarks;
+
+    std::array<TexturePtr, 3> row;
+    size_t rowCount = 0;
+    int blinkingIndex = -1; // hidden by the blink: the others stay where they are
+    const auto& addToRow = [&](const TexturePtr& texture) { row[rowCount++] = texture; };
+
+    if (m_icon != Otc::NpcIconNone && m_iconTexture) {
+        if (drawFlags & Otc::DrawNpcIcons)
+            addToRow(m_iconTexture);
+    } else if (drawMarks) {
+        if (m_shield != Otc::ShieldNone && m_shieldTexture) {
+            if (!m_showShieldTexture)
+                blinkingIndex = static_cast<int>(rowCount);
+            addToRow(m_shieldTexture);
+        }
+        if (m_skull != Otc::SkullNone && m_skullTexture)
+            addToRow(m_skullTexture);
+        if (m_type != Proto::CreatureTypeUnknown && m_typeTexture)
+            addToRow(m_typeTexture);
+    }
+
+    const auto& emblem = drawMarks && m_emblem != Otc::EmblemNone ? m_emblemTexture : nullptr;
+    const bool hasIcons = drawMarks && m_icons && !m_icons->atlasGroups.empty();
+    if (rowCount == 0 && !emblem && !hasIcons)
+        return;
+
+    int rowWidth = 0, rowHeight = 0;
+    for (size_t i = 0; i < rowCount; ++i) {
+        rowWidth += row[i]->getWidth() + (i > 0 ? SPACING : 0);
+        rowHeight = std::max<int>(rowHeight, row[i]->getHeight());
+    }
+
+    const int emblemWidth = emblem ? emblem->getWidth() : 0;
+    const int width = std::max<int>(rowWidth, emblemWidth);
+    const int height = rowHeight + (emblem ? emblem->getHeight() + (rowCount > 0 ? SPACING : 0) : 0);
+
+    int left = barsLeft + (BARS_WIDTH + 2 * 16 - width) / 2;
+    int top = anchorY + 1;
+
+    if (width > 0) {
+        if (bindToMap) {
+            Rect symbolsRect(left, top, width, height);
+            symbolsRect.bind(mapRect.rect);
+            left = symbolsRect.left();
+            top = symbolsRect.top();
+        }
+
+        int x = left + (width - rowWidth) / 2;
+        for (size_t i = 0; i < rowCount; ++i) {
+            if (static_cast<int>(i) != blinkingIndex)
+                g_drawPool.addTexturedPos(row[i], x, top);
+            x += row[i]->getWidth() + SPACING;
+        }
+
+        if (emblem)
+            g_drawPool.addTexturedPos(emblem, left + (width - emblemWidth) / 2, top + (rowCount > 0 ? rowHeight + SPACING : 0));
+    }
+
+    if (!hasIcons)
+        return;
+
+    // aligned with the left side of the marks, or with the emblem when it is below two or more marks
+    const int iconLeft = left + (rowCount > 1 && emblem ? (width - emblemWidth) / 2 : 0);
+    int iconTop = anchorY + (height > 0 ? height + SPACING : 0);
+    for (const auto& iconTex : m_icons->atlasGroups) {
+        if (!iconTex.texture) continue;
+
+        int lineHeight = iconTex.clip.height();
+        Size textSize;
+        // draw count only when greater than 0
+        if (iconTex.count > 0) {
+            m_icons->numberText.setText(std::to_string(iconTex.count));
+            textSize = m_icons->numberText.getTextSize();
+            lineHeight = std::max<int>(lineHeight, textSize.height());
+        }
+
+        const Rect dest(iconLeft, iconTop + (lineHeight - iconTex.clip.height()) / 2, iconTex.clip.size());
+        g_drawPool.addTexturedRect(dest, iconTex.texture, iconTex.clip);
+
+        if (iconTex.count > 0) {
+            const Rect numberRect(dest.right() + 1 + SPACING, iconTop + (lineHeight - textSize.height()) / 2, textSize);
+            m_icons->numberText.draw(numberRect, Color::white);
+        }
+        iconTop += lineHeight + SPACING;
+    }
 }
 
 void Creature::internalDraw(Point dest, const Color& color)
@@ -895,25 +964,26 @@ void Creature::terminateWalk()
 
 void Creature::setHealthPercent(const uint8_t healthPercent)
 {
+    // the bands and colours of the official client; modules/gamelib/creature.lua has the same ones
     static constexpr Color
-        COLOR1(0x00, 0xBC, 0x00),
-        COLOR2(0x50, 0xA1, 0x50),
-        COLOR3(0xA1, 0xA1, 0x00),
-        COLOR4(0xBF, 0x0A, 0x0A),
-        COLOR5(0x91, 0x0F, 0x0F),
-        COLOR6(0x85, 0x0C, 0x0C);
+        COLOR1(0x00, 0xC0, 0x00),
+        COLOR2(0x60, 0xC0, 0x60),
+        COLOR3(0xC0, 0xC0, 0x00),
+        COLOR4(0xC0, 0x30, 0x30),
+        COLOR5(0xC0, 0x00, 0x00),
+        COLOR6(0x60, 0x00, 0x00);
 
     if (m_healthPercent == healthPercent) return;
 
-    if (healthPercent > 92)
+    if (healthPercent >= 95)
         m_informationColor = COLOR1;
-    else if (healthPercent > 60)
+    else if (healthPercent >= 60)
         m_informationColor = COLOR2;
-    else if (healthPercent > 30)
+    else if (healthPercent >= 30)
         m_informationColor = COLOR3;
-    else if (healthPercent > 8)
+    else if (healthPercent >= 10)
         m_informationColor = COLOR4;
-    else if (healthPercent > 3)
+    else if (healthPercent >= 4)
         m_informationColor = COLOR5;
     else
         m_informationColor = COLOR6;

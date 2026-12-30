@@ -18,7 +18,6 @@ local ARC_SIZES = {
 local MIN_OPACITY = 20
 local MANA_COLOR, SHIELD_COLOR, HARMONY_COLOR = '#0000FF', '#9800C1', '#FF9854'
 local EXPERIENCE_COLOR = '#ECFF57'
-local HEALTH_COLORS = { { 92, '#00BC00' }, { 60, '#50A150' }, { 30, '#A1A100' }, { 8, '#BF0A0A' }, { 3, '#910F0F' } }
 local SKILLS = {
     magic = { color = '#00FFCC' },
     fist = { id = 0, color = '#9900CC' },
@@ -109,16 +108,6 @@ local function ratio(value, max)
     return max > 0 and math.max(0, math.min(1, value / max)) or 0
 end
 
-local function healthColor(rate)
-    local percent = math.floor(rate * 100)
-    for _, entry in ipairs(HEALTH_COLORS) do
-        if percent > entry[1] then
-            return entry[2]
-        end
-    end
-    return '#850C0C'
-end
-
 -- bars: list of { rate, color }, the first one outside; they share the thickness of the arc
 local function setBars(arc, size, bars)
     arc:setArcSize(size.length, size.thickness / #bars)
@@ -136,7 +125,7 @@ local function refreshValues(player, size)
     local health = ratio(player:getHealth(), player:getMaxHealth())
     local left = {}
     if isHealthCircle or not (showHarmony and onLeft) then
-        table.insert(left, { health, healthColor(health) })
+        table.insert(left, { health, getHealthPercentColor(health * 100) })
     end
     if showHarmony and onLeft then
         table.insert(left, harmony)
