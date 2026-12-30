@@ -319,9 +319,10 @@ step(function()
         box('showArcsCheckBox'):setChecked(true)
     end)
 end)
-step(function() options.toggle(); local tab = options.controller.ui.optionsTabBar:getChildByIndex(2)
-    tab.Button:onClick(); tab:getChildById('1').Button:onClick()
-    options.setOption('creatureHudEnabled', false) end)
+step(function()
+    assert(options.openOptionsCategory('Interface', 'HUD'), 'HUD options page')
+    options.setOption('creatureHudEnabled', false)
+end)
 shot('page')
 -- frames, target highlight, loot glow and melee swing
 local dragon, knight, oldMark
