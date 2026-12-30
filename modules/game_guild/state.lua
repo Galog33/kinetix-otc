@@ -91,7 +91,7 @@ function scheduleGuildRefresh()
 end
 
 local LISTS = { list = true, members = true, invitations = true, applications = true, news = true,
-    ['past-wars'] = true, wars = true, page = true, own = true, open = true }
+    ['past-wars'] = true, wars = true, events = true, ['public-events'] = true, page = true, own = true, open = true }
 
 function isGuildQuestion(verb)
     return LISTS[verb] == true
@@ -169,6 +169,18 @@ end
 
 function HANDLERS.news(list)
     updateTab('bank', list)
+end
+
+function HANDLERS.events(list)
+    if list.page == 0 then
+        guildState.events = list.entries
+        updateTab('overview')
+    end
+    updateTab('events', list, 'own')
+end
+
+HANDLERS['public-events'] = function(list)
+    updateTab('events', list, 'public')
 end
 
 function HANDLERS.changed(changed)

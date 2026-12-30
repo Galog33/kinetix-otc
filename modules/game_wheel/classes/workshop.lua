@@ -469,7 +469,7 @@ function Workshop.getBonusDescription(modInfo, relativeTier)
 		return description .. getChainDescription(targetTier)
 	end
 
-	local step = bonusStep[WheelOfDestiny.vocationId]
+	local step = bonusStep[modInfo.vocationId or WheelOfDestiny.vocationId]
 
 	local function getStepBonus(baseStep, stepType)
 		if modInfo.type and modInfo.type == "cooldown" then
@@ -512,6 +512,34 @@ function Workshop.getBonusDescription(modInfo, relativeTier)
 	end
 	description = description .. processTooltip(bonusI, bonusII)
 	return description
+end
+
+-- For the gems of someone else (Char Bazaar), whose vocation may be another. vocation: as the server numbers it, promoted
+-- or not. Item and name of a gem, or nil without a vocation
+local WHEEL_VOCATIONS = { SORCERER, DRUID, PALADIN, KNIGHT, SORCERER, DRUID, PALADIN, KNIGHT, MONK, MONK }
+local PROMOTED = { [KNIGHT] = 8, [PALADIN] = 7, [SORCERER] = 5, [DRUID] = 6, [MONK] = 9 }
+
+function describeGem(vocation, quality)
+	local info = GemVocations[WHEEL_VOCATIONS[vocation]]
+	if info and info[quality] then
+		return info[quality].id, (info[quality].name:gsub(' %(x 0%)', ''))
+	end
+end
+
+-- what a mod does with its grade
+function describeGemMod(vocation, modID, supreme, grade)
+	local vocationId = WHEEL_VOCATIONS[vocation]
+	local own = vocationId and VocationSupremeMods[PROMOTED[vocationId]] or {}
+	local info = not supreme and BasicMods[modID] or supreme and (FlatSupremeMods[modID] or own[modID])
+	if not vocationId or not info then
+		return ''
+	end
+	local mod = {}
+	for key, value in pairs(info) do
+		mod[key] = value
+	end
+	mod.modID, mod.supreme, mod.vocationId = modID, supreme, vocationId
+	return Workshop.getBonusDescription(mod, grade)
 end
 
 function Workshop.getSideBonusDescription(data, targetTier)

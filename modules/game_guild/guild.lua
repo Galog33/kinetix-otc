@@ -2,21 +2,42 @@
 
 Tabs = {} -- filled by the tab_*.lua files: Tabs.name = { create(panel), ask(), update(answer, what), fields }
 
+-- official pictures; those of this module are put together from official ones
 local GuestTabs = {
-    { id = 'home', title = 'My Guild', icon = '/game_social/images/icon-friends-invites' },
-    { id = 'search', title = 'Guilds', icon = '/game_social/images/icon-friends-accountsearch' },
-    { id = 'found', title = 'Found a Guild', icon = '/game_social/images/icon-createpartygroup' },
+    { id = 'home', title = 'My Guild', icon = '/game_social/images/icon-friends-invites',
+        tooltip = 'Guilds that invited you and your own applications.' },
+    { id = 'search', title = 'Guilds', icon = '/game_guild/images/tab-search',
+        tooltip = 'All guilds of this game world. Look for one to join.' },
+    { id = 'found', title = 'Found a Guild', icon = '/game_guild/images/tab-found',
+        tooltip = 'What a new guild needs, its name and its emblem.' },
+    { id = 'events', title = 'Guild Events', icon = '/game_taskboard/assets/images/icon-weeklytasks',
+        tooltip = 'What the guilds announced for everyone.' },
 }
 local MemberTabs = {
-    { id = 'overview', title = 'My Guild', icon = '/game_social/images/icon-friends-badges' },
-    { id = 'members', title = 'Members', icon = '/game_social/images/icon-friends-friendlist' },
-    { id = 'candidates', title = 'Candidates', tooltip = 'Invitations and Applications',
-        icon = '/game_social/images/icon-friends-invites' },
-    { id = 'ranks', title = 'Ranks', icon = '/images/game/outfitmemorial/icon-crownsetoutfit' },
-    { id = 'bank', title = 'Bank and Log', icon = '/images/game/depot/icon-marketchest' },
-    { id = 'wars', title = 'Guild Wars', icon = '/game_bossdifficulty/images/bds_start_fight_icon_enabled' },
-    { id = 'search', title = 'Guilds', icon = '/game_social/images/icon-friends-accountsearch' },
-    { id = 'settings', title = 'Settings', icon = '/game_social/images/icon-friends-configuration' },
+    { id = 'overview', title = 'My Guild', icon = '/game_social/images/icon-friends-badges',
+        tooltip = 'Messages of the leaders, your place in the guild and the next event.' },
+    { id = 'members', title = 'Members', icon = '/game_social/images/icon-friends-friendlist',
+        tooltip = 'Who is in the guild and who is online. Right-click a member for more.' },
+    { id = 'candidates', title = 'Candidates', icon = '/game_social/images/icon-friends-invites',
+        tooltip = 'Invited characters, and those who applied to the guild.' },
+    { id = 'ranks', title = 'Ranks', icon = '/game_guild/images/tab-ranks',
+        tooltip = 'The ranks of the guild and when members get them automatically.' },
+    { id = 'bank', title = 'Bank and Log', icon = '/game_guild/images/tab-bank',
+        tooltip = 'The gold of the guild and what happened in it.' },
+    { id = 'wars', title = 'Guild Wars', icon = '/game_bossdifficulty/images/bds_start_fight_icon_enabled',
+        tooltip = 'Current, proposed and past wars.' },
+    { id = 'events', title = 'Guild Events', icon = '/game_taskboard/assets/images/icon-weeklytasks',
+        tooltip = 'Meetings of your guild, and what other guilds announced for everyone.' },
+    { id = 'search', title = 'Guilds', icon = '/game_guild/images/tab-search',
+        tooltip = 'All guilds of this game world.' },
+    { id = 'settings', title = 'Settings', icon = '/game_social/images/icon-friends-configuration',
+        tooltip = 'Texts, emblem and applications of the guild, and its end.' },
+}
+
+-- tabs that a server may switch off alone: the rule and what is said then
+local OPTIONAL = {
+    wars = { 'wars', 'Guild wars are not available on this game world.' },
+    events = { 'events', 'Guild events are not available on this game world.' },
 }
 
 local MESSAGE_TIME = 8000
@@ -34,10 +55,15 @@ local function barTabs(member)
     return member and MemberTabs or GuestTabs
 end
 
+local function whyNoTab(id)
+    local optional = OPTIONAL[id]
+    return optional and guildRule(optional[1]) ~= 1 and tr(optional[2]) or nil
+end
+
 local function hasTab(id, member)
     for _, tab in ipairs(barTabs(member)) do
         if tab.id == id then
-            return not (id == 'wars' and guildRule('wars') ~= 1)
+            return not whyNoTab(id)
         end
     end
     return false
@@ -104,7 +130,7 @@ end
 
 -- whether something on the screen is about one of these guilds
 function tabShowsGuilds(guilds)
-    if currentTab == 'search' then
+    if currentTab == 'search' or currentTab == 'events' then
         return true
     end
     local own = ownGuild()
@@ -136,9 +162,9 @@ end
 local function createBar(bar, tabs)
     for _, tab in ipairs(tabs) do
         bar:addTab(tab.id, tr(tab.title), tab.icon, {
-            tooltip = tr(tab.tooltip or tab.title),
-            disabled = tab.id == 'wars' and guildRule('wars') ~= 1,
-            disabledTooltip = tr('Guild wars are not available on this game world.'),
+            tooltip = tr(tab.title) .. '\n' .. tr(tab.tooltip),
+            disabled = whyNoTab(tab.id) ~= nil,
+            disabledTooltip = whyNoTab(tab.id),
             onSelect = function() selectGuildTab(tab.id) end,
         })
     end

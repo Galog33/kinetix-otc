@@ -29,8 +29,9 @@ function Tabs.bank.create(panel)
     box.withdrawButton.onClick = function() send('withdraw') end
 
     list = GuildList.new(panel.newsBox.table, panel.newsBox.pager, {
-        columns = { { text = 'Date', width = 125 }, { text = 'Event' } },
-        cells = function(news) return { formatMoment(news.at), newsText(news) } end,
+        columns = { { width = MARK_COLUMN }, { text = 'Date', width = 125 }, { text = 'Event' } },
+        cells = function(news) return { markCell(), formatMoment(news.at), newsText(news) } end,
+        mark = function(news) return GuildNews[news.kind] and GuildNews[news.kind].icon end,
         tooltip = newsText,
         ask = function(page) sendGuildRequest('news', page) end,
     })

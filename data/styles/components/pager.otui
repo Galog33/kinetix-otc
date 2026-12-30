@@ -1,0 +1,59 @@
+// Design system, ours: the buttons that turn the pages of a list that the server sends one page at a time (guilds,
+// characters on sale). The official client has no such control; pictures and sizes are those of its TibiaSpinBox.
+// Use: `KinetixPager` with anchors; in Lua `pager:setPage(page, pages)`, from zero, and `pager.onTurn = function(pager,
+// page)`. It hides itself while there is only one page, unless it has `&alwaysShown: true`. Logic: modules/corelib/ui/uipager.lua.
+
+KinetixPagerButton < TibiaButton
+  size: 20 20
+
+  $pressed:
+    icon-offset: 1 1
+
+KinetixPager < UIWidget
+  __class: UIPager
+  size: 172 20
+  focusable: false
+  visible: false
+
+  KinetixPagerButton
+    id: first
+    anchors.left: parent.left
+    anchors.top: parent.top
+    icon: /images/icons/icon-arrowskip
+    $disabled:
+      icon: /images/icons/icon-arrowskip-disabled
+
+  KinetixPagerButton
+    id: back
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 25
+    icon: /images/icons/icon-arrow
+    $disabled:
+      icon: /images/icons/icon-arrow-disabled
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 47
+    size: 78 20
+    text-align: center
+
+  KinetixPagerButton
+    id: forward
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 127
+    icon: /images/icons/icon-arrow-right
+    $disabled:
+      icon: /images/icons/icon-arrow-right-disabled
+
+  KinetixPagerButton
+    id: last
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 152
+    icon: /images/icons/icon-arrowskip-right
+    $disabled:
+      icon: /images/icons/icon-arrowskip-right-disabled

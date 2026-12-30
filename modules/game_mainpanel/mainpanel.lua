@@ -70,6 +70,7 @@ BUTTON_BAR_TOOLTIPS = {
     rewardWall = { 'Open reward wall' },
     socialButton = { 'Open Social dialog' },
     guildButton = { 'Open Guild dialog' },
+    bazaarButton = { 'Open Char Bazaar' },
     wheelButton = { 'Open Wheel of Destiny' },
     ProficiencyButton = { 'Open Weapon Proficiency' },
     taskHuntButton = { 'Open Task Board' },

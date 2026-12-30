@@ -59,6 +59,28 @@ local function updateElection(box, own)
     end
 end
 
+-- the server sends the events in the order they begin
+local function nextEvent()
+    for _, event in ipairs(guildState.events or {}) do
+        if event.guild == ownGuild().id and event.startsAt > serverTime() then
+            return event
+        end
+    end
+end
+
+local function updateNextEvent(row)
+    row:setVisible(guildRule('events') == 1)
+    local event = nextEvent()
+    row:setValue(event and formatMoment(event.startsAt) .. ' ' .. event.title or tr('None'))
+    row:setTooltip(event and event.title .. '\n' .. formatMoment(event.startsAt) or tr('Nothing has been announced.'))
+end
+
+function Tabs.overview.ask()
+    if ownGuild() and guildRule('events') == 1 then
+        sendGuildRequest('events', 0)
+    end
+end
+
 function Tabs.overview.update()
     local own = guildState.own
     if not own or not own.guild or not own.seat then
@@ -79,11 +101,13 @@ function Tabs.overview.update()
     local place = ownPlace()
     box.rank:setValue(place and own.ranks[place].name or '')
     box.honour:setValue(own.seat.title ~= '' and own.seat.title or '-')
+    box.rank:setValueIcon(GuildMarks[own.seat.level] or GuildIcons.Member)
     box.joined:setValue(formatDay(own.seat.joinedAt))
     box.bank:setValue(formatGold(own.bank))
     box.bank:setValueIcon('/images/icons/icon-goldcoin')
     box.wars:setValue(tostring(own.waiting.wars))
     box.candidates:setValue(tostring(own.waiting.applicants))
+    updateNextEvent(box.event)
     box.leaveButton:setDisabledReason(isLeader() and tr(GuildProblems['is-leader']) or nil)
 
     panel.standingBox.info:setText(standingText(own))

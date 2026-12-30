@@ -89,7 +89,7 @@ local function run(finish)
             { 0, 'Skills', { { 0, 'Magic Level 8' }, { 1, 'Sword Fighting 112' }, { 2, 'Shielding 105' } } },
             { 1, 'Gold', { { 256, '12,345,678 gold in bank account and inventory' } } },
             { 2, 'Achievements', { { 512, '420 achievement points' } } },
-            { 13, 'Bosstiary', { { 3328, '1,250 boss points' } } }
+            { 13, 'Bosstiary', { { 3328, 'Total Boss Points: 1250' } } }
         })
     end
 

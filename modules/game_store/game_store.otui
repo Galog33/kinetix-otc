@@ -400,6 +400,19 @@ TibiaMainDialog
     icon-align: center
     @onClick: modules.game_charactertrade.show()
 
+  // ours: the official client leaves the characters on sale to the website
+  TibiaButton
+    id: btnBazaar
+    size: 43 20
+    anchors.top: btnCoins.top
+    anchors.left: parent.left
+    margin-left: 488
+    !tooltip: tr('Look through the characters that are on sale.')
+    icon: /images/icons/icon-search
+    icon-align: center
+    visible: false
+    @onClick: modules.game_bazaar.show()
+
   TibiaButton
     id: btnHistory
     size: 43 20

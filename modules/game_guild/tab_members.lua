@@ -6,7 +6,7 @@ local search, order = '', 'rank'
 Tabs.members = { style = 'GuildMembersTab' }
 
 -- by column of the table
-local ORDERS = { 'name', 'vocation', 'level', 'rank', nil, nil, 'presence' }
+local ORDERS = { 'rank', 'name', 'vocation', 'level', 'rank', nil, nil, 'presence' }
 
 local function whyNotBelow(member)
     return not isBelowMe(member) and tr('You may only do this to members below you.') or nil
@@ -106,15 +106,17 @@ end
 
 function Tabs.members.create(panel)
     list = GuildList.new(panel.table, panel.pager, {
-        columns = { { text = 'Name', width = 170, sortable = true }, { text = 'Vocation', width = 115, sortable = true },
+        columns = { { width = MARK_COLUMN, sortable = true }, { text = 'Name', width = 160, sortable = true },
+            { text = 'Vocation', width = 115, sortable = true },
             { text = 'Level', width = 52, sortable = true }, { text = 'Guild Rank', sortable = true }, { text = 'Title', width = 114 },
             { text = 'Joined', width = 86 }, { text = 'Status', width = 65, sortable = true } },
         cells = function(member)
-            return { { text = member.name, style = member.leavesAt > 0 and 'TibiaTableCellWarning' or nil },
+            return { markCell(), { text = member.name, style = member.leavesAt > 0 and 'TibiaTableCellWarning' or nil },
                 vocationName(member.vocation), tostring(member.level), member.rankName, member.title,
                 formatDay(member.joinedAt), { text = member.online and tr('Online') or tr('Offline'),
                     style = member.online and 'GuildOnlineCell' or nil } }
         end,
+        mark = function(member) return GuildMarks[member.rankLevel] end,
         tooltip = memberTooltip,
         menu = menu,
         open = function(member)

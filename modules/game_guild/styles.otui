@@ -9,6 +9,21 @@ GuildButtonIcon < UIWidget
 GuildButton < TibiaButton
   width: $button-width-wider
 
+// a button with one of the small icons of the module on its left; the text keeps clear of it
+GuildIconButton < GuildButton
+  padding-left: 20
+  text-offset: 9 1
+  icon-align: left
+  icon-offset: 6 0
+  icon-color: white
+
+  $pressed:
+    text-offset: 10 2
+    icon-offset: 7 1
+
+  $disabled:
+    icon-color: #ffffff60
+
 GuildSection < TibiaFrame2PixelUpFilledWithCaption
 
 GuildInfo < TibiaTextWrap
@@ -33,58 +48,13 @@ GuildEmblemCell < TibiaTableCell
     anchors.centerIn: parent
     phantom: true
 
-GuildPageButton < TibiaButton
-  size: 20 20
-
-  $pressed:
-    icon-offset: 1 1
-
-GuildPager < UIWidget
-  size: 172 20
-  visible: false
-
-  GuildPageButton
-    id: first
-    anchors.left: parent.left
-    anchors.top: parent.top
-    icon: /images/icons/icon-arrowskip
-    $disabled:
-      icon: /images/icons/icon-arrowskip-disabled
-
-  GuildPageButton
-    id: back
-    anchors.left: parent.left
-    anchors.top: parent.top
-    margin-left: 25
-    icon: /images/icons/icon-arrow
-    $disabled:
-      icon: /images/icons/icon-arrow-disabled
-
-  TibiaText
-    id: label
-    anchors.left: parent.left
-    anchors.top: parent.top
-    margin-left: 47
-    size: 78 20
-    text-align: center
-
-  GuildPageButton
-    id: forward
-    anchors.left: parent.left
-    anchors.top: parent.top
-    margin-left: 127
-    icon: /images/icons/icon-arrow-right
-    $disabled:
-      icon: /images/icons/icon-arrow-right-disabled
-
-  GuildPageButton
-    id: last
-    anchors.left: parent.left
-    anchors.top: parent.top
-    margin-left: 152
-    icon: /images/icons/icon-arrowskip-right
-    $disabled:
-      icon: /images/icons/icon-arrowskip-right-disabled
+// a small icon in a table: GuildList puts there what the option "mark" says
+GuildMarkCell < TibiaTableCell
+  UIWidget
+    id: mark
+    image-auto-resize: true
+    anchors.centerIn: parent
+    phantom: true
 
 GuildTab < UIWidget
   anchors.fill: parent
@@ -187,22 +157,26 @@ GuildHomeTab < GuildTab
       anchors.verticalCenter: table.verticalCenter
       !text: tr('No guild has invited you.')
 
-    GuildButton
+    GuildIconButton
       id: acceptButton
+      icon: /game_bossdifficulty/images/bds_pro_icon
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Join Guild')
+      !tooltip: tr('You become a member at once.')
 
-    GuildButton
+    GuildIconButton
       id: declineButton
+      icon: /images/icons/icon-no
       anchors.left: acceptButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Decline')
 
-    GuildButton
+    GuildIconButton
       id: viewButton
+      icon: /images/game/depot/icon-widget-search
       anchors.left: declineButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
@@ -232,15 +206,18 @@ GuildHomeTab < GuildTab
       anchors.verticalCenter: table.verticalCenter
       !text: tr('You have not applied to a guild.')
 
-    GuildButton
+    GuildIconButton
       id: withdrawButton
+      icon: /images/icons/icon-no
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Withdraw')
+      !tooltip: tr('Takes the application back. You may apply to another guild.')
 
-    GuildButton
+    GuildIconButton
       id: viewButton
+      icon: /images/game/depot/icon-widget-search
       anchors.left: withdrawButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
@@ -283,8 +260,9 @@ GuildFoundTab < GuildTab
       anchors.left: parent.left
       margin: 54 0 0 95
 
-    GuildButton
+    GuildIconButton
       id: emblemButton
+      icon: /images/game/emblems/emblem_member
       anchors.left: emblem.right
       anchors.verticalCenter: emblem.verticalCenter
       margin-left: 10
@@ -415,27 +393,32 @@ GuildSearchTab < GuildTab
     anchors.verticalCenter: table.verticalCenter
     !text: tr('There are no such guilds.')
 
-  GuildButton
+  GuildIconButton
     id: viewButton
+    icon: /images/game/depot/icon-widget-search
     anchors.left: parent.left
     anchors.bottom: parent.bottom
     !text: tr('View Guild')
+    !tooltip: tr('Shows the page of the guild: who is in it, its wars and its description.')
 
-  GuildButton
+  GuildIconButton
     id: applyButton
+    icon: /game_social/images/icon-invite
     anchors.left: viewButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Apply to Guild')
+    !tooltip: tr('Sends a message to the leaders of the guild, who accept or reject you.')
 
-  GuildButton
+  GuildIconButton
     id: warButton
+    icon: /images/game/battle/icon-battlelist
     anchors.left: applyButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Declare War')
 
-  GuildPager
+  KinetixPager
     id: pager
     anchors.right: parent.right
     anchors.bottom: parent.bottom
@@ -537,7 +520,7 @@ GuildOverviewTab < GuildTab
     anchors.right: parent.right
     margin-top: 7
     margin-left: 7
-    height: 165
+    height: 182
     !text: tr('Your Membership')
 
     TibiaKeyValueRowLayout
@@ -547,6 +530,7 @@ GuildOverviewTab < GuildTab
       anchors.right: parent.right
       margin: 27 10 0 10
       key-width: 110
+      value-fill: false
       !key: tr('Rank:')
 
     TibiaKeyValueRowLayout
@@ -595,8 +579,18 @@ GuildOverviewTab < GuildTab
       key-width: 110
       !key: tr('Applications:')
 
-    GuildButton
+    TibiaKeyValueRowLayout
+      id: event
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 129 10 0 10
+      key-width: 110
+      !key: tr('Next event:')
+
+    GuildIconButton
       id: leaveButton
+      icon: /game_bossdifficulty/images/bds_con_icon
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin: 0 7 7 0
@@ -667,35 +661,42 @@ GuildMembersTab < GuildTab
     anchors.verticalCenter: table.verticalCenter
     !text: tr('No member has this name.')
 
-  GuildButton
+  GuildIconButton
     id: rankButton
+    icon: /images/game/wheel/icon-spelldamage
     anchors.left: parent.left
     anchors.bottom: parent.bottom
     !text: tr('Change Rank')
+    !tooltip: tr('The rank says who may invite, exclude and run the guild.')
 
-  GuildButton
+  GuildIconButton
     id: titleButton
+    icon: /images/icons/icon-edit
     anchors.left: rankButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Change Title')
+    !tooltip: tr('A title is only a text behind the name of the member.')
 
-  GuildButton
+  GuildIconButton
     id: excludeButton
+    icon: /images/icons/icon-no
     anchors.left: titleButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Exclude')
 
-  GuildButton
+  GuildIconButton
     id: leaderButton
+    icon: /images/icons/pic-premium
     anchors.left: excludeButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     width: $button-width-widest
     !text: tr('Pass Leadership')
+    !tooltip: tr('Makes another member the leader. You become a vice leader.')
 
-  GuildPager
+  KinetixPager
     id: pager
     anchors.right: parent.right
     anchors.bottom: parent.bottom
@@ -732,22 +733,25 @@ GuildCandidatesTab < GuildTab
       size: 200 20
       !placeholder: tr('Name of the character')
 
-    GuildButton
+    GuildIconButton
       id: inviteButton
+      icon: /game_social/images/icon-invite
       anchors.left: name.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Invite')
+      !tooltip: tr('The character finds the invitation in its own guild window.')
 
-    GuildButton
+    GuildIconButton
       id: cancelButton
+      icon: /images/icons/icon-no
       anchors.left: inviteButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       width: $button-width-widest
       !text: tr('Cancel Invitation')
 
-    GuildPager
+    KinetixPager
       id: pager
       anchors.right: parent.right
       anchors.bottom: parent.bottom
@@ -785,21 +789,23 @@ GuildCandidatesTab < GuildTab
       margin: 0 7 34 7
       height: 50
 
-    GuildButton
+    GuildIconButton
       id: acceptButton
+      icon: /images/icons/icon-yes
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Accept')
 
-    GuildButton
+    GuildIconButton
       id: rejectButton
+      icon: /images/icons/icon-no
       anchors.left: acceptButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Reject')
 
-    GuildPager
+    KinetixPager
       id: pager
       anchors.right: parent.right
       anchors.bottom: parent.bottom
@@ -811,7 +817,7 @@ GuildRanksTab < GuildTab
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    height: 42
+    height: 56
 
   TibiaTableView
     id: table
@@ -819,38 +825,52 @@ GuildRanksTab < GuildTab
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    margin-top: 48
+    margin-top: 62
     margin-bottom: 27
 
-  GuildButton
+  GuildIconButton
     id: addButton
+    icon: /game_bossdifficulty/images/bds_pro_icon
     anchors.left: parent.left
     anchors.bottom: parent.bottom
     !text: tr('Add Rank')
 
-  GuildButton
+  GuildIconButton
     id: renameButton
+    icon: /images/icons/icon-edit
     anchors.left: addButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Rename')
 
-  GuildButton
-    id: upButton
+  GuildIconButton
+    id: goalButton
+    icon: /game_store/images/store-flag-expires
     anchors.left: renameButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Promotion')
+    !tooltip: tr('Members get the rank by themselves after some days, at a level or with achievement points.')
+
+  GuildIconButton
+    id: upButton
+    icon: /images/game/wheel/icon-spelldamage
+    anchors.left: goalButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Move Up')
 
-  GuildButton
+  GuildIconButton
     id: downButton
+    icon: /images/game/wheel/icon-crit
     anchors.left: upButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
     !text: tr('Move Down')
 
-  GuildButton
+  GuildIconButton
     id: removeButton
+    icon: /images/icons/icon-no
     anchors.left: downButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
@@ -911,19 +931,23 @@ GuildBankTab < GuildTab
       margin: 55 0 0 155
       size: 170 20
 
-    GuildButton
+    GuildIconButton
       id: depositButton
+      icon: /game_cyclopedia/images/houses/icon-bankaccount
       anchors.top: parent.top
       anchors.left: parent.left
       margin: 55 0 0 350
       !text: tr('Deposit')
+      !tooltip: tr('From your bank account to the one of the guild.')
 
-    GuildButton
+    GuildIconButton
       id: withdrawButton
+      icon: /images/icons/icon-goldcoin
       anchors.top: parent.top
       anchors.left: parent.left
       margin: 55 0 0 465
       !text: tr('Withdraw Gold')
+      !tooltip: tr('From the bank account of the guild to yours.')
 
   GuildSection
     id: newsBox
@@ -956,7 +980,7 @@ GuildBankTab < GuildTab
       size: 400 16
       !text: tr('The log goes back 30 days.')
 
-    GuildPager
+    KinetixPager
       id: pager
       anchors.right: parent.right
       anchors.bottom: parent.bottom
@@ -986,26 +1010,31 @@ GuildWarsTab < GuildTab
       anchors.verticalCenter: table.verticalCenter
       !text: tr('Your guild is not at war.')
 
-    GuildButton
+    GuildIconButton
       id: declareButton
+      icon: /images/game/battle/icon-battlelist
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Declare War')
+      !tooltip: tr('Proposes a war. It begins with the server save after the other guild accepted.')
 
-    GuildButton
+    GuildIconButton
       id: viewButton
+      icon: /images/game/depot/icon-widget-search
       anchors.left: declareButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('View Guild')
 
-    GuildButton
+    GuildIconButton
       id: surrenderButton
+      icon: /images/game/shields/shield_gray
       anchors.left: viewButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Surrender')
+      !tooltip: tr('Ends the war at once. The other guild wins.')
 
   GuildSection
     id: offersBox
@@ -1031,29 +1060,34 @@ GuildWarsTab < GuildTab
       anchors.verticalCenter: table.verticalCenter
       !text: tr('There are no declarations of war.')
 
-    GuildButton
+    GuildIconButton
       id: acceptButton
+      icon: /images/icons/icon-yes
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Accept')
 
-    GuildButton
+    GuildIconButton
       id: termsButton
+      icon: /images/icons/icon_misc
       anchors.left: acceptButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Other Terms')
+      !tooltip: tr('Answers with other days, kills or fees. The other guild decides then.')
 
-    GuildButton
+    GuildIconButton
       id: refuseButton
+      icon: /images/icons/icon-no
       anchors.left: termsButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       !text: tr('Reject')
 
-    GuildButton
+    GuildIconButton
       id: cancelButton
+      icon: /images/icons/icon-no
       anchors.left: refuseButton.right
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
@@ -1091,11 +1125,174 @@ GuildWarsTab < GuildTab
       anchors.verticalCenter: table.verticalCenter
       !text: tr('Your guild has not been at war.')
 
-    GuildPager
+    KinetixPager
       id: pager
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin: 0 7 7 0
+
+GuildEventsTab < GuildTab
+  GuildSection
+    id: ownBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    height: 215
+    width: 470
+    !text: tr('Events of Your Guild')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 34 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('Your guild has not announced an event.')
+
+    GuildIconButton
+      id: announceButton
+      icon: /game_bossdifficulty/images/bds_pro_icon
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-wide
+      !text: tr('Announce')
+      !tooltip: tr('Members read about it here and are told in the guild channel when it begins.')
+
+    GuildIconButton
+      id: changeButton
+      icon: /images/icons/icon-edit
+      anchors.left: announceButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-wide
+      !text: tr('Change')
+
+    GuildIconButton
+      id: cancelButton
+      icon: /images/icons/icon-no
+      anchors.left: changeButton.right
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      width: $button-width-wide
+      !text: tr('Cancel Event')
+
+    KinetixPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+  GuildSection
+    id: publicBox
+    anchors.top: ownBox.bottom
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 470
+    !text: tr('Public Events of All Guilds')
+
+    TibiaTableView
+      id: table
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 24 7 7 7
+
+    GuildEmpty
+      id: tableEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: table.verticalCenter
+      !text: tr('No guild has announced a public event.')
+
+    KinetixPager
+      id: pager
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 7 7 0
+
+  GuildSection
+    id: details
+    anchors.top: parent.top
+    anchors.left: publicBox.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    !text: tr('Event')
+
+    GuildInfo
+      id: info
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 27 10 0 10
+      height: 44
+      !text: tr('Choose an event to read about it.')
+
+    TibiaTextWhiteCaption
+      id: name
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 27 10 0 10
+      height: 16
+
+    TibiaKeyValueRowLayout
+      id: guild
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 47 10 0 10
+      key-width: 105
+      !key: tr('Guild:')
+
+    TibiaKeyValueRowLayout
+      id: when
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 64 10 0 10
+      key-width: 105
+      !key: tr('Begins:')
+
+    TibiaKeyValueRowLayout
+      id: whom
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 81 10 0 10
+      key-width: 105
+      !key: tr('For:')
+
+    TibiaKeyValueRowLayout
+      id: by
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 98 10 0 10
+      key-width: 105
+      !key: tr('Announced by:')
+
+    TibiaReadOnlyTextArea
+      id: text
+      anchors.fill: parent
+      margin: 120 7 34 7
+
+    GuildIconButton
+      id: viewButton
+      icon: /images/game/depot/icon-widget-search
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 7
+      !text: tr('View Guild')
 
 GuildSettingsTab < GuildTab
   GuildSection
@@ -1113,8 +1310,9 @@ GuildSettingsTab < GuildTab
       anchors.bottom: parent.bottom
       margin: 24 7 34 7
 
-    GuildButton
+    GuildIconButton
       id: saveButton
+      icon: /images/icons/icon-yes
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin: 0 7 7 0
@@ -1144,8 +1342,9 @@ GuildSettingsTab < GuildTab
       anchors.bottom: parent.bottom
       margin: 24 7 34 7
 
-    GuildButton
+    GuildIconButton
       id: saveButton
+      icon: /images/icons/icon-yes
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin: 0 7 7 0
@@ -1173,8 +1372,9 @@ GuildSettingsTab < GuildTab
       anchors.left: parent.left
       margin: 28 0 0 10
 
-    GuildButton
+    GuildIconButton
       id: emblemButton
+      icon: /images/game/emblems/emblem_member
       anchors.left: emblem.right
       anchors.verticalCenter: emblem.verticalCenter
       margin-left: 10
@@ -1224,21 +1424,25 @@ GuildSettingsTab < GuildTab
       anchors.bottom: parent.bottom
       margin: 26 10 34 10
 
-    GuildButton
+    GuildIconButton
       id: leaderButton
+      icon: /images/icons/pic-premium
       anchors.left: parent.left
       anchors.bottom: parent.bottom
       margin: 0 0 7 7
       width: $button-width-widest
       !text: tr('Pass Leadership')
+      !tooltip: tr('Makes another member the leader. You become a vice leader.')
 
-    GuildButton
+    GuildIconButton
       id: disbandButton
+      icon: /game_cyclopedia/images/character/icon-character-battleresults-recentdeaths
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin: 0 7 7 0
       width: $button-width-widest
       !text: tr('Disband Guild')
+      !tooltip: tr('The guild ends for ever. Its gold goes to your bank account.')
 
 // dialogs ------------------------------------------------------------------------------------------------------------
 
@@ -1280,6 +1484,146 @@ GuildChoiceDialog < GuildDialog
     anchors.right: parent.right
     margin-top: 5
 
+GuildGoalDialog < GuildDialog
+  size: 420 196
+  !text: tr('Automatic Promotion')
+
+  GuildInfo
+    id: label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 58
+
+  TibiaComboBox
+    id: kind
+    anchors.top: label.bottom
+    anchors.left: parent.left
+    margin-top: 5
+    width: 180
+
+  TibiaText
+    id: amountLabel
+    anchors.left: kind.right
+    anchors.verticalCenter: kind.verticalCenter
+    margin-left: 10
+    size: 50 16
+    !text: tr('at least')
+
+  TibiaSpinBox
+    id: amount
+    anchors.left: amountLabel.right
+    anchors.verticalCenter: kind.verticalCenter
+    margin-left: 5
+    width: 130
+
+GuildEventDialog < GuildDialog
+  size: 480 340
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2
+    margin-left: 0
+    size: 100 16
+    !text: tr('Title:')
+
+  TibiaTextField
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-left: 105
+    height: 20
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 29
+    margin-left: 0
+    size: 100 16
+    !text: tr('Date:')
+
+  TibiaDatePicker
+    id: date
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 27
+    margin-left: 105
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 56
+    margin-left: 0
+    size: 100 16
+    !text: tr('Time:')
+
+  TibiaComboBox
+    id: hour
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 54
+    margin-left: 105
+    width: 50
+    menu-scroll: true
+    menu-height: 204
+    menu-scroll-step: 17
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 56
+    margin-left: 158
+    size: 6 16
+    text: ':'
+
+  TibiaComboBox
+    id: minute
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 54
+    margin-left: 167
+    width: 50
+    menu-scroll: true
+    menu-height: 204
+    menu-scroll-step: 17
+
+  TibiaTextCaption
+    id: hint
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 56
+    margin-left: 230
+    height: 16
+
+  TibiaTextCheckBox
+    id: public
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 83
+    margin-left: 105
+    !text: tr('Everyone may read about it')
+
+  TibiaText
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 110
+    margin-left: 0
+    size: 300 16
+    !text: tr('Description:')
+
+  TibiaTextArea
+    id: text
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 128
+    margin-bottom: 42
+
 GuildTextDialog < GuildDialog
   size: 400 240
 
@@ -1300,7 +1644,7 @@ GuildTextDialog < GuildDialog
     margin-bottom: 42
 
 GuildEmblemButton < TibiaButton
-  size: 58 58
+  size: 52 52
   text-elide: false
 
   TibiaGuildEmblem
@@ -1309,7 +1653,7 @@ GuildEmblemButton < TibiaButton
     phantom: true
 
 GuildSymbolButton < TibiaButton
-  size: 38 38
+  size: 52 52
   text-elide: false
 
   TibiaGuildEmblemSymbol
@@ -1318,24 +1662,24 @@ GuildSymbolButton < TibiaButton
 
 GuildEmblemDialog < GuildDialog
   !text: tr('Choose Emblem')
-  size: 568 478
+  size: 676 516
 
   GuildSection
     id: patterns
     anchors.top: parent.top
     anchors.left: parent.left
-    size: 268 146
+    size: 537 135
     !text: tr('Pattern')
 
     UIWidget
       id: list
       anchors.fill: parent
-      margin: 23 7 7 11
+      margin: 23 7 7 8
       layout:
         type: grid
-        cell-size: 58 58
-        cell-spacing: 4
-        num-columns: 4
+        cell-size: 52 52
+        cell-spacing: 0
+        num-columns: 10
 
   GuildSection
     id: look
@@ -1343,48 +1687,49 @@ GuildEmblemDialog < GuildDialog
     anchors.left: patterns.right
     anchors.right: parent.right
     margin-left: 7
-    height: 146
+    height: 135
     !text: tr('Preview')
 
   TibiaGuildEmblem
     id: preview
     anchors.horizontalCenter: look.horizontalCenter
-    anchors.verticalCenter: look.verticalCenter
-    margin-top: 8
+    anchors.top: look.top
+    margin-top: 30
 
   TibiaGuildEmblemSmall
     id: previewSmall
-    anchors.left: preview.right
-    anchors.bottom: preview.bottom
-    margin-left: 15
+    anchors.horizontalCenter: look.horizontalCenter
+    anchors.top: preview.bottom
+    margin-top: 12
 
   GuildSection
     id: firstColor
     anchors.top: patterns.bottom
     anchors.left: parent.left
     margin-top: 7
-    size: 265 122
+    size: 319 122
     !text: tr('First Color')
 
     TibiaColorSelectionGrid
       id: grid
       anchors.top: parent.top
-      anchors.left: parent.left
-      margin: 24 0 0 9
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 24
 
   GuildSection
     id: secondColor
     anchors.top: patterns.bottom
+    anchors.left: firstColor.right
     anchors.right: parent.right
-    margin-top: 7
-    size: 265 122
+    margin: 7 0 0 7
+    height: 122
     !text: tr('Second Color')
 
     TibiaColorSelectionGrid
       id: grid
       anchors.top: parent.top
-      anchors.left: parent.left
-      margin: 24 0 0 9
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 24
 
   GuildSection
     id: symbols
@@ -1392,7 +1737,7 @@ GuildEmblemDialog < GuildDialog
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 7
-    height: 109
+    height: 141
     !text: tr('Symbol')
 
     TibiaScrollView
@@ -1401,9 +1746,9 @@ GuildEmblemDialog < GuildDialog
       margin: 23 7 7 7
       layout:
         type: grid
-        cell-size: 38 38
-        cell-spacing: 1
-        num-columns: 13
+        cell-size: 52 52
+        cell-spacing: 4
+        num-columns: 11
 
 GuildPageDialog < TibiaMainDialog
   size: 620 560
@@ -1507,13 +1852,14 @@ GuildPageDialog < TibiaMainDialog
     anchors.bottom: parent.bottom
     margin-bottom: 30
 
-  GuildButton
+  GuildIconButton
     id: applyButton
+    icon: /game_social/images/icon-invite
     anchors.left: parent.left
     anchors.bottom: parent.bottom
     !text: tr('Apply to Guild')
 
-  GuildPager
+  KinetixPager
     id: pager
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom

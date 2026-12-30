@@ -24,6 +24,19 @@ TibiaGuildEmblem < UIWidget
     margin: 1
     phantom: true
 
+    UIWidget
+      id: pattern
+      anchors.fill: parent
+      image-smooth: true
+      phantom: true
+
+    // the folds and the light of the cloth, over both colours
+    UIWidget
+      anchors.fill: parent
+      image-source: /images/game/guild/cloth
+      image-smooth: true
+      phantom: true
+
   TibiaGuildEmblemSymbol
     id: symbol
     anchors.centerIn: parent

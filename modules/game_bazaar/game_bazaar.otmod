@@ -1,0 +1,8 @@
+Module
+  name: game_bazaar
+  description: Characters on sale (window to look through them)
+  author: Kinetix
+  sandboxed: true
+  scripts: [ protocol, bazaar, requests, card, shelf, list, sections, details, bidding, window ]
+  @onLoad: init()
+  @onUnload: terminate()

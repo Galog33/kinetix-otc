@@ -1,0 +1,1129 @@
+// Window of the characters on sale. In the official game this is on the website: the layout is ours, with the components
+// of the client. The window that puts a character on sale is official and is in game_charactertrade.
+
+BazaarButtonIcon < UIWidget
+  anchors.centerIn: parent
+  image-source: /game_store/images/icon-charactertrade
+  image-auto-resize: true
+  phantom: true
+
+// a small picture of any size, in the middle of a place that is always the same: setBazaarIcon (card.lua)
+BazaarIcon < UIWidget
+  size: 14 16
+  phantom: true
+
+  UIWidget
+    id: image
+    anchors.centerIn: parent
+    image-auto-resize: true
+    phantom: true
+
+// a button with a small icon at the left, as those of the guild window
+BazaarIconButton < TibiaButton
+  width: 84
+  padding-left: 18
+  text-offset: 8 1
+  icon-align: left
+  icon-offset: 6 0
+  icon-color: white
+
+  $pressed:
+    text-offset: 9 2
+    icon-offset: 7 1
+
+  $disabled:
+    icon-color: #ffffff60
+
+// only digits; "on" is a pair whose first number is above the second
+BazaarNumberField < TibiaTextField
+  width: 60
+  height: $button-height-default
+
+  $on:
+    color: $text-error
+
+BazaarFilterRow < UIWidget
+  height: 25
+
+  BazaarIcon
+    id: icon
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-top: 2
+
+  TibiaTextElide
+    id: label
+    anchors.left: icon.right
+    anchors.top: parent.top
+    margin-left: 4
+    size: 94 20
+    text-align: left
+    phantom: true
+
+BazaarFilterLine < UIWidget
+  height: 11
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 3
+
+BazaarChoiceRow < BazaarFilterRow
+  TibiaComboBox
+    id: choice
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 108
+
+// the names of the skills are long in Portuguese
+BazaarSkillRow < BazaarFilterRow
+  TibiaComboBox
+    id: choice
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 56
+
+BazaarRangeRow < BazaarFilterRow
+  BazaarNumberField
+    id: from
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-left: 112
+    !placeholder: tr('Min')
+
+  TibiaText
+    anchors.left: from.right
+    anchors.right: to.left
+    anchors.top: parent.top
+    height: 20
+    text: -
+    text-align: center
+
+  BazaarNumberField
+    id: to
+    anchors.right: parent.right
+    anchors.top: parent.top
+    !placeholder: tr('Max')
+
+BazaarArgument < UIWidget
+  UIWidget
+    id: icon
+    size: 10 10
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /game_charactertrade/images/icons-charactertrade-highlights
+    image-clip: 0 0 10 10
+    phantom: true
+
+  // cut, the whole text is its tooltip
+  TibiaTextElide
+    id: text
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin-left: 14
+    text-align: left
+
+// a line at the right of a card: what it is and its value. Of the value, "on" is bad news and "checked" good ones
+BazaarFact < UIWidget
+  height: 16
+
+  TibiaText
+    id: value
+    anchors.right: parent.right
+    anchors.top: parent.top
+    height: 16
+    text-align: right
+    text-horizontal-auto-resize: true
+    phantom: true
+
+    $on:
+      color: $text-negative
+
+    $checked:
+      color: $text-positive
+
+  TibiaTextElide
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.top: parent.top
+    margin-right: 5
+    height: 16
+    text-align: left
+    color: $text-caption
+    phantom: true
+
+// the same with an icon, for the boxes of the first section
+BazaarIconFact < BazaarFact
+  BazaarIcon
+    id: icon
+    anchors.left: parent.left
+    anchors.top: parent.top
+
+// "on" is an auction that the player watches
+BazaarStar < UIWidget
+  size: 15 14
+  phantom: false
+  image-source: /images/icons/icon-star-inactive
+  image-rect: 3 2 9 10
+
+  $on:
+    image-source: /images/icons/icon-star-gold
+
+BazaarCard < TibiaFrame2PixelUpFilled
+  height: 84
+  phantom: false
+
+  TibiaFrame1PixelDownBackdrop
+    id: picture
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 6 0 0 6
+    size: 66 66
+
+    UICreature
+      id: outfit
+      size: 64 64
+      anchors.centerIn: parent
+      creature-center: true
+      phantom: true
+
+  TibiaTextWhite
+    id: name
+    anchors.top: parent.top
+    anchors.left: picture.right
+    anchors.right: star.left
+    margin: 5 2 0 7
+    height: 16
+    text-align: left
+    text-elide: true
+
+  BazaarStar
+    id: star
+    anchors.top: parent.top
+    anchors.right: facts.left
+    margin: 5 4 0 0
+
+  UIWidget
+    id: sex
+    anchors.verticalCenter: details.verticalCenter
+    anchors.left: name.left
+    image-source: /game_store/images/icon-gender-female
+    image-auto-resize: true
+
+    $on:
+      image-source: /game_store/images/icon-gender-male
+
+  UIWidget
+    id: vocation
+    size: 9 9
+    anchors.verticalCenter: details.verticalCenter
+    anchors.left: name.left
+    margin-left: 11
+    image-source: /images/icons/icons-vocations
+    image-clip: 0 0 9 9
+
+  TibiaTextElide
+    id: details
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: facts.left
+    margin: 0 4 0 11
+    height: 16
+    text-align: left
+
+  UIWidget
+    id: items
+    anchors.top: parent.top
+    anchors.left: name.left
+    margin-top: 40
+    size: 142 34
+    layout:
+      type: horizontalBox
+      spacing: 2
+
+  BazaarIconButton
+    id: bidButton
+    icon: /images/icons/icon-tibiacointransferable
+    anchors.right: facts.left
+    anchors.top: parent.top
+    margin: 37 8 0 0
+    !text: tr('Bid')
+    !tooltip: tr('Bid for this character.')
+
+  BazaarIconButton
+    id: withdrawButton
+    icon: /images/icons/icon-no
+    anchors.right: facts.left
+    anchors.top: parent.top
+    margin: 37 8 0 0
+    !text: tr('Cancel')
+    !tooltip: tr('Cancels this auction, which nobody has bid for.')
+
+  BazaarIconButton
+    id: detailsButton
+    icon: /images/game/depot/icon-widget-search
+    anchors.right: facts.left
+    anchors.top: parent.top
+    margin: 58 8 0 0
+    !text: tr('Details')
+    !tooltip: tr('Shows what this character has.')
+
+  UIWidget
+    id: facts
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 5 7 0 0
+    size: 188 68
+    layout:
+      type: verticalBox
+      spacing: 1
+
+    BazaarFact
+      id: start
+
+    BazaarFact
+      id: finish
+
+    BazaarFact
+      id: status
+
+    BazaarFact
+      id: price
+
+      UIWidget
+        id: coin
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        image-source: /images/icons/icon-tibiacointransferable
+        image-auto-resize: true
+        !tooltip: tr('Transferable Tibia Coins')
+
+  TibiaHorizontalSeparator
+    id: line
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 81 6 0 6
+
+  BazaarIcon
+    id: ownIcon
+    anchors.top: own.top
+    anchors.left: parent.left
+    margin: -1 0 0 5
+
+  TibiaTextPositive
+    id: own
+    anchors.top: line.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4 7 0 23
+    text-elide: true
+    height: 14
+    text-align: left
+
+    $on:
+      color: $text-negative
+
+  UIWidget
+    id: arguments
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin: 0 0 6 7
+    size: 490 14
+    layout:
+      type: grid
+      cell-size: 244 14
+      cell-spacing: 2
+      num-columns: 2
+
+BazaarListTab < UIWidget
+  anchors.fill: parent
+
+  TibiaFrame2PixelUpFilledWithCaption
+    id: filters
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 256
+    !text: tr('Filters')
+
+    UIWidget
+      id: rows
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 25 8 34 8
+      layout:
+        type: verticalBox
+
+      UIWidget
+        height: 25
+
+        TibiaTextSearchField
+          id: search
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      UIWidget
+        id: searchBy
+        height: 22
+
+        TibiaTextRadioButton
+          id: byName
+          anchors.top: parent.top
+          anchors.left: parent.left
+          width: 110
+          !text: tr('Character')
+          !tooltip: tr('Looks for characters with this text in the name.')
+
+        TibiaTextRadioButton
+          id: byItem
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-left: 112
+          width: 110
+          !text: tr('Item')
+          !tooltip: tr('Looks for characters that have an item with this text in the name.')
+
+      BazaarChoiceRow
+        id: ending
+
+      BazaarFilterLine
+
+      BazaarChoiceRow
+        id: vocation
+
+      BazaarRangeRow
+        id: level
+
+      BazaarRangeRow
+        id: price
+
+      BazaarFilterLine
+
+      BazaarSkillRow
+        id: skill
+
+      BazaarRangeRow
+        id: skillLevel
+
+      BazaarRangeRow
+        id: magic
+
+      BazaarFilterLine
+
+      BazaarRangeRow
+        id: charm
+
+      BazaarRangeRow
+        id: boss
+
+    BazaarIconButton
+      id: clearButton
+      icon: /images/icons/icon-erase-small
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin: 0 0 7 8
+      width: 116
+      !text: tr('Clear Filters')
+      !tooltip: tr('Shows every auction again.')
+
+  TibiaText
+    id: total
+    anchors.top: parent.top
+    anchors.left: filters.right
+    anchors.right: orderLabel.left
+    margin-left: 8
+    height: 20
+    text-align: left
+
+  TibiaText
+    id: orderLabel
+    anchors.top: parent.top
+    anchors.right: order.left
+    margin-right: 5
+    height: 20
+    text-align: right
+    text-horizontal-auto-resize: true
+    !text: tr('Sort by') .. ':'
+
+  TibiaComboBox
+    id: order
+    anchors.top: parent.top
+    anchors.right: direction.left
+    margin-right: 5
+    width: 125
+
+  TibiaComboBox
+    id: direction
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 115
+
+  TibiaSunkenRectangle
+    id: frame
+    anchors.top: order.bottom
+    anchors.left: filters.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 5 0 26 7
+
+    TibiaScrollView
+      id: list
+      anchors.fill: parent
+      margin: 1
+      scroll-bar-step: 40
+      padding: 2
+      layout:
+        type: verticalBox
+        spacing: 2
+
+    TibiaText
+      id: empty
+      anchors.centerIn: parent
+      size: 400 16
+      text-align: center
+      color: $text-disabled
+      phantom: true
+
+  KinetixPager
+    id: pager
+    &alwaysShown: true
+    visible: true
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+// what the player bid for, sells or watches: no filters
+BazaarShelfTab < UIWidget
+  anchors.fill: parent
+
+  TibiaText
+    id: total
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 20
+    text-align: left
+
+  TibiaSunkenRectangle
+    id: frame
+    anchors.top: total.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 5 0 26 0
+
+    TibiaScrollView
+      id: list
+      anchors.fill: parent
+      margin: 1
+      scroll-bar-step: 40
+      padding: 2
+      layout:
+        type: verticalBox
+        spacing: 2
+
+    TibiaText
+      id: empty
+      anchors.centerIn: parent
+      size: 700 16
+      text-align: center
+      color: $text-disabled
+      phantom: true
+
+  KinetixPager
+    id: pager
+    &alwaysShown: true
+    visible: true
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+BazaarBidFact < BazaarFact
+  UIWidget
+    id: coin
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /images/icons/icon-tibiacointransferable
+    image-auto-resize: true
+    !tooltip: tr('Transferable Tibia Coins')
+
+BazaarBidDialog < TibiaMainDialog
+  !text: tr('Bid')
+  size: 440 304
+
+  TibiaFrame1PixelDownBackdrop
+    id: picture
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 8
+    size: 66 66
+
+    UICreature
+      id: outfit
+      size: 64 64
+      anchors.centerIn: parent
+      creature-center: true
+      phantom: true
+
+  UIWidget
+    id: facts
+    anchors.top: parent.top
+    anchors.left: picture.right
+    anchors.right: parent.right
+    margin-left: 10
+    height: 85
+    layout:
+      type: verticalBox
+      spacing: 1
+
+    BazaarFact
+      id: name
+
+    BazaarFact
+      id: left
+
+    BazaarBidFact
+      id: price
+
+    BazaarBidFact
+      id: own
+
+    BazaarBidFact
+      id: reserve
+
+  TibiaHorizontalSeparator
+    id: topLine
+    anchors.top: facts.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  TibiaText
+    id: limitLabel
+    anchors.left: parent.left
+    anchors.right: limit.left
+    anchors.verticalCenter: limit.verticalCenter
+    height: 16
+    text-align: left
+    !text: tr('The most you want to pay') .. ':'
+
+  TibiaTextField
+    id: limit
+    anchors.top: topLine.bottom
+    anchors.right: parent.right
+    margin-top: 10
+    width: 100
+
+  TibiaTextError
+    id: problem
+    anchors.top: limit.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 28
+    text-wrap: true
+    text-align: topleft
+
+  TibiaTextWrap
+    anchors.top: problem.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomLine.top
+    margin-top: 4
+    phantom: true
+    !text: tr('The price only rises as far as others bid. A part of your limit is reserved, and returned if you are outbid. The rest is paid when you win.')
+
+  TibiaHorizontalSeparator
+    id: bottomLine
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaCurrentBalanceView
+    id: transferable
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    balance-type: TibiaCoinTransferable
+
+  TibiaCurrentBalanceView
+    anchors.left: transferable.right
+    anchors.bottom: parent.bottom
+    margin-left: 5
+    balance-type: TibiaCoinReserved
+
+  TibiaButton
+    id: cancelButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Cancel')
+
+  BazaarIconButton
+    id: okButton
+    icon: /images/icons/icon-tibiacointransferable
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 5
+    !text: tr('Bid')
+
+// One thing a character has. At the right, from the edge: a bar or a text, and small icons (stars) before it.
+BazaarDetailRow < UIWidget
+  height: 38
+  background-color: $tableview-alternate-background
+  phantom: false
+
+  $alternate:
+    background-color: $tableview-item-background
+
+  UIWidget
+    id: picture
+    size: 34 34
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    phantom: true
+
+  TibiaText
+    id: value
+    anchors.right: parent.right
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    text-align: right
+    text-horizontal-auto-resize: true
+    phantom: true
+
+    $on:
+      color: $text-positive
+
+  UIWidget
+    id: marks
+    anchors.right: value.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    size: 0 16
+    phantom: true
+    layout:
+      type: horizontalBox
+
+  TibiaTextElide
+    id: name
+    anchors.left: picture.right
+    anchors.right: marks.left
+    anchors.top: parent.top
+    margin: 3 6 0 6
+    height: 16
+    text-align: left
+    color: $text-default
+    phantom: true
+
+  TibiaTextElide
+    id: note
+    anchors.left: name.left
+    anchors.right: name.right
+    anchors.top: name.bottom
+    height: 16
+    text-align: left
+    phantom: true
+
+BazaarDetailBar < TibiaProgressBarOrangeToGreen
+  anchors.right: parent.right
+  anchors.verticalCenter: parent.verticalCenter
+  margin-right: 6
+  phantom: true
+
+BazaarDetailItem < UIItem
+  anchors.fill: parent
+  padding: 1
+  virtual: true
+  show-count: false
+  phantom: true
+  image-source: /images/ui/item
+
+BazaarDetailCreature < UICreature
+  anchors.fill: parent
+  creature-center: true
+  phantom: true
+
+// blessings and imbuements: 64x64 in the files
+BazaarDetailIcon < UIWidget
+  anchors.centerIn: parent
+  size: 32 32
+  image-smooth: true
+  phantom: true
+
+BazaarDetailCharm < UIWidget
+  anchors.fill: parent
+  phantom: true
+
+  UIWidget
+    anchors.centerIn: parent
+    id: charm
+    size: 32 32
+    image-source: /game_cyclopedia/images/charms/monster-bonus-effects
+    image-clip: 0 0 32 32
+    phantom: true
+
+// a mod of a gem; its pictures have 30 or 35 pixels
+BazaarDetailMod < UIWidget
+  size: 35 35
+
+  UIWidget
+    id: icon
+    anchors.centerIn: parent
+    size: 30 30
+    phantom: true
+
+BazaarGemRow < BazaarDetailRow
+  UIWidget
+    id: mods
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 60
+    size: 111 35
+    layout:
+      type: horizontalBox
+      spacing: 3
+
+// an item with how many there are and its tier, also on the cards: fillBazaarSlot (card.lua)
+BazaarDetailSlot < UIWidget
+  size: 34 34
+
+  UIItem
+    id: item
+    anchors.fill: parent
+    padding: 1
+    virtual: true
+    show-count: false
+    phantom: true
+    image-source: /images/ui/item
+
+  UIWidget
+    id: tier
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 1 1 0 0
+    phantom: true
+    visible: false
+
+  UILabel
+    id: count
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 1 1 0
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: $text-inventory-overlay
+    phantom: true
+
+BazaarAddonStar < UIWidget
+  size: 9 10
+  image-source: /images/icons/icon-star-inactive
+  phantom: true
+
+  $on:
+    image-source: /images/icons/icon-star-gold
+
+// an outfit, a mount or a creature with its name under it, and a star for each addon
+BazaarDetailTile < TibiaFrame2PixelUpFilled
+  size: 116 92
+  phantom: false
+
+  UICreature
+    id: creature
+    size: 64 64
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    creature-center: true
+    phantom: true
+
+  TibiaTextElide
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 4 4 4
+    height: 16
+    text-align: center
+    phantom: true
+
+  UIWidget
+    id: addons
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 5 5 0 0
+    size: 9 22
+    phantom: true
+    visible: false
+    layout:
+      type: verticalBox
+      spacing: 2
+
+    BazaarAddonStar
+
+    BazaarAddonStar
+
+// what an upgrade of the bounty talisman gives
+BazaarTalisman < UIWidget
+  height: 32
+  phantom: false
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.top: parent.top
+    size: 32 32
+    phantom: true
+
+  TibiaText
+    id: name
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    height: 16
+    text-horizontal-auto-resize: true
+    color: $text-caption
+    phantom: true
+
+  TibiaText
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    height: 16
+    text-horizontal-auto-resize: true
+    phantom: true
+
+BazaarFactGroup < TibiaFrame2PixelUpFilledWithCaption
+  UIWidget
+    id: rows
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 21 8 4 8
+    layout:
+      type: verticalBox
+
+// its height is that of its boxes: inside a horizontalBox, which stretches it, the two would never agree
+BazaarFactColumn < UIWidget
+  anchors.top: parent.top
+  anchors.left: parent.left
+  width: 296
+  layout:
+    type: verticalBox
+    spacing: 5
+    fit-children: true
+
+BazaarSectionRow < TibiaListRow
+  height: 18
+  text-offset: 21 0
+
+  BazaarIcon
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+
+BazaarDetailScroll < TibiaScrollView
+  anchors.fill: parent
+  margin: 1
+  padding: 2
+  scroll-bar-step: 38
+  visible: false
+
+BazaarDetailsPanel < UIWidget
+  anchors.fill: parent
+  visible: false
+
+  BazaarCard
+    id: card
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  // what the player has to do with the auction, in the free middle of the card; "on" is bad news
+  TibiaTextWrap
+    id: own
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 8 0 0 244
+    size: 240 68
+    text-align: left
+    color: $text-positive
+    phantom: true
+
+    $on:
+      color: $text-negative
+
+  TibiaSunkenRectangle
+    id: sections
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 90
+    width: 158
+    padding: 1
+
+    TibiaScrollView
+      id: list
+      anchors.fill: parent
+      scroll-bar-as-needed: true
+      scroll-bar-step: 18
+      layout:
+        type: verticalBox
+
+  TibiaTextCaption
+    id: total
+    anchors.top: sections.top
+    anchors.left: sections.right
+    anchors.right: search.left
+    margin-left: 8
+    height: 20
+    text-align: left
+
+  TibiaTextSearchField
+    id: search
+    anchors.top: sections.top
+    anchors.right: parent.right
+    width: 220
+
+  TibiaSunkenRectangle
+    id: frame
+    anchors.top: search.bottom
+    anchors.left: sections.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 5 0 26 7
+
+    BazaarDetailScroll
+      id: rows
+      layout:
+        type: verticalBox
+
+    BazaarDetailScroll
+      id: slots
+      layout:
+        type: grid
+        cell-size: 34 34
+        cell-spacing: 3
+        flow: true
+
+    BazaarDetailScroll
+      id: tiles
+      layout:
+        type: grid
+        cell-size: 116 92
+        cell-spacing: 3
+        flow: true
+
+    BazaarDetailScroll
+      id: facts
+
+    TibiaText
+      id: empty
+      anchors.centerIn: parent
+      size: 400 16
+      text-align: center
+      color: $text-disabled
+      phantom: true
+
+  KinetixPager
+    id: pager
+    &alwaysShown: true
+    visible: true
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+BazaarWindow < TibiaMainDialog
+  id: bazaarWindow
+  !text: tr('Char Bazaar')
+  size: 820 572
+
+  TibiaDialogTabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    compact-style: true
+    active-tab-width: 180
+    button-text-x-offset: 27
+
+  UIWidget
+    id: content
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 43
+    margin-bottom: 38
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 28
+
+  // beside the pager
+  TibiaTextError
+    id: problem
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 180 40 0
+    size: 336 16
+    text-align: left
+    text-elide: true
+    visible: false
+
+  TibiaCurrentBalanceView
+    id: coins
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    balance-type: TibiaCoin
+
+  TibiaCurrentBalanceView
+    id: transferable
+    anchors.left: coins.right
+    anchors.bottom: parent.bottom
+    margin-left: 5
+    balance-type: TibiaCoinTransferable
+
+  TibiaCurrentBalanceView
+    id: reserved
+    anchors.left: transferable.right
+    anchors.bottom: parent.bottom
+    margin-left: 5
+    balance-type: TibiaCoinReserved
+
+  BazaarIconButton
+    id: sellButton
+    icon: /game_store/images/icon-charactertrade
+    anchors.left: reserved.right
+    anchors.bottom: parent.bottom
+    margin-left: 10
+    width: 136
+    padding-left: 22
+    !text: tr('Sell This Character')
+    !tooltip: tr('Puts the character you are playing with on sale. Before anything is done you see the conditions and the fee.')
+
+  TibiaButton
+    id: backButton
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 5
+    visible: false
+    !text: tr('Back')
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Close')

@@ -88,6 +88,7 @@ LensHelpWidgets = {
     preyButton = { SHORTCUTS, "buttonbar_lenshelp_prey_window" },
     socialButton = { SHORTCUTS, "buttonbar_lenshelp_social" },
     guildButton = { SHORTCUTS, "buttonbar_lenshelp_guild" },
+    bazaarButton = { SHORTCUTS, "buttonbar_lenshelp_bazaar" },
     ForgeButton = { SHORTCUTS, "buttonbar_lenshelp_exaltation_forge" },
     bosstiary = { SHORTCUTS, "buttonbar_lenshelp_bosstiary" },
     bossSlot = { SHORTCUTS, "buttonbar_lenshelp_bossslots" },
@@ -147,6 +148,7 @@ end
 
 -- the official client has no guild window, so its button has no text there
 LensHelpTexts["buttonbar_lenshelp_guild"] = "Click on this button to open the Guild dialog. There you can found a guild, look for one or, as a member, see and manage your own: its members, ranks, bank account and guild wars."
+LensHelpTexts["buttonbar_lenshelp_bazaar"] = "Click on this button to open the Char Bazaar. There you can look through the characters that are on sale and those that were sold not long ago."
 
 -- caption and plain text of an entry { captionKey, textKey }
 function lensHelpText(entry)

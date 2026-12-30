@@ -7,22 +7,16 @@
 -- @docclass
 UIGuildEmblem = extends(UIWidget, 'UIGuildEmblem')
 
--- Where the second colour goes, in twelfths of the field: { left, top, width, height }. The place in this list is the
--- number the server keeps: never change the order.
-UIGuildEmblem.PATTERNS = {
-    {},
-    { { 6, 0, 6, 12 } },
-    { { 0, 6, 12, 6 } },
-    { { 6, 0, 6, 6 }, { 0, 6, 6, 6 } },
-    { { 4, 0, 4, 12 } },
-    { { 0, 4, 12, 4 } },
-    { { 5, 0, 2, 12 }, { 0, 5, 12, 2 } },
-    { { 0, 0, 12, 2 }, { 0, 10, 12, 2 }, { 0, 2, 2, 8 }, { 10, 2, 2, 8 } },
-}
+-- How many patterns there are in PATTERNS_IMAGE, a strip of white pictures of 48 px: the first colour is the ground,
+-- the second one tints the picture. The place in the strip is the number the server keeps: new ones go to the end.
+UIGuildEmblem.PATTERNS = 20
 
+local PATTERNS_IMAGE = '/images/game/guild/patterns'
+local FIGURES = '/images/game/guild/figures'
 local RUNES = '/game_cyclopedia/images/charms/monster-bonus-effects'
 
--- Official pictures of 32 px, or one of a strip of them: { source, place in the strip }. The place in this list is the
+-- Official pictures of 32 px, or one of a strip of them: { source, place in the strip, size }. Those of FIGURES are ours,
+-- as large as the emblem. The place in this list is the
 -- number the server keeps (below 64): new ones go to the end.
 UIGuildEmblem.SYMBOLS = {
     { '/game_bossdifficulty/images/bds_start_fight_icon_enabled' },
@@ -43,14 +37,22 @@ UIGuildEmblem.SYMBOLS = {
     { '/game_npctrade/assets/images/icons-npcdialog', 3 },
     { RUNES, 0 }, { RUNES, 1 }, { RUNES, 2 }, { RUNES, 3 }, { RUNES, 4 }, { RUNES, 6 }, { RUNES, 7 }, { RUNES, 9 },
     { RUNES, 10 }, { RUNES, 11 }, { RUNES, 12 }, { RUNES, 13 }, { RUNES, 14 }, { RUNES, 17 }, { RUNES, 23 }, { RUNES, 24 },
+    { FIGURES, 0, 48 }, { FIGURES, 1, 48 }, { FIGURES, 2, 48 }, { FIGURES, 3, 48 }, { FIGURES, 4, 48 }, { FIGURES, 5, 48 },
+    { FIGURES, 6, 48 }, { FIGURES, 7, 48 }, { FIGURES, 8, 48 }, { FIGURES, 9, 48 }, { FIGURES, 10, 48 }, { FIGURES, 11, 48 },
+    { FIGURES, 12, 48 }, { FIGURES, 13, 48 },
 }
+
+-- The first of FIGURES in the list, and what they show.
+UIGuildEmblem.FIRST_FIGURE = 33
+UIGuildEmblem.FIGURES = { 'Lion', 'Dragon', 'Wolf', 'Eagle', 'Phoenix', 'Skull', 'Swords', 'Axes', 'Hammer', 'Crown', 'Tower',
+    'Tree', 'Sun', 'Moon' }
 
 -- TibiaGuildEmblemSymbol: one of these pictures alone, 0 is none
 -- @docclass
 UIGuildEmblemSymbol = extends(UIWidget, 'UIGuildEmblemSymbol')
 
-local TWELFTHS = 12
 local SYMBOL_SIZE = 32
+local FIELD_SIZE = 48
 
 function UIGuildEmblemSymbol.create()
     return UIGuildEmblemSymbol.internalCreate()
@@ -64,7 +66,8 @@ function UIGuildEmblemSymbol:setSymbol(number)
     end
     local clip = { x = 0, y = 0, width = self:getImageTextureWidth(), height = self:getImageTextureHeight() }
     if symbol[2] then
-        clip = { x = symbol[2] * SYMBOL_SIZE, y = 0, width = SYMBOL_SIZE, height = SYMBOL_SIZE }
+        local size = symbol[3] or SYMBOL_SIZE
+        clip = { x = symbol[2] * size, y = 0, width = size, height = size }
     end
     self:setImageClip(clip)
     -- some are not square: they keep their shape, in the middle
@@ -78,6 +81,10 @@ function UIGuildEmblem.create()
     local emblem = UIGuildEmblem.internalCreate()
     emblem.emblem = 0
     return emblem
+end
+
+function UIGuildEmblem.isFigure(symbol)
+    return symbol >= UIGuildEmblem.FIRST_FIGURE and symbol < UIGuildEmblem.FIRST_FIGURE + #UIGuildEmblem.FIGURES
 end
 
 function UIGuildEmblem.pack(pattern, first, second, symbol)
@@ -108,27 +115,19 @@ function UIGuildEmblem:updateLook()
     if not field or not self:getChildById('symbol') then
         return -- the children come after the style
     end
-    field:destroyChildren()
     local pattern, first, second, symbol = UIGuildEmblem.unpack(self.emblem)
-    local parts = UIGuildEmblem.PATTERNS[pattern]
-    field:setVisible(parts ~= nil)
-    if parts then
+    local known = pattern >= 1 and pattern <= UIGuildEmblem.PATTERNS
+    field:setVisible(known)
+    if known then
         field:setBackgroundColor(getOutfitColor(first))
-        local unit = (self:getWidth() - 2) / TWELFTHS
-        for _, part in ipairs(parts) do
-            local widget = g_ui.createWidget('UIWidget', field)
-            widget:setPhantom(true)
-            widget:setBackgroundColor(getOutfitColor(second))
-            widget:addAnchor(AnchorTop, 'parent', AnchorTop)
-            widget:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-            widget:setMarginLeft(part[1] * unit)
-            widget:setMarginTop(part[2] * unit)
-            widget:setSize({ width = part[3] * unit, height = part[4] * unit })
-        end
+        field.pattern:setImageSource(PATTERNS_IMAGE)
+        field.pattern:setImageClip({ x = (pattern - 1) * FIELD_SIZE, y = 0, width = FIELD_SIZE, height = FIELD_SIZE })
+        field.pattern:setImageColor(getOutfitColor(second))
     end
     -- the symbol has its own size in the big emblem and half of it in a small one, so its pixels stay whole
-    local size = self:getWidth() > SYMBOL_SIZE and SYMBOL_SIZE or SYMBOL_SIZE / 2
+    local full = UIGuildEmblem.isFigure(symbol) and FIELD_SIZE or SYMBOL_SIZE
+    local size = self:getWidth() > SYMBOL_SIZE and full or full / 2
     local picture = self:getChildById('symbol')
     picture:setSize({ width = size, height = size })
-    picture:setSymbol(parts and symbol or 0)
+    picture:setSymbol(known and symbol or 0)
 end

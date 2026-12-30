@@ -165,8 +165,9 @@ local LINE_ICONS = {
     warning = { '/images/icons/icon-exclamationmark', 4, 10 }
 }
 
--- the conditions, errors and highlights come ready from the server; two of them carry another text inside
-local function serverText(text)
+-- the conditions, errors and highlights come ready from the server; two of them carry another text inside (game_bazaar
+-- shows the highlights too)
+function serverText(text)
     local condition = text:match('^Condition not fulfilled: (.+)$')
     if condition then
         return tr('Condition not fulfilled: %s', trServer(condition))

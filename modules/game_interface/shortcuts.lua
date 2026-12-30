@@ -29,6 +29,7 @@ local SHORTCUTS = {
     { 'Combat', 'Toggle Chase Mode', '', '', open('game_hotkeys', 'toggleChaseMode') },
     { 'Containers', 'Toggle Manual Sort Mode', '', 'Shift+S', open('game_containers', 'toggleManualSortMode') },
 
+    { 'Dialogs', 'Open Char Bazaar', '', '', open('game_bazaar', 'toggle') },
     { 'Dialogs', 'Open Compendium', '', '', open('game_compendium', 'show') },
     { 'Dialogs', 'Open Cyclopedia - Bestiary', '', '', open('game_cyclopedia', 'openPage', 'bestiary') },
     { 'Dialogs', 'Open Cyclopedia - Character', '', '', open('game_cyclopedia', 'openPage', 'character') },

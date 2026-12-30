@@ -140,7 +140,7 @@ local function run(finish)
     test('0x80 type 3: highlights grouped by category', function()
         local packet = b8(0x80) .. b8(3) .. b8(2) ..
             b8(0) .. bstr('Skills') .. b16(2) .. b16(0) .. bstr('Magic Level 80') .. b16(1) .. bstr('Sword Fighting 100') ..
-            b8(13) .. bstr('Bosstiary') .. b16(1) .. b16(13 * 256) .. bstr('10 boss points')
+            b8(13) .. bstr('Bosstiary') .. b16(1) .. b16(13 * 256) .. bstr('Total Boss Points: 10')
         local events = parse(packet .. tail)
         eq(#events, 2, 'events')
         local groups = events[1][2]
@@ -149,7 +149,7 @@ local function run(finish)
         eq(groups[1][1], 0, 'category'); eq(groups[1][2], 'Skills'); eq(#groups[1][3], 2, 'entries')
         eq(groups[1][3][2][1], 1, 'highlight id'); eq(groups[1][3][2][2], 'Sword Fighting 100')
         eq(groups[2][1], CharacterTradeHighlightCategory.Bosstiary, 'category 2'); eq(groups[2][3][1][1], 3328, 'id 2')
-        eq(groups[2][3][1][2], '10 boss points')
+        eq(groups[2][3][1][2], 'Total Boss Points: 10')
         checkTail(events[2])
     end)
 

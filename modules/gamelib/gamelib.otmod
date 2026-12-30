@@ -9,6 +9,7 @@ Module
     dofile 'util'
     dofile 'protocol'
     dofile 'protocolgame'
+    dofile 'windowtext'
     dofile 'position'
     dofile 'minimapmarkers'
     dofile 'game'

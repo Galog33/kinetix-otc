@@ -13,6 +13,8 @@ CurrencyDetails = {
     GoldCoin = { '/images/icons/icon-goldcoin', 'Gold Coins' },
     TibiaCoin = { '/images/icons/icon-tibiacoin', 'Tibia Coins' },
     TibiaCoinTransferable = { '/images/icons/icon-tibiacointransferable', 'Transferable Tibia Coins' },
+    -- not in the official list: what bids keep aside, for the window of the Char Bazaar
+    TibiaCoinReserved = { '/images/icons/icon-lock-grey', 'Reserved Tibia Coins' },
     PreyWildcards = { '/images/game/prey/official/prey-wildcards-icon', 'Prey Wildcards' },
     InstantRewardAccess = { '/game_rewardwall/images/instant-reward-access-icon', 'Instant Reward Access' },
     CosmeticToken = { '/images/icons/icon-cosmetic-token', 'Cosmetic Tokens' },
@@ -282,6 +284,10 @@ BalanceSources = {
             tr('Transferable Tibia Coins\n(%s of your Tibia Coins are currently reserved\nfor e.g. character auctions or other features.)',
                 groupThousands(reserved)) or nil
         return resource(ResourceTypes.COIN_TRANSFERRABLE), tip
+    end,
+    TibiaCoinReserved = function()
+        return resource(ResourceTypes.COIN_AUCTION),
+            tr('Reserved Tibia Coins\n\nKept aside for your bids and auctions. If you are outbid they are yours again.')
     end,
     PreyWildcards = function() return resource(ResourceTypes.PREY_WILDCARDS) end,
     PreyHuntingTaskTokens = function() return resource(ResourceTypes.TASK_HUNTING) end,

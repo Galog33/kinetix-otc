@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guilds | Kinetix OTC</title>
-<meta name="description" content="Found, join and manage your guild without leaving the game, with ranks, bank, emblem and wars.">
+<meta name="description" content="Found, join and manage your guild without leaving the game, with ranks, bank, emblem, events and wars.">
 <link rel="icon" href="imagens/marca.png">
 <link rel="stylesheet" href="estilo.css">
 <script src="site.js" defer></script>
@@ -81,18 +81,18 @@
 <div class="pagina">
 <main>
 <div class="cabeca"><div class="largura linha"><div class="nicho"><img class="icone" src="imagens/icones/guildas.png" alt=""></div>
-<div><h1>Guilds</h1><p>Found, join and manage your guild without leaving the game, with ranks, bank, emblem and wars.</p></div></div></div>
+<div><h1>Guilds</h1><p>Found, join and manage your guild without leaving the game, with ranks, bank, emblem, events and wars.</p></div></div></div>
 <div class="largura">
 <div class="aviso painel offline"><p>The window passed simulated tests and an automated test with two clients connected to the server, from the join request to the end of a war. A person still needs to use it in-game.</p><span>Updated December 29, 2026</span></div>
 <div class="galeria painel"><figure><a href="capturas/guildas/overview.png"><img src="capturas/guildas/overview.png" alt="My guild: Emblem, message, description and your membership. The names are examples."></a><figcaption><strong>My guild.</strong> <span>Emblem, message, description and your membership. The names are examples.</span></figcaption></figure>
-<div class="miniaturas"><a href="capturas/guildas/overview.png" data-titulo="My guild" data-legenda="Emblem, message, description and your membership. The names are examples." aria-current="true"><img src="capturas/guildas/overview.png" alt="" loading="lazy">My guild</a><a href="capturas/guildas/members.png" data-titulo="Members" data-legenda="Rank, title, vocation, level and who is online."><img src="capturas/guildas/members.png" alt="" loading="lazy">Members</a><a href="capturas/guildas/wars.png" data-titulo="Wars" data-legenda="Ongoing, declared and past."><img src="capturas/guildas/wars.png" alt="" loading="lazy">Wars</a><a href="capturas/guildas/emblem.png" data-titulo="Emblem" data-legenda="Pattern, two colors and symbol, with a preview."><img src="capturas/guildas/emblem.png" alt="" loading="lazy">Emblem</a><a href="capturas/guildas/search.png" data-titulo="Guilds" data-legenda="Guild search, with those accepting applications."><img src="capturas/guildas/search.png" alt="" loading="lazy">Guilds</a><a href="capturas/guildas/ranks.png" data-titulo="Ranks" data-legenda="The order of ranks and how many members each one has."><img src="capturas/guildas/ranks.png" alt="" loading="lazy">Ranks</a></div></div>
+<div class="miniaturas"><a href="capturas/guildas/overview.png" data-titulo="My guild" data-legenda="Emblem, message, description and your membership. The names are examples." aria-current="true"><img src="capturas/guildas/overview.png" alt="" loading="lazy">My guild</a><a href="capturas/guildas/members.png" data-titulo="Members" data-legenda="Rank, title, vocation, level and who is online."><img src="capturas/guildas/members.png" alt="" loading="lazy">Members</a><a href="capturas/guildas/wars.png" data-titulo="Wars" data-legenda="Ongoing, declared and past."><img src="capturas/guildas/wars.png" alt="" loading="lazy">Wars</a><a href="capturas/guildas/events.png" data-titulo="Events" data-legenda="Events of your guild, public events from all guilds and details of the selected event."><img src="capturas/guildas/events.png" alt="" loading="lazy">Events</a><a href="capturas/guildas/emblem.png" data-titulo="Emblem" data-legenda="Pattern, two colors and symbol, with a preview."><img src="capturas/guildas/emblem.png" alt="" loading="lazy">Emblem</a><a href="capturas/guildas/search.png" data-titulo="Guilds" data-legenda="Guild search, with those accepting applications."><img src="capturas/guildas/search.png" alt="" loading="lazy">Guilds</a><a href="capturas/guildas/ranks.png" data-titulo="Ranks" data-legenda="Rank order, automatic promotion and the member count for each rank."><img src="capturas/guildas/ranks.png" alt="" loading="lazy">Ranks</a></div></div>
 <section id="situacao"><h2>Status</h2>
 <div class="listas">
-<div class="lista painel feito"><h2>Done <span>20</span></h2>
+<div class="lista painel feito"><h2>Done <span>24</span></h2>
 <ul>
 <li>Found a guild, with name, message, description and emblem.</li>
 <li>Server requirements on screen, with what your character is missing.</li>
-<li>Emblem built from 8 patterns, two colors and game symbols.</li>
+<li>Emblem made with 20 patterns, two colours and 46 symbols.</li>
 <li>Guild search by name, and a filter for those accepting applications.</li>
 <li>A page for each guild, with leader, description and guildhall.</li>
 <li>Application with a message, which you can withdraw.</li>
@@ -100,6 +100,9 @@
 <li>Member list with search, sorting by column and online status.</li>
 <li>Change rank, give a title and remove members, according to your rank.</li>
 <li>Up to 20 ranks in order, named by the leader.</li>
+<li>Automatic promotion by days in the guild, level or achievement points.</li>
+<li>Guild events with date, time and description, for members or everyone.</li>
+<li>Public events from all guilds, including for players without a guild.</li>
 <li>Deposit to and withdraw from the guild account.</li>
 <li>Log of what happened in the last 30 days.</li>
 <li>Declare war with a duration, kill limit, fees and comment.</li>
@@ -110,11 +113,12 @@
 <li>The window updates right away when another member does something.</li>
 <li>The button disappears when the server turns guilds off.</li>
 <li>Text in Portuguese and English.</li>
+<li>Icons and tooltips on tabs and buttons.</li>
 </ul></div>
 <div class="coluna">
 <div class="lista painel falta"><h2>Remaining <span>2</span></h2>
 <ul>
-<li>Guild forum, events and automatic promotion by time or level.</li>
+<li>Guild forum.</li>
 <li>German, Spanish and Polish: the window appears in English in these languages.</li>
 </ul></div>
 <div class="lista painel diferente"><h2>Different from the official <span>4</span></h2>
@@ -134,17 +138,19 @@
 <tr><td data-coluna="Action">Withdraw from the guild bank</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">Yes</td><td data-coluna="Member">No</td></tr>
 <tr><td data-coluna="Action">Invite and answer applications</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">Yes</td><td data-coluna="Member">No</td></tr>
 <tr><td data-coluna="Action">Remove those below you</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">Yes</td><td data-coluna="Member">No</td></tr>
+<tr><td data-coluna="Action">Announce, edit and cancel events</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">Yes</td><td data-coluna="Member">No</td></tr>
 <tr><td data-coluna="Action">Change the rank of those below you</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">Yes</td><td data-coluna="Member">Yes</td></tr>
 <tr><td data-coluna="Action">Create ranks and give titles</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">No</td><td data-coluna="Member">No</td></tr>
+<tr><td data-coluna="Action">Set automatic promotion</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">No</td><td data-coluna="Member">No</td></tr>
 <tr><td data-coluna="Action">Declare war and surrender</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">No</td><td data-coluna="Member">No</td></tr>
 <tr><td data-coluna="Action">Pass leadership and disband</td><td data-coluna="Leader">Yes</td><td data-coluna="Vice-leader">No</td><td data-coluna="Member">No</td></tr>
 </tbody></table></div></section>
 <section id="guerras"><h2>Wars</h2>
 <div class="grade duas"><div class="painel bloco"><div class="moldura"><img class="" src="capturas/guildas/terms.png" alt="Box with duration, kill limit, fees and comment" width="477" height="373" loading="lazy"></div><h3>The terms</h3><p>The leader proposes and the other guild answers.</p><ul class="pontos"><li>From 7 to 180 days and from 10 to 1,000 kills, unless the server changes this.</li><li>Each guild puts up its fee in gold.</li><li>The war starts at the next server save after the agreement.</li></ul></div><div class="painel bloco"><h3>The end</h3><p>It ends by the kill limit, by time or by surrender.</p><ul class="pontos"><li>At the limit or on surrender, the winner takes both fees.</li><li>When time runs out, it takes a share, based on the kills.</li><li>In a draw, each guild gets its fee back.</li></ul></div></div></section>
 <section id="cuidados"><h2>Good to know</h2>
-<div class="grade tres"><div class="painel bloco ficha "><div class="topo"><div><h3>Vice-leaders</h3></div></div><p>A new guild has a few days to gather its vices. Without them, it is disbanded. The My guild tab shows the status.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>In a fight</h3></div></div><p>Nobody joins, leaves or is removed in the middle of a fight.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>Rejected</h3></div></div><p>After a rejection, you have to wait before applying to the same guild again.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>During a war</h3></div></div><p>The guild does not invite or accept applicants. Anyone who already had an invite can still join.</p></div></div></section>
+<div class="grade tres"><div class="painel bloco ficha "><div class="topo"><div><h3>Vice-leaders</h3></div></div><p>A new guild has a few days to gather its vices. Without them, it is disbanded. The My guild tab shows the status.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>In a fight</h3></div></div><p>Nobody joins, leaves or is removed in the middle of a fight.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>Rejected</h3></div></div><p>After a rejection, you have to wait before applying to the same guild again.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>During a war</h3></div></div><p>The guild does not invite or accept applicants. Anyone who already had an invite can still join.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>Automatic promotion</h3></div></div><p>Members meeting the requirements of a rank and all ranks below it are promoted at server save. Nobody is automatically demoted.</p></div><div class="painel bloco ficha "><div class="topo"><div><h3>Events</h3></div></div><p>An event disappears from the list one day after it begins. Non-members can only see public events.</p></div></div></section>
 <section id="testar"><h2>Still to be tested in-game</h2>
-<div class="painel bloco"><ul class="pontos largos"><li>A person using every tab, with real members.</li><li>The election of a new leader.</li><li>A war that runs until its time limit.</li><li>Switching the language with the window open.</li></ul></div></section>
+<div class="painel bloco"><ul class="pontos largos"><li>A person using every tab, with real members.</li><li>Automatic promotion by days and achievement points.</li><li>The election of a new leader.</li><li>A war that runs until its time limit.</li><li>Switching the language with the window open.</li></ul></div></section>
 <section id="mais"><h2>More in During gameplay</h2><div class="cartoes"><a class="cartao painel" href="mapa.html"><div class="nicho"><img class="icone" src="imagens/icones/mapa.png" alt=""></div><div><strong>Map, lighting and clouds</strong><span>Clouds passing by, day and night and HD Mode.</span></div></a><a class="cartao painel" href="painel.html"><div class="nicho"><img class="icone" src="imagens/icones/painel.png" alt=""></div><div><strong>Game panel and windows</strong><span>Minimap, inventory, blessings and Highscores.</span></div></a><a class="cartao painel" href="mini-janelas.html"><div class="nicho"><img class="icone" src="imagens/icones/mini-janelas.png" alt=""></div><div><strong>Mini windows</strong><span>Skills, Battle List, Party, VIP and trackers.</span></div></a><a class="cartao painel" href="barras.html"><div class="nicho"><img class="icone" src="imagens/icones/barras.png" alt=""></div><div><strong>Action bars and hotkeys</strong><span>Buttons, keys and sets.</span></div></a><a class="cartao painel" href="chat.html"><div class="nicho"><img class="icone" src="imagens/icones/chat.png" alt=""></div><div><strong>Chat, speech and Exiva</strong><span>Messages, map texts and who can find you.</span></div></a><a class="cartao painel" href="avisos.html"><div class="nicho"><img class="icone" src="imagens/icones/avisos.png" alt=""></div><div><strong>On-screen notifications</strong><span>Level scroll, quest, and achievement.</span></div></a><a class="cartao painel" href="social.html"><div class="nicho"><img class="icone" src="imagens/icones/social.png" alt=""></div><div><strong>Social</strong><span>Friends and Team Finder.</span></div></a><a class="cartao painel" href="bot.html"><div class="nicho"><img class="icone" src="imagens/icones/bot.png" alt=""></div><div><strong>Bot</strong><span>Healing, combat and hunting with saved routes.</span></div></a></div></section>
 </div>
 </main>

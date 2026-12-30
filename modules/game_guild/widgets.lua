@@ -1,7 +1,7 @@
 -- small helpers of the tabs
 
 -- a table filled from the pages of the server, with the buttons that turn them
--- options: columns, rowHeight, cells(entry, index), onSelect(entry), menu(entry), ask(page), empty
+-- options: columns, rowHeight, cells(entry, index), mark(entry), onSelect(entry), menu(entry), ask(page), empty
 GuildList = {}
 GuildList.__index = GuildList
 
@@ -25,12 +25,9 @@ function GuildList.new(tableView, pager, options)
         end
     end
     if pager then
-        pager.first.onClick = function() self:turnTo(0) end
-        pager.back.onClick = function() self:turnTo(self.page - 1) end
-        pager.forward.onClick = function() self:turnTo(self.page + 1) end
-        pager.last.onClick = function() self:turnTo(self.pages - 1) end
+        pager.onTurn = function(_, page) self:turnTo(page) end
     end
-    self:updatePager(0)
+    self:updatePager()
     return self
 end
 
@@ -46,16 +43,10 @@ function GuildList:ask()
     end
 end
 
-function GuildList:updatePager(total)
-    if not self.pager then
-        return
+function GuildList:updatePager()
+    if self.pager then
+        self.pager:setPage(self.page, self.pages)
     end
-    self.pager:setVisible(self.pages > 1)
-    self.pager.label:setText(string.format('%d / %d', self.page + 1, self.pages))
-    self.pager.first:setEnabled(self.page > 0)
-    self.pager.back:setEnabled(self.page > 0)
-    self.pager.forward:setEnabled(self.page < self.pages - 1)
-    self.pager.last:setEnabled(self.page < self.pages - 1)
 end
 
 function GuildList:getSelected()
@@ -80,6 +71,11 @@ function GuildList:show(list)
             local emblem = cell:getChildById('emblem')
             if emblem then
                 emblem:setEmblem(entry.emblem)
+            end
+            local mark = cell:getChildById('mark')
+            local image = mark and self.options.mark(entry)
+            if image then
+                mark:setImageSource(image)
             end
         end
         if self.options.dimmed and self.options.dimmed(entry) then
@@ -149,6 +145,13 @@ EMBLEM_ROW = 28
 
 function emblemCell()
     return { text = '', style = 'GuildEmblemCell' }
+end
+
+-- a cell with the small icon that the option "mark" of the table names
+MARK_COLUMN = 22
+
+function markCell()
+    return { text = '', style = 'GuildMarkCell' }
 end
 
 -- only digits, up to a maximum; empty is 0

@@ -174,6 +174,14 @@ step(function()
         eq(trServer('You already have 3 slots released.'), 'Voc\234 j\225 tem 3 espa\231os liberados.', 'reason')
         eq(trServer('Fiery Horseshoe 100% 7'), 'Fiery Horseshoe 100% 7', 'no entry')
         eq(trServer(''), '', 'empty')
+        -- what a character on auction is announced with
+        eq(trServer('8 Level'), 'N\237vel 8', 'level')
+        eq(trServer('Hirelings total: 2, Professions: 4, Outfits: 0'),
+            'Total de hirelings: 2, Fun\231\245es: 4, Outfits: 0', 'number before a comma')
+        eq(trServer('Charm Points: 5472 (Unused: 872), Minor Charm Echoes: 450 (Unused: 0)'),
+            'Pontos de Charm: 5472 (n\227o usados: 872), Minor Charm Echoes: 450 (n\227o usados: 0)', 'charms')
+        eq(trServer('Exalted Dust/Dust Limit: 75/120'), 'Exalted Dust/Limite de dust: 75/120', 'dust')
+        eq(trServer('Additional Slots: Prey, Weekly Tasks'), 'Espa\231os adicionais: Prey, Tarefas Semanais', 'slots')
         eq(trServer(nil), nil, 'nil')
         locales.setLocale('en')
         eq(trServer('Converted 60 dust to 3 slivers.'), 'Converted 60 dust to 3 slivers.', 'en')

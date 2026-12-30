@@ -35,6 +35,16 @@ modules.client_locales.installServerTexts('pt', {
         { 'It will disappear in {t}', 'Desaparece em {1}' }
     },
     texts = {
+        -- characters on sale (kinetix-server, sale_news.rs)
+        { 'You were outbid in the auction of {s}. The current bid is {d} Tibia Coins.', 'Seu lance no leilão de {1} foi superado. O lance atual é de {2} Tibia Coins.' },
+        { 'You bought {s} for {d} Tibia Coins. The character is now in your account.', 'Você comprou {1} por {2} Tibia Coins. O personagem já está na sua conta.' },
+        { 'You won the auction of {s} for {d} Tibia Coins, but you do not have enough of them. The payment is taken as soon as you do, within {d} days.', 'Você ganhou o leilão de {1} por {2} Tibia Coins, mas não tem o suficiente. O pagamento sai assim que você tiver, em até {3} dias.' },
+        { 'You did not pay for {s} in time. The auction was cancelled and what was reserved for your bid is lost.', 'Você não pagou por {1} a tempo. O leilão foi cancelado e a reserva do seu lance foi perdida.' },
+        { '{s} was sold for {d} Tibia Coins. You received {d} of them.', '{1} foi vendido por {2} Tibia Coins. Você recebeu {3}.' },
+        { 'The auction of {s} ended at {d} Tibia Coins. You receive your share once the buyer has paid.', 'O leilão de {1} terminou em {2} Tibia Coins. Você recebe a sua parte quando o comprador pagar.' },
+        { 'Nobody bid for {s}. The character is back in your account.', 'Ninguém deu lance em {1}. O personagem voltou para a sua conta.' },
+        { 'The buyer of {s} did not pay in time. The character is back in your account and the fee was returned.', 'O comprador de {1} não pagou a tempo. O personagem voltou para a sua conta e a taxa foi devolvida.' },
+        { 'The auction of {s} was cancelled. Your reserved Tibia Coins were returned.', 'O leilão de {1} foi cancelado. As suas Tibia Coins reservadas foram devolvidas.' },
         -- damage
         { '{n} loses {d} hitpoint{p} due to your attack.{s}', '{1} perde {2} de vida com o seu ataque.{3}' },
         { '{n} loses {d} hitpoint{p} due to your critical attack.{s}', '{1} perde {2} de vida com o seu ataque crítico.{3}' },

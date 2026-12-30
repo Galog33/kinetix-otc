@@ -1,3 +1,17 @@
+-- A text filled by the client leaves the caret at its end, as the TextInput of the official client: a window that opens
+-- with a filled field is ready to go on typing. Typing does not pass here (the engine moves the caret itself). While the
+-- user is in the middle of the text the caret stays (a field that corrects what was typed), and an area of several lines
+-- keeps showing its beginning.
+function UITextEdit:setText(text, dontFireLuaCall)
+    local toEnd = not self:isMultiline() and self:isEditable() and
+        (not self:isActive() or self:getCursorPos() >= #self:getText())
+    UIWidget.setText(self, text, dontFireLuaCall or false)
+    -- onTextChange may have closed the window
+    if toEnd and not self:isDestroyed() then
+        self:setCursorPos(-1, true)
+    end
+end
+
 function UITextEdit:onStyleApply(styleName, styleNode)
     -- "scroll-bar: true": own bar, as TibiaScrollView (modules/corelib/ui/uiscrollarea.lua)
     local own = OwnScrollBar.readStyle(self, styleNode)

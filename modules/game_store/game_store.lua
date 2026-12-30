@@ -1921,6 +1921,7 @@ function show()
         modules.game_mainpanel.endStoreButtonHighlight()
     end
 
+    controllerShop.ui.btnBazaar:setVisible(modules.game_bazaar ~= nil and modules.game_bazaar.isBazaarEnabled())
     controllerShop.ui:show()
     controllerShop.ui:raise()
     controllerShop.ui:focus()
