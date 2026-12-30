@@ -74,6 +74,29 @@ local function run()
         assert(#wrong == 0, table.concat(wrong, '; '))
     end)
 
+    test('logout is bound above NPC dialogs and ignored offline', function()
+        local root = g_ui.getRootWidget()
+        local logout = Keybind.defaultKeybinds['Misc._Logout']
+        eq(logout.widget, root, 'logout must be bound above the NPC and game panels')
+        local calls = 0
+        with({
+            { g_game, 'isOnline', function() return false end },
+            { g_game, 'safeLogout', function() calls = calls + 1 end },
+        }, function()
+            press('Misc._Logout')
+            eq(calls, 0, 'offline')
+        end)
+        online(function()
+            eq(signalcall(root.onKeyPress, root, KeyQ, KeyboardCtrlModifier, 0), true, 'Ctrl+Q consumed')
+            eq(calls, 1, 'online logout')
+            eq(signalcall(root.onKeyPress, root, KeyL, KeyboardCtrlModifier, 0), true, 'Ctrl+L consumed')
+            eq(calls, 2, 'primary logout shortcut')
+        end, {
+            { g_game, 'isConnectionOk', function() return true end },
+            { g_game, 'safeLogout', function() calls = calls + 1 end },
+        })
+    end)
+
     test('no default key belongs to two actions', function()
         for _, mode in ipairs({ ON, OFF }) do
             local owner = {}

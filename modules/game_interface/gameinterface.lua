@@ -327,13 +327,19 @@ function bindKeys()
         }
     }, gameRootPanel)
 
+    -- NPC dialogs are siblings of the game panel and take keyboard focus.
+    -- Keep the configured logout hotkey available throughout the online UI.
     Keybind.new("Misc.", "Logout", "Ctrl+L", "Ctrl+Q")
     Keybind.bind("Misc.", "Logout", {
         {
             type = KEY_PRESS,
-            callback = function() tryLogout(false) end,
+            callback = function()
+                if not g_game.isOnline() then return false end
+                tryLogout(false)
+                return true
+            end,
         }
-    }, gameRootPanel)
+    }, g_ui.getRootWidget())
 
     -- client.exe 15.40: game action ClearOldestMessage, one message for each press
     Keybind.new("Misc.", "Clear oldest message from Game Window", "Alt+W", "")
