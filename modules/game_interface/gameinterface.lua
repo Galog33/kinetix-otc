@@ -434,8 +434,8 @@ end
 local function applyViewZoomLimits(mode)
     -- The server sends the standard viewport with a movement margin in all
     -- three views. Keep the rendered area within 15 x 11 visible tiles. Every
-    -- view also keeps that aspect ratio (black borders): filling the widget
-    -- instead would crop the picture, which looks zoomed in.
+    -- view also keeps that aspect ratio (the GameMapPanel texture shows around
+    -- it): filling the widget instead would crop the picture, which looks zoomed in.
     gameMapPanel:setMaxZoomOut(11)
     gameMapPanel:setLimitVisibleRange(limitedZoom or mode ~= 0)
 end
@@ -2445,11 +2445,6 @@ function setupViewMode(mode)
 
     applyMobileMargins()
     applyExtendedViewLayout(mode == 2)
-    -- plain black around the letterboxed picture instead of the panel texture
-    -- (after the branches: setOn() applies the style again)
-    gameMapPanel:setImageSource(mode == 0 and '/images/ui/background' or '')
-    gameMapPanel:setBackgroundColor(mode == 0 and 'alpha' or 'black')
-
     addEvent(function()
         if currentViewMode == mode then
             updateStretchShrink()

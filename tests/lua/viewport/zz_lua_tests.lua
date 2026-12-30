@@ -29,7 +29,7 @@ local function checkRange()
 end
 
 -- All 15 x 11 tiles must be drawn inside the map widget, keeping their shape:
--- what does not fit the ratio stays black instead of being cropped by a zoom.
+-- what does not fit the ratio shows the panel texture instead of being cropped by a zoom.
 local function checkWholeViewShown()
     assert(map:isKeepAspectRatioEnabled(), 'map fills the widget, which crops the view')
     local camera = map:getCameraPosition()
@@ -130,12 +130,11 @@ for view = 0, 2 do
         map:setZoom(11)
     end)
     step(function()
-        test('mode ' .. mode .. ': wide window shows black borders, not a zoom', checkWholeViewShown)
-        if mode ~= 0 then
-            test('mode ' .. mode .. ': borders are not textured', function()
-                assert(map:getImageSource() == '', 'panel texture around the map: ' .. map:getImageSource())
-            end)
-        end
+        test('mode ' .. mode .. ': wide window shows side borders, not a zoom', checkWholeViewShown)
+        test('mode ' .. mode .. ': borders use the window texture', function()
+            local source = map:getImageSource()
+            assert(source:find('images/ui/background', 1, true), 'no panel texture around the map: ' .. source)
+        end)
         map:setCameraPosition({ x = 1002, y = 1001, z = 7 })
     end)
     step(function()
