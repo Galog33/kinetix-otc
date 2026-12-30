@@ -68,7 +68,7 @@ OptionPage
             anchors.verticalCenter: parent.verticalCenter
             !text: tr('Show Arcs')
             margin-left: 275
-            width: 75
+            width: 110
             @onCheckChange: modules.client_options.setBasicShowArcs(self:isChecked())
           OptionInfo
             !tooltip: tr('- Arcs: Your mana and health bar are displayed left and right of your character.\n- Bars: Your mana and health bar are displayed below your character\'s name.')

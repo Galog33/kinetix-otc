@@ -81,6 +81,7 @@ local LOCAL_CHAT = tr('Local Chat')
 
 step(function()
     g_game.setClientVersion(g_game.getFixedClientVersion())
+    g_game.setProtocolVersion(1540)
     if EnterGame and EnterGame.hide then EnterGame.hide() end
     for _, name in ipairs({ 'client_background', 'client_bottommenu' }) do
         if modules[name] and modules[name].hide then modules[name].hide() end

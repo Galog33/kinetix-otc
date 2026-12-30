@@ -97,6 +97,26 @@ for view = 0, 2 do
     end)
     step(function()
         test('mode ' .. mode .. ': default streamed dimension', checkRange)
+        test('mode ' .. mode .. ': General Hotkeys labels fit the visible cells', function()
+            local locales = modules.client_locales
+            local before = locales.getCurrentLocale().name
+            locales.setLocale('en')
+            local ok, err = pcall(function()
+                assert(options.openOptionsCategory('Controls', 'General Hotkeys'))
+                options.setHotkeyPage('general')
+                local tableWidget = options.controller.ui:recursiveGetChildById('keybinds')
+                assert(tableWidget and tableWidget.dataSpace, 'hotkey table missing')
+                local rows = tableWidget.dataSpace:getChildren()
+                assert(#rows > 50, 'hotkey list missing')
+                for _, row in ipairs(rows) do
+                    local cell = row:getChildByIndex(1)
+                    assert(cell:getTextSize().width <= 284 and not cell:isTextElided(), cell:getText())
+                end
+            end)
+            locales.setLocale(before)
+            options.hide()
+            assert(ok, err)
+        end)
         test('mode ' .. mode .. ': 4K widget stays within streamed dimension', function()
             local size = map:getSize()
             map:setSize({ width = 3840, height = 2000 })
