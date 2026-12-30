@@ -10,6 +10,7 @@ local routeName -- of the profile when `route` was read
 local problem -- key of tr(): why there is no route
 local selected -- index of the chosen point
 local shown -- index marked as the current one
+local wrong = 0 -- points of the route that will not work
 local marks = {}
 
 local CHECKS = { 'caveLoot', 'caveRepeat', 'caveFields' }
@@ -118,10 +119,14 @@ local function drawRoute()
     child('points'):clearData()
     local steps = route and route.steps or {}
     local problems = route and BotRoutes.problems(route, getProfile().caveRepeat, not BotServices.hasSupplies(getProfile())) or {}
+    wrong = table.size(problems)
     for index, step in ipairs(steps) do addRow(index, step, problems[index]) end
     select(selected and math.min(selected, #steps) or nil)
     markCurrent()
 end
+
+-- how many points of the route in use will not work
+function BotCavebotTab.problemCount() return route and wrong or 0 end
 
 local function scrollToEnd()
     local bar = child('points'):getChildById('data').verticalScrollBar
@@ -455,6 +460,11 @@ function BotCavebotTab.refreshState()
     child('recordButton'):setText(BotRecorder.active and tr('Stop Recording') or tr('Record'))
     child('state'):setText(not route and problem and tr(problem) or BotCavebot.describe())
     child('laps'):setText(active and tr('Lap %d, %s', BotCavebot.state.laps + 1, clockText(g_clock.millis() - BotCavebot.state.started)) or '')
+    local count = route and #route.steps or 0
+    child('progress'):setPercent(active and count > 0 and 100 * math.min(BotCavebot.state.index, count) / count or 0)
+    child('pointsEmpty'):setVisible(count == 0)
+    child('pointsEmpty'):setText(route and tr('This route is empty. Press Record and walk: the points are written by themselves.') or
+        tr('To begin, press New and give the route a name. Then press Record and walk.'))
     markCurrent()
     BotCavebotTab.refreshButtons()
     local map, place = child('map'), g_game.getLocalPlayer():getPosition()
@@ -501,17 +511,17 @@ function BotCavebotTab.refresh(force)
     child('caveMonsters'):setCurrentOptionByData(profile.caveMonsters, true)
     child('caveStopAt'):setValue(profile.caveStopAt)
     child('caveStopAt'):setEnabled(profile.caveMonsters == 'fight')
+    child('stopLabel'):setEnabled(profile.caveMonsters == 'fight')
     updating = false
     if not BotRecorder.active then drawRoute() end
     BotCavebotTab.refreshState()
 end
 
--- helpers: askText, confirm(title, text, accept), start(index), stop(), routeRenamed(old, new), chooseFile(files, accept),
--- showSupplies()
+-- helpers: askText, confirm(title, text, accept), start(index), stop(), routeRenamed(old, new), chooseFile(files, accept)
 function BotCavebotTab.setup(widget, profile, onChange, helpers)
     page, getProfile, changed, tools = widget, profile, onChange, helpers
 
-    child('points'):setColumns({ { text = '#', width = 42 }, { text = tr('Type'), width = 96 }, { text = tr('Destination') } })
+    child('points'):setColumns({ { text = '#', width = 42 }, { text = tr('Type'), width = 150 }, { text = tr('Destination') } })
     local map = child('map')
     map:setZoom(2)
     -- this map only shows the route: a click does not walk and there are no marks to edit
@@ -548,7 +558,6 @@ function BotCavebotTab.setup(widget, profile, onChange, helpers)
         newRoute = newRoute, renameRoute = renameRoute, deleteRoute = deleteRoute, recordButton = toggleRecording,
         hereButton = function() insert(here()) end, addButton = showAddMenu, editButton = editSelected, removeButton = removeSelected,
         upButton = function() moveSelected(-1) end, downButton = function() moveSelected(1) end,
-        suppliesButton = tools.showSupplies,
         startButton = function() if BotCavebot.active then tools.stop() else tools.start() end end
     }) do
         child(id).onClick = callback

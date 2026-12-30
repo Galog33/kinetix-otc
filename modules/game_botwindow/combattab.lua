@@ -67,14 +67,17 @@ function BotCombatTab.refreshState()
     local profile = getProfile()
     local problems = BotCombat.problems(profile, picture)
     for index, row in ipairs(profile.attacks) do
-        local slot = child('attacks' .. index).slot
-        BotSlots.setProblem(slot, problems['attacks' .. index])
-        slot.count:setText(row.item ~= 0 and tostring(picture.count(row.item)) or '')
+        local line = child('attacks' .. index)
+        BotSlots.setProblem(line, problems['attacks' .. index])
+        line.slot.count:setText(row.item ~= 0 and tostring(picture.count(row.item)) or '')
     end
     for _, field in ipairs({ 'stance', 'aura' }) do
-        BotSlots.setProblem(child(field).slot, problems[field])
+        BotSlots.setProblem(child(field), problems[field])
         child(field).lock:setVisible(not BotHealing.hasSpellFor(field, picture.vocation))
     end
+    local target = g_game.getAttackingCreature()
+    child('targetNow'):setText(target and tr('Now: %s', target:getName()) or tr('Now: no target'))
+    child('targetNow'):setOn(target ~= nil)
 end
 
 function BotCombatTab.refresh()
@@ -83,7 +86,7 @@ function BotCombatTab.refresh()
     local profile = getProfile()
     for index, row in ipairs(profile.attacks) do
         local line, shape = child('attacks' .. index), BotCombat.getShape(row)
-        line.on:setChecked(row.on)
+        BotSlots.showRow(line, row)
         line.mana:setValue(row.mana)
         line.creatures:setValue(row.creatures)
         -- only an attack that hits an area has creatures to count
@@ -91,23 +94,17 @@ function BotCombatTab.refresh()
         line.priority:setCurrentOptionByData(row.priority, true)
         if BotCombat.isRuneRow(index) then
             local rune = BotCombat.getRune(row.item)
-            BotSlots.showItem(line.slot, rune, tr('Choose a rune.'))
-            line.label:setText(rune and rune.name or tr('Choose a rune.'))
+            BotSlots.showItem(line, rune, 'Choose a rune.', shape and (shape.offsets and 'Hits an area' or 'Hits one target'))
         else
-            local info = row.words ~= '' and Spells.getSpellDataByWords(row.words)
-            BotSlots.showSpell(line.slot, row.words)
-            line.label:setText(info and info.name or tr('Choose a spell.'))
+            BotSlots.showSpell(line, row.words)
         end
     end
     for _, field in ipairs(CHECKS) do child(field):setChecked(profile[field]) end
     child('targetMode'):setCurrentOptionByData(profile.targetMode, true)
     child('targetMode'):setEnabled(profile.autoTarget)
-    for field, empty in pairs({ stance = 'Stance', aura = 'Aura' }) do
-        local line, row = child(field), profile[field]
-        local info = row.words ~= '' and Spells.getSpellDataByWords(row.words)
-        line.on:setChecked(row.on)
-        BotSlots.showSpell(line.slot, row.words)
-        line.label:setText(info and info.name or tr(empty))
+    for _, field in ipairs({ 'stance', 'aura' }) do
+        BotSlots.showRow(child(field), profile[field])
+        BotSlots.showSpell(child(field), profile[field].words)
     end
     updating = false
     BotCombatTab.refreshState()

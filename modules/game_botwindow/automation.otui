@@ -1,0 +1,198 @@
+// Automation tab of the bot window: what it does by itself besides healing and fighting, and the trainings.
+
+// one option: its box, a picture, its name and what it does. "on" of the note is why it cannot act
+BotOptionRow < UIWidget
+  height: 66
+
+  TibiaCheckBox
+    id: check
+    anchors.left: parent.left
+    anchors.top: parent.top
+    margin-top: 12
+
+  UIWidget
+    id: slot
+    anchors.left: check.right
+    anchors.top: parent.top
+    margin-left: 7
+    size: 34 34
+    image-source: /images/ui/containerslot
+    phantom: true
+
+    UIWidget
+      id: picture
+      anchors.centerIn: parent
+      phantom: true
+
+    UIItem
+      id: item
+      anchors.centerIn: parent
+      size: 32 32
+      virtual: true
+      phantom: true
+      visible: false
+
+  TibiaTextElide
+    id: title
+    anchors.left: slot.right
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-left: 8
+    height: 15
+    text-align: left
+
+    $checked:
+      color: $text-default
+
+  BotNote
+    id: note
+    anchors.left: slot.right
+    anchors.right: parent.right
+    anchors.top: title.bottom
+    anchors.bottom: parent.bottom
+    margin: 2 0 0 8
+
+    $on:
+      color: $text-warning
+
+BotAutomationPage < UIWidget
+  BotBox
+    id: everydayBox
+    !text: tr('Everyday')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    width: 411
+    height: 256
+
+    BotOptionRow
+      id: haste
+      anchors.top: parent.top
+      margin-top: 4
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    TibiaTextCheckBox
+      id: hasteInPz
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      margin: 50 0 0 61
+      !text: tr('Also in protection zones')
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 72
+
+    BotOptionRow
+      id: eat
+      anchors.top: parent.top
+      margin-top: 80
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 148
+
+    BotOptionRow
+      id: reconnect
+      anchors.top: parent.top
+      margin-top: 156
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+  BotBox
+    id: huntBox
+    !text: tr('Hunt')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 411
+    height: 256
+
+    BotOptionRow
+      id: changeGold
+      anchors.top: parent.top
+      margin-top: 4
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 72
+
+    BotOptionRow
+      id: skin
+      anchors.top: parent.top
+      margin-top: 80
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 148
+
+    BotOptionRow
+      id: stake
+      anchors.top: parent.top
+      margin-top: 156
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+  BotBox
+    id: trainingBox
+    !text: tr('Mana Training')
+    anchors.top: everydayBox.bottom
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 411
+
+    BotLimitTitle
+      !text: tr('Mana from')
+
+    BotLimitedRow
+      id: manaTraining
+      anchors.top: parent.top
+      margin-top: 20
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: manaTraining.bottom
+      margin-top: 8
+
+    BotNote
+      anchors.top: manaTraining.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 17
+      !text: tr('Casts the spell while your mana is at the limit or above it, when nothing more important is needed.')
+
+  BotBox
+    id: exerciseBox
+    !text: tr('Exercise Training')
+    anchors.top: everydayBox.bottom
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 411
+
+    BotStanceRow
+      id: exercise
+      anchors.top: parent.top
+      margin-top: 20
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: exercise.bottom
+      margin-top: 8
+
+    BotNote
+      anchors.top: exercise.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 17
+      !text: tr('Uses the exercise weapon on the nearest dummy, in protection zones. Swords, axes, clubs, shields and wraps need the dummy next to you.')

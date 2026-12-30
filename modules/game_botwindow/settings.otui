@@ -1,0 +1,149 @@
+// Settings tab of the bot window: shortcuts, status panel, sharing and the old bot.
+
+BotSettingsPage < UIWidget
+  BotBox
+    id: keysBox
+    !text: tr('Shortcuts')
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 411
+
+    BotNote
+      id: keysNote
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 39
+      !text: tr('They work with this window closed, and a message on the screen tells what was turned on or off.')
+
+    // one row for each shortcut, made in settingstab.lua
+    UIWidget
+      id: keys
+      anchors.top: keysNote.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: keysButton.top
+      margin-top: 8
+      margin-bottom: 6
+      layout:
+        type: verticalBox
+        spacing: 8
+
+    BotIconButton
+      id: keysButton
+      icon: /images/icons/icon_controls
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      width: 150
+      !text: tr('Change Keys')
+      @onClick: modules.game_botwindow.openKeys()
+
+  BotBox
+    id: panelBox
+    !text: tr('Status Panel')
+    anchors.top: parent.top
+    anchors.right: parent.right
+    height: 98
+    width: 411
+
+    BotNote
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 39
+      !text: tr('A small window at the side of the screen tells what the bot is doing, its target and why something does not work.')
+
+    BotIconButton
+      id: statusButton
+      icon: /images/icons/icon-viewers
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 150
+      !text: tr('Status Panel')
+      @onClick: modules.game_botwindow.toggleStatus()
+
+  BotBox
+    id: shareBox
+    !text: tr('Share')
+    anchors.top: panelBox.bottom
+    anchors.right: parent.right
+    height: 98
+    margin-top: 7
+    width: 411
+
+    BotNote
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 39
+      !text: tr('Export copies the profile or the route in use as a code. To import one, copy its code and press Import.')
+
+    BotIconButton
+      id: importButton
+      icon: /images/options/icon-import
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 150
+      !text: tr('Import')
+      @onClick: modules.game_botwindow.importCode()
+
+    BotIconButton
+      id: exportButton
+      icon: /images/options/icon-export
+      anchors.left: importButton.right
+      anchors.bottom: parent.bottom
+      margin-left: 7
+      width: 150
+      !text: tr('Export')
+      @onClick: modules.game_botwindow.exportCode()
+
+  BotBox
+    id: scriptsBox
+    !text: tr('Advanced Scripts')
+    anchors.top: shareBox.bottom
+    anchors.right: parent.right
+    height: 98
+    margin-top: 7
+    width: 411
+
+    BotNote
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 39
+      !text: tr('The old bot, with its own scripts. The two do not run together: turning one on turns the other off.')
+
+    BotIconButton
+      id: scriptsButton
+      icon: /images/icons/icon_misc
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 150
+      !text: tr('Advanced Scripts')
+      @onClick: modules.game_botwindow.openScripts()
+
+  BotBox
+    id: termsBox
+    !text: tr('Terms of Use')
+    anchors.top: scriptsBox.bottom
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 411
+
+    BotNote
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 39
+      !text: tr('Each server has its own rules about automation. You are responsible for what your character does.')
+
+    BotIconButton
+      id: termsButton
+      icon: /images/icons/icon-displayresults
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      width: 150
+      !text: tr('Read the Terms')
+      @onClick: modules.game_botwindow.readTerms()

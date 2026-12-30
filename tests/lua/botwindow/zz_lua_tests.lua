@@ -1043,7 +1043,7 @@ local function windowSteps()
     shot('desligado')
     step(function()
         test('nothing covers the controls of the window', function()
-            for _, widget in ipairs({ win.statusBox.toggleButton, box.newButton, box.copyButton, box.keysButton, win.functionsBox.reconnect, win.closeButton, win.scriptsButton, win.tabBar:getTab('combat') }) do
+            for _, widget in ipairs({ win.statusBox.toggleButton, box.newButton, box.copyButton, box.renameButton, win.closeButton, win.tabBar:getTab('combat'), win.tabBar:getTab('settings') }) do
                 local rect = widget:getRect()
                 local found = rootWidget:recursiveGetChildByPos({ x = rect.x + math.floor(rect.width / 2), y = rect.y + math.floor(rect.height / 2) }, false)
                 while found and found ~= widget and found:getId() ~= widget:getId() do found = found:getParent() end
@@ -1060,12 +1060,38 @@ local function windowSteps()
         test('tabs show one page each', function()
             win.tabBar:selectTab('cavebot')
             eq(win.page.cavebot:isVisible(), true); eq(win.page.healing:isVisible(), false); eq(win.page.combat:isVisible(), false)
+            local hints = {}
+            for _, id in ipairs({ 'healing', 'combat', 'cavebot', 'supplies', 'automation', 'settings' }) do
+                win.tabBar:selectTab(id); hints[win.hint:getText()] = true
+                local shown = 0
+                for _, page in ipairs(win.page:getChildren()) do if page:isVisible() then shown = shown + 1; eq(page:getId(), id) end end
+                eq(shown, 1, id)
+            end
+            eq(table.size(hints), 5, 'hints')
+        end)
+        test('every text and control of every tab stays inside its box', function()
+            local function check(widget, id)
+                local own = widget:getRect()
+                for _, inner in ipairs(widget:getChildren()) do
+                    if inner:isVisible() and not (inner:getId() == 'title' and inner:getStyleName() == 'UIWidget') and inner:getStyleName() ~= 'Minimap' and inner:getStyleName() ~= 'TibiaTableView' then
+                        local rect = inner:getRect()
+                        assert(rect.x >= own.x and rect.y >= own.y and rect.x + rect.width <= own.x + own.width and rect.y + rect.height <= own.y + own.height,
+                            id .. ': ' .. inner:getId() .. ' (' .. inner:getStyleName() .. ') in ' .. widget:getId())
+                        if inner:getStyleName() ~= 'TibiaSpinBox' and inner:getStyleName() ~= 'TibiaComboBox' and inner:getStyleName() ~= 'TibiaProgressBarSmall' then check(inner, id) end
+                    end
+                end
+            end
+            for _, id in ipairs({ 'healing', 'combat', 'cavebot', 'supplies', 'automation', 'settings' }) do win.tabBar:selectTab(id); check(win.page[id], id) end
         end)
         test('the hunt options are kept in the profile and Reconnect works', function()
-            for _, id in ipairs({ 'changeGold', 'skin', 'stake' }) do win.huntBox[id]:setChecked(true); eq(bot.BotData.currentProfile and win.huntBox[id]:isChecked(), true) end; eq(win.movementBox.hasteInPz:isEnabled(), false, 'needs Auto haste')
+            win.tabBar:selectTab('automation'); local page = win.page.automation
+            local function row(id) return page:recursiveGetChildById(id) end
+            for _, id in ipairs({ 'changeGold', 'skin', 'stake' }) do row(id).check:setChecked(true); eq(row(id).check:isChecked(), true); eq(row(id).title:isChecked(), true) end
+            eq(row('hasteInPz'):isEnabled(), false, 'needs Auto haste'); eq(row('skin').note:isOn(), true, 'no knife'); eq(row('changeGold').note:isOn(), false)
+            eq(win.tabBar:getTab('automation').notice:isVisible(), true, 'told in the tab'); eq(win.tabBar:getTab('combat').notice:isVisible(), false)
             local before = g_settings.getBoolean('autoReconnect', false)
-            win.functionsBox.reconnect:setChecked(not before); eq(g_settings.getBoolean('autoReconnect', false), not before)
-            win.functionsBox.reconnect:setChecked(before); eq(g_settings.getBoolean('autoReconnect', false), before)
+            row('reconnect').check:setChecked(not before); eq(g_settings.getBoolean('autoReconnect', false), not before)
+            row('reconnect').check:setChecked(before); eq(g_settings.getBoolean('autoReconnect', false), before)
         end)
     end)
     shot('ligado')
@@ -1086,14 +1112,26 @@ local function windowSteps()
         end)
         test('healing tab: the controls write the profile', function()
             row('healSpells1').on:setChecked(true); row('healSpells1').percent:setValue(77)
-            row('support').choice:setCurrentIndex(2); eq(row('support').percent:getMaximum(), 20); row('support').percent:setValue(5)
+            row('supportWhen'):setCurrentIndex(2); eq(row('support').percent:getMaximum(), 20); row('support').percent:setValue(5)
             row('who'):setCurrentIndex(2); eq(row('names'):isEnabled(), true); row('names'):setText('Ana, Bob')
-            win.movementBox.haste:setChecked(true); eq(win.movementBox.hasteInPz:isEnabled(), true)
             row('potions1').on:setChecked(true); row('potions1').choice:setCurrentIndex(2)
         end)
+        test('automation tab: haste, and the reason of a training that cannot act', function()
+            win.tabBar:selectTab('automation'); local auto = win.page.automation
+            auto:recursiveGetChildById('haste').check:setChecked(true); eq(auto:recursiveGetChildById('hasteInPz'):isEnabled(), true)
+            local line = auto:recursiveGetChildById('manaTraining'); line.on:setChecked(true); eq(line.slot:isOn(), true); eq(line.info:getText(), tr('On, but with nothing chosen.')); line.on:setChecked(false); eq(line.info:getText(), tr('Click the slot beside it.'))
+            win.tabBar:selectTab('healing')
+        end)
+        test('every reason fits in the narrowest row', function()
+            local line = win.page.combat:recursiveGetChildById('stance'); local info = line.info; local before = info:getText()
+            for _, text in ipairs({ 'Cannot be used here.', 'Not for your vocation.', 'Your level is too low.', 'Magic level too low.', 'Not for your character.', 'Not enough mana.', 'You have none left.' }) do
+                info:setText(tr(text)); assert(info:getTextSize().width <= 170, text .. ' ' .. info:getTextSize().width)
+            end
+            info:setText(before)
+        end)
         test('healing tab: a row that cannot act is marked', function()
-            eq(row('potions1').slot:isOn(), true); eq(row('healSpells1').slot:isOn(), false)
-            hero.mana = 10; bot.BotHealingTab.refreshState(); eq(row('healSpells1').slot:isOn(), true); hero.mana = 1000
+            eq(row('potions1').slot:isOn(), true); eq(row('potions1').info:isOn(), true); eq(row('healSpells1').slot:isOn(), false); eq(row('healSpells1').info:getText(), 'exura vita')
+            hero.mana = 10; bot.BotHealingTab.refreshState(); eq(row('healSpells1').slot:isOn(), true); eq(row('healSpells1').info:getText(), tr('Not enough mana.')); assert(row('healSpells1').slot:getTooltip():find(tr('You do not have enough mana.'), 1, true), 'whole reason'); hero.mana = 1000
         end)
         test('healing tab: the blocks of other vocations are locked', function()
             hero.vocation = 11; bot.BotHealingTab.refreshState()
@@ -1121,7 +1159,7 @@ local function windowSteps()
             for _, entry in ipairs(menu:getChildren()) do names[entry:getText()] = entry end
             assert(names['great mana potion'] and not names['great health potion'], 'potions')
             names['great mana potion']:onClick()
-            local line = page:recursiveGetChildById('potions1'); eq(line.slot.count:getText(), '120'); eq(line.choice:isEnabled(), false); eq(line.slot:isOn(), false)
+            local line = page:recursiveGetChildById('potions1'); eq(line.slot.count:getText(), '120'); eq(line.choice:isVisible(), false, 'only mana'); eq(line.slot:isOn(), false); eq(line.title:getText(), 'great mana potion')
         end)
         test('healing tab: right click empties the slot', function()
             local slot = page:recursiveGetChildById('healSpells1').slot; slot:onMouseRelease({ x = 0, y = 0 }, MouseRightButton)
@@ -1160,7 +1198,7 @@ local function windowSteps()
                 for _, entry in ipairs(menu:getChildren()) do if entry:getText() == name then found = entry end; assert(entry:getText() ~= 'holy missile rune', 'of paladins') end
                 found:onClick(); menu:destroy()
             end
-            eq(row('attacks6').slot.count:getText(), '80'); eq(row('attacks7').label:getText(), 'sudden death rune')
+            eq(row('attacks6').slot.count:getText(), '80'); eq(row('attacks7').title:getText(), 'sudden death rune'); eq(row('attacks7').info:getText(), tr('Hits one target')); eq(row('attacks6').info:getText(), tr('Hits an area'))
         end)
         test('combat tab: the controls write the profile', function()
             for index, values in pairs({ [1] = { 40, 5 }, [2] = { 20, 3 }, [3] = { 0, 1 }, [6] = { 0, 2 } }) do
@@ -1196,8 +1234,13 @@ local function windowSteps()
         local function row(id) return page:recursiveGetChildById(id) end
         test('cavebot tab: without a route only New works', function()
             for _, id in ipairs({ 'recordButton', 'addButton', 'editButton', 'renameRoute', 'deleteRoute', 'startButton' }) do eq(row(id):isEnabled(), false, id) end
-            eq(row('newRoute'):isEnabled(), true); eq(row('state'):getText(), tr('Create a route and press Record.'))
+            eq(row('pointsEmpty'):isVisible(), true); eq(row('newRoute'):isEnabled(), true); eq(row('state'):getText(), tr('Create a route and press Record.'))
         end)
+    end)
+    shot('cavebot_vazio')
+    step(function()
+        local page = win.page.cavebot
+        local function row(id) return page:recursiveGetChildById(id) end
         test('cavebot tab: a new route is created, chosen and recorded', function()
             local I = bot.BotImporter; local keep = I.files; I.files = function() return {} end; row('newRoute').onClick(); I.files = keep; local menu = top('PopupMenu'); eq(menu:getChildByIndex(2):isEnabled(), false, 'nothing to import'); menu:getChildByIndex(1):onClick(); if not menu:isDestroyed() then menu:destroy() end
             local dialog = top('BotProfileNameWindow'); eq(dialog.label:getText(), tr('Route name:')); eq(dialog.okButton:isEnabled(), false)
@@ -1254,16 +1297,19 @@ local function windowSteps()
         local page = win.page.cavebot
         local function row(id) return page:recursiveGetChildById(id) end
         test('supplies: chosen, written and kept', function()
-            row('suppliesButton').onClick(); local dialog = top('BotSuppliesWindow'); local line = dialog.rows:getChildByIndex(1); eq(line.min:isEnabled(), false)
-            line.slot.onClick(); local menu = top('PopupMenu'); local first = menu:getChildByIndex(1); local name = first:getText(); first:onClick(); if not menu:isDestroyed() then menu:destroy() end
-            line = dialog.rows:getChildByIndex(1); eq(line.min:isEnabled(), true); eq(line.min:getValue(), 20); eq(line.max:getValue(), 100); line.max:setValue(10); eq(line.slot:isOn(), true); line.max:setValue(300); eq(line.slot:isOn(), false); dialog.minCapacity.value:setValue(150); assert(#name > 0)
+            win.tabBar:selectTab('supplies'); page = win.page.supplies; local line = row('supply1'); eq(line.min:isEnabled(), false); eq(row('supplyState'):isOn(), false); eq(row('supplyState'):isChecked(), false)
+            line.slot.onClick(); local menu = top('PopupMenu'); local first = menu:getChildByIndex(1); local name = first:getText(); first:onClick(); if not menu:isDestroyed() then menu:destroy() end; assert(#name > 0)
+            eq(line.min:isEnabled(), true); eq(line.min:getValue(), 20); eq(line.max:getValue(), 100); line.max:setValue(10); eq(line.slot:isOn(), true); eq(win.tabBar:getTab('supplies').notice:isVisible(), true)
+            line.max:setValue(300); eq(line.slot:isOn(), false); eq(win.tabBar:getTab('supplies').notice:isVisible(), false); row('minCapacity').value:setValue(150)
+            eq(row('supplyState'):isOn(), true, 'nothing of it is carried'); eq(line.info:isOn(), true)
+            local id, keep = bot.BotData.currentProfile and 0, hero.items; hero.items = setmetatable({}, { __index = function() return 50 end }); row('minCapacity').value:setValue(0); eq(row('supplyState'):isChecked(), true, id); hero.items = keep; row('minCapacity').value:setValue(150)
         end)
     end)
     shot('suprimentos')
     step(function()
         local page = win.page.cavebot
         local function row(id) return page:recursiveGetChildById(id) end
-        top('BotSuppliesWindow').closeButton.onClick()
+        win.tabBar:selectTab('cavebot')
         test('supplies: saved and used by the check', function() E.stop('player'); local p = bot.BotData.load(PLAYER_ID).profiles[1]; eq(p.supplies[1].max, 300); eq(p.minCapacity, 150); eq(bot.BotServices.hasSupplies(p), true) end)
         test('import: from the window to a route in use', function()
             local I = bot.BotImporter; local keep, read = I.files, g_resources.readFileContents; I.files = function() return { { name = 'zz luatest', group = 'vBot', path = '/zz/none.cfg' } } end
@@ -1347,12 +1393,12 @@ local function windowSteps()
             local set, get, clip = g_window.setClipboardText, g_window.getClipboardText, ''
             g_window.setClipboardText = function(text) clip = text end; g_window.getClipboardText = function() return clip end
             local ok, message = pcall(function()
-                win.importButton:onClick(); local dialog = top('MessageBoxWindow'); assert(dialog, 'nothing copied'); signalcall(dialog.onEnter, dialog)
-                win.exportButton:onClick(); local menu = top('PopupMenu'); menu:getChildByIndex(1):onClick(); if not menu:isDestroyed() then menu:destroy() end; assert(clip:find('^KINETIXBOT1:profile:'), clip:sub(1, 30))
+                win.page.settings.shareBox.importButton:onClick(); local dialog = top('MessageBoxWindow'); assert(dialog, 'nothing copied'); signalcall(dialog.onEnter, dialog)
+                win.page.settings.shareBox.exportButton:onClick(); local menu = top('PopupMenu'); menu:getChildByIndex(1):onClick(); if not menu:isDestroyed() then menu:destroy() end; assert(clip:find('^KINETIXBOT1:profile:'), clip:sub(1, 30))
                 dialog = top('MessageBoxWindow'); assert(dialog, 'told'); signalcall(dialog.onEnter, dialog)
-                local own = box.profiles:getText(); win.importButton:onClick(); dialog = top('MessageBoxWindow'); signalcall(dialog.onEnter, dialog); local saved = bot.BotData.load(PLAYER_ID); eq(#saved.profiles, 2); eq(saved.current, 2); assert(box.profiles:getText() ~= own); eq(saved.profiles[2].skin, true); eq(saved.profiles[2].route, saved.profiles[1].route)
+                local own = box.profiles:getText(); win.page.settings.shareBox.importButton:onClick(); dialog = top('MessageBoxWindow'); signalcall(dialog.onEnter, dialog); local saved = bot.BotData.load(PLAYER_ID); eq(#saved.profiles, 2); eq(saved.current, 2); assert(box.profiles:getText() ~= own); eq(saved.profiles[2].skin, true); eq(saved.profiles[2].route, saved.profiles[1].route)
                 box.deleteButton:onClick(); dialog = top('MessageBoxWindow'); signalcall(dialog.onEnter, dialog); eq(#bot.BotData.load(PLAYER_ID).profiles, 1)
-                clip = bot.BotShare.fromRoute(routeOf(walkStep(5, 5), { kind = 'say', text = 'hi' })):gsub('$', ''); win.importButton:onClick(); dialog = top('MessageBoxWindow'); assert(dialog, 'route')
+                clip = bot.BotShare.fromRoute(routeOf(walkStep(5, 5), { kind = 'say', text = 'hi' })):gsub('$', ''); win.page.settings.shareBox.importButton:onClick(); dialog = top('MessageBoxWindow'); assert(dialog, 'route')
             end)
             g_window.setClipboardText, g_window.getClipboardText = set, get; assert(ok, message)
         end)
@@ -1364,11 +1410,11 @@ local function windowSteps()
             local route = routeOf(walkStep(5, 5)); route.name = 'zz luatest two'; bot.BotRoutes.delete(route.name); assert(bot.BotCavebotTab.addRoute(route)); eq(bot.BotCavebotTab.getRoute().name, 'zz luatest two')
         end)
         test('the key shown follows the shortcut', function()
-            eq(box.toggleKey.value:getText(), tr('None'))
+            local keys = win.page.settings.keysBox.keys; eq(#keys:getChildren(), 7); local first = keys:getChildByIndex(2).value; eq(first:getText(), tr('None'))
             local get = Keybind.getKeybindKeys
             Keybind.getKeybindKeys = function() return { primary = 'Ctrl+F9' } end
             signalcall(win.onFocusChange, win, true); Keybind.getKeybindKeys = get
-            eq(box.toggleKey.value:getText(), 'Ctrl+F9')
+            eq(first:getText(), 'Ctrl+F9')
             signalcall(win.onFocusChange, win, true)
         end)
         E.start()
@@ -1383,7 +1429,7 @@ local function windowSteps()
             bot.toggleRunning(); scripts.stopScripts = stop; eq(stopped, 1); eq(E.isRunning(), true)
         end)
         test('the scripts window opens from the button', function()
-            win.scriptsButton:onClick(); eq(win:isVisible(), false)
+            win.page.settings.scriptsBox.scriptsButton:onClick(); eq(win:isVisible(), false)
             local old = modules.game_bot.botWindow; eq(old:isExplicitlyVisible(), true); old:close(true)
             bot.show()
         end)
@@ -1407,13 +1453,16 @@ local function windowSteps()
         win.page.cavebot:recursiveGetChildById('routes'):setText('Exemplo')
     end)
     shot('pt_cavebot')
-    step(function() win.page.cavebot:recursiveGetChildById('suppliesButton').onClick() end)
+    step(function() win.tabBar:selectTab('supplies') end)
     shot('pt_suprimentos')
-    step(function() top('BotSuppliesWindow').closeButton.onClick() end)
+    step(function() win.tabBar:selectTab('automation') end)
+    shot('pt_automacao')
+    step(function() win.tabBar:selectTab('settings') end)
+    shot('pt_ajustes')
     step(function()
         test('the window changes language without a reload', function()
             eq(win.statusBox.toggleButton:getText(), 'Bot: Desligado')
-            eq(win.functionsBox:getText(), 'Fun\231\245es')
+            eq(win.page.automation.everydayBox:getText(), 'Dia a dia'); eq(win.tabBar:getTab('automation'):getCaption(), 'Automa\231\227o')
         end)
         bot.toggle()
         test('the button closes the open window', function() eq(win:isVisible(), false) end)

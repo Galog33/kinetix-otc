@@ -1,4 +1,4 @@
-// Dialogs of the Cavebot tab: the supplies of the profile and the choice of an old route to import.
+// Supplies tab of the bot window, and the dialog that chooses an old route to import.
 
 BotSupplyRow < UIWidget
   height: 34
@@ -20,105 +20,197 @@ BotSupplyRow < UIWidget
     id: min
     anchors.right: max.left
     anchors.verticalCenter: parent.verticalCenter
-    margin-right: 10
+    margin-right: 12
     width: 124
     minimum: 0
     maximum: 5000
 
-  TibiaTextElide
-    id: label
-    anchors.left: slot.right
+  BotRowTitle
     anchors.right: min.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 7
-    margin-right: 6
-    height: 14
-    text-align: left
+
+  BotRowInfo
+    anchors.right: min.left
 
 BotLimitRow < UIWidget
-  height: 20
+  height: 36
 
   TibiaSpinBox
     id: value
     anchors.right: parent.right
     anchors.top: parent.top
+    margin-top: 6
     width: 124
     minimum: 0
 
-  TibiaText
+  TibiaTextElide
     id: label
     anchors.left: parent.left
     anchors.right: value.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-right: 6
-    height: 14
+    anchors.top: parent.top
+    margin: 2 6 0 0
+    height: 15
     text-align: left
 
-BotSuppliesWindow < TibiaMainDialog
-  !text: tr('Supplies')
-  size: 460 390
+  // what the character has now; "on" is below the minimum
+  TibiaTextElide
+    id: now
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.top: label.bottom
+    margin-right: 6
+    height: 15
+    text-align: left
+    color: $text-caption
 
-  TibiaTextWrap
-    id: help
+    $on:
+      color: $text-warning
+
+BotSuppliesPage < UIWidget
+  BotBox
+    id: itemsBox
+    !text: tr('What to Carry')
     anchors.top: parent.top
     anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 520
+
+    BotColumnTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 124
+      !text: tr('Buy up to')
+
+    BotColumnTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 136
+      width: 124
+      !text: tr('Minimum')
+
+    BotSupplyRow
+      id: supply1
+      anchors.top: parent.top
+      margin-top: 22
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 66
+
+    BotSupplyRow
+      id: supply2
+      anchors.top: parent.top
+      margin-top: 78
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 122
+
+    BotSupplyRow
+      id: supply3
+      anchors.top: parent.top
+      margin-top: 134
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 178
+
+    BotSupplyRow
+      id: supply4
+      anchors.top: parent.top
+      margin-top: 190
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 234
+
+    BotSupplyRow
+      id: supply5
+      anchors.top: parent.top
+      margin-top: 246
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 290
+
+    BotNote
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      height: 66
+      !text: tr('The cavebot looks at these numbers at each point "Check supplies" of the route and buys at the points "Buy supplies". Both are made with Add, in the Cavebot tab.')
+
+  BotBox
+    id: limitsBox
+    !text: tr('Other Limits')
+    anchors.top: parent.top
+    anchors.left: itemsBox.right
     anchors.right: parent.right
-    height: 28
-    text-align: topLeft
-    !text: tr('With less than the minimum of any of these, the route goes on to town instead of back to the hunt.')
+    margin-left: 8
+    height: 128
 
-  BotColumnTitle
-    id: maxTitle
-    anchors.top: help.bottom
-    anchors.right: parent.right
-    margin-top: 6
-    width: 124
-    !text: tr('Buy up to')
+    BotLimitRow
+      id: minCapacity
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
 
-  BotColumnTitle
-    anchors.top: maxTitle.top
-    anchors.right: maxTitle.left
-    margin-right: 10
-    width: 124
-    !text: tr('Minimum')
+    BotLine
+      anchors.top: minCapacity.bottom
+      margin-top: 6
 
-  UIWidget
-    id: rows
-    anchors.top: maxTitle.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 4
-    height: 186
-    layout:
-      type: verticalBox
-      spacing: 4
+    BotLimitRow
+      id: minStamina
+      anchors.top: minCapacity.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
 
-  BotLimitRow
-    id: minCapacity
-    anchors.top: rows.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 8
-
-  BotLimitRow
-    id: minStamina
-    anchors.top: minCapacity.bottom
-    anchors.left: parent.left
-    anchors.right: parent.right
-    margin-top: 6
-
-  TibiaHorizontalSeparator
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: closeButton.top
-    margin-bottom: $margin-unrelated
-
-  TibiaButton
-    id: closeButton
+  BotBox
+    id: stateBox
+    !text: tr('Right Now')
+    anchors.top: limitsBox.bottom
+    anchors.left: limitsBox.left
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    width: $button-width-broad
-    !text: tr('Close')
+    margin-top: 7
+
+    // "checked" is enough to hunt, "on" is time to go to town
+    TibiaTextWrap
+      id: supplyState
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 40
+
+      $checked:
+        color: $text-positive
+
+      $on:
+        color: $text-warning
+
+    BotLine
+      anchors.top: supplyState.bottom
+      margin-top: 4
+
+    BotNote
+      anchors.top: supplyState.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 14
+      !text: tr('With less than the minimum of any of these, the route goes on to town instead of back to the hunt.')
 
 BotImportWindow < TibiaMainDialog
   !text: tr('Import Route')

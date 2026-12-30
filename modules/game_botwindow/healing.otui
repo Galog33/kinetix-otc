@@ -1,55 +1,5 @@
 // Healing tab of the bot window: rows with a box to turn them on, the slot of the spell or item, and the limit.
 
-// spell or item; a red edge when the row is on and cannot act (the reason is in the tooltip)
-BotSlot < UIButton
-  size: 34 34
-  image-source: /images/ui/containerslot
-  focusable: false
-  $!on:
-    border-width: 0
-  $on:
-    border-width: 1
-    border-color: $text-error
-
-  UIWidget
-    id: spell
-    anchors.centerIn: parent
-    size: 32 32
-    phantom: true
-
-  UIItem
-    id: item
-    anchors.centerIn: parent
-    size: 32 32
-    virtual: true
-    phantom: true
-
-  TibiaTextWhite
-    id: count
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    margin-right: 1
-    height: 12
-    text-auto-resize: true
-    text-align: right
-    font: $font-small
-    phantom: true
-
-// box, slot and a number at the right edge; the space between them is of each row
-BotRow < UIWidget
-  height: 34
-
-  TibiaCheckBox
-    id: on
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-
-  BotSlot
-    id: slot
-    anchors.left: on.right
-    anchors.top: parent.top
-    margin-left: 7
-
 BotNumberRow < BotRow
   TibiaText
     id: sign
@@ -68,79 +18,74 @@ BotNumberRow < BotRow
     minimum: 1
     maximum: 99
 
-BotLabelRow < BotNumberRow
-  TibiaText
-    id: label
-    anchors.left: slot.right
+BotLimitedRow < BotNumberRow
+  BotRowTitle
     anchors.right: percent.left
-    anchors.verticalCenter: parent.verticalCenter
-    margin-left: 7
-    margin-right: 4
-    height: 14
-    text-align: left
+
+  BotRowInfo
+    anchors.right: percent.left
 
 BotChoiceRow < BotNumberRow
   TibiaComboBox
     id: choice
-    anchors.left: slot.right
     anchors.right: percent.left
     anchors.verticalCenter: parent.verticalCenter
-    margin-left: 6
     margin-right: 6
+    width: 82
 
-// the help stays on the caption of the box
-BotBoxHelp < TibiaGuiHelp
-  id: help
+  BotRowTitle
+    anchors.right: choice.left
+
+  BotRowInfo
+    anchors.right: choice.left
+
+// over the number of its rows
+BotLimitTitle < BotColumnTitle
   anchors.top: parent.top
   anchors.right: parent.right
-  margin-top: -19
-  margin-right: -4
-
-// covers a block the vocation has no use for
-BotLock < TibiaDisabledOverlay
-  anchors.fill: parent
-  phantom: false
-  visible: false
-  !tooltip: tr('No spell of your vocation fits here.')
-
-  UIWidget
-    anchors.centerIn: parent
-    image-source: /images/icons/icon-lock-grey
-    image-auto-resize: true
-    phantom: true
+  width: 128
 
 BotHealingPage < UIWidget
-  padding: 6
-
   BotBox
     id: spellsBox
     !text: tr('Healing Spells')
     anchors.top: parent.top
     anchors.left: parent.left
-    anchors.right: parent.horizontalCenter
-    margin-right: 3
-    height: 143
+    width: 411
+    height: 188
 
     BotBoxHelp
       !tooltip: tr('Among the rows whose limit was reached, the lowest limit goes first. A spell in cooldown or without mana gives its turn to the next row.')
 
-    BotLabelRow
+    BotLimitTitle
+      !text: tr('Health below')
+
+    BotLimitedRow
       id: healSpells1
       anchors.top: parent.top
+      margin-top: 20
       anchors.left: parent.left
       anchors.right: parent.right
 
-    BotLabelRow
+    BotLine
+      anchors.top: parent.top
+      margin-top: 60
+
+    BotLimitedRow
       id: healSpells2
-      anchors.top: prev.bottom
-      margin-top: 6
+      anchors.top: parent.top
+      margin-top: 69
       anchors.left: parent.left
       anchors.right: parent.right
 
-    BotLabelRow
+    BotLine
+      anchors.top: parent.top
+      margin-top: 109
+
+    BotLimitedRow
       id: healSpells3
-      anchors.top: prev.bottom
-      margin-top: 6
+      anchors.top: parent.top
+      margin-top: 118
       anchors.left: parent.left
       anchors.right: parent.right
 
@@ -148,31 +93,50 @@ BotHealingPage < UIWidget
     id: potionsBox
     !text: tr('Potions')
     anchors.top: parent.top
-    anchors.left: parent.horizontalCenter
     anchors.right: parent.right
-    margin-left: 3
-    height: 143
+    width: 411
+    height: 188
 
     BotBoxHelp
       !tooltip: tr('The potion is used when health or mana is below the limit. Health goes before mana, and the lowest limit goes first.')
 
+    BotColumnTitle
+      id: potionKindTitle
+      anchors.top: parent.top
+      anchors.right: parent.right
+      margin-right: 134
+      width: 82
+      !text: tr('Watches')
+
+    BotLimitTitle
+      !text: tr('Below')
+
     BotChoiceRow
       id: potions1
       anchors.top: parent.top
+      margin-top: 20
       anchors.left: parent.left
       anchors.right: parent.right
+
+    BotLine
+      anchors.top: parent.top
+      margin-top: 60
 
     BotChoiceRow
       id: potions2
-      anchors.top: prev.bottom
-      margin-top: 6
+      anchors.top: parent.top
+      margin-top: 69
       anchors.left: parent.left
       anchors.right: parent.right
 
+    BotLine
+      anchors.top: parent.top
+      margin-top: 109
+
     BotChoiceRow
       id: potions3
-      anchors.top: prev.bottom
-      margin-top: 6
+      anchors.top: parent.top
+      margin-top: 118
       anchors.left: parent.left
       anchors.right: parent.right
 
@@ -180,34 +144,64 @@ BotHealingPage < UIWidget
     id: friendBox
     !text: tr('Heal Friend')
     anchors.top: spellsBox.bottom
-    anchors.left: spellsBox.left
-    anchors.right: spellsBox.right
-    margin-top: 6
-    height: 132
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 411
 
-    BotBoxHelp
-      !tooltip: tr('Heals the weakest player on the screen, after your own healing. Choose your party or write the names, separated by commas.')
+    BotLimitTitle
+      !text: tr('Health below')
 
-    BotLabelRow
+    BotLimitedRow
       id: friend
       anchors.top: parent.top
+      margin-top: 20
       anchors.left: parent.left
       anchors.right: parent.right
+
+    BotLine
+      anchors.top: friend.bottom
+      margin-top: 8
+
+    TibiaText
+      id: whoLabel
+      anchors.top: friend.bottom
+      anchors.left: parent.left
+      margin-top: 17
+      size: 62 20
+      text-align: left
+      !text: tr('Who:')
 
     TibiaComboBox
       id: who
-      anchors.top: friend.bottom
-      anchors.left: parent.left
+      anchors.top: whoLabel.top
+      anchors.left: whoLabel.right
       anchors.right: parent.right
-      margin-top: 12
+
+    TibiaText
+      id: namesLabel
+      anchors.top: whoLabel.bottom
+      anchors.left: parent.left
+      margin-top: 7
+      size: 62 20
+      text-align: left
+      !text: tr('Names:')
 
     TibiaTextField
       id: names
-      anchors.top: who.bottom
+      anchors.top: namesLabel.top
+      anchors.left: namesLabel.right
+      anchors.right: parent.right
+      height: 20
+      !placeholder: tr('Ana, Bob')
+
+    BotNote
+      anchors.top: names.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-top: 8
-      height: 20
+      anchors.bottom: parent.bottom
+      margin-top: 9
+      !text: tr('Heals the weakest player on the screen, after your own healing. Choose your party or write the names, separated by commas.')
 
     BotLock
       id: lock
@@ -216,19 +210,29 @@ BotHealingPage < UIWidget
     id: shieldBox
     !text: tr('Magic Shield')
     anchors.top: potionsBox.bottom
-    anchors.left: potionsBox.left
-    anchors.right: potionsBox.right
-    margin-top: 6
-    height: 63
+    anchors.right: parent.right
+    margin-top: 7
+    width: 411
+    height: 104
 
-    BotBoxHelp
-      !tooltip: tr('Casts Magic Shield again when what is left of it is below the limit. Not in protection zones.')
+    BotLimitTitle
+      !text: tr('Shield below')
 
-    BotLabelRow
+    BotLimitedRow
       id: shield
       anchors.top: parent.top
+      margin-top: 17
       anchors.left: parent.left
       anchors.right: parent.right
+
+    BotNote
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      height: 16
+      text-wrap: false
+      text-elide: true
+      !text: tr('Casts it again when little is left. Not in protection zones.')
 
     BotLock
       id: lock
@@ -237,72 +241,37 @@ BotHealingPage < UIWidget
     id: supportBox
     !text: tr('Support Spell')
     anchors.top: shieldBox.bottom
-    anchors.left: potionsBox.left
-    anchors.right: potionsBox.right
-    margin-top: 6
-    height: 63
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 411
 
     BotBoxHelp
       !tooltip: tr('Casts the spell when your health is below the limit or when there are enough monsters up to 3 squares from you. Not in protection zones.')
 
-    BotChoiceRow
+    BotLimitTitle
+      id: supportLimit
+
+    BotLimitedRow
       id: support
       anchors.top: parent.top
+      margin-top: 17
       anchors.left: parent.left
+      anchors.right: parent.right
+
+    TibiaText
+      id: watchLabel
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      size: 68 20
+      text-align: left
+      !text: tr('Watches:')
+
+    TibiaComboBox
+      id: supportWhen
+      anchors.top: watchLabel.top
+      anchors.left: watchLabel.right
       anchors.right: parent.right
 
     BotLock
       id: lock
-
-  BotBox
-    id: trainingBox
-    !text: tr('Mana Training')
-    anchors.top: friendBox.bottom
-    anchors.left: spellsBox.left
-    anchors.right: spellsBox.right
-    margin-top: 6
-    height: 63
-
-    BotBoxHelp
-      !tooltip: tr('Casts the spell while your mana is at the limit or above it, when nothing more important is needed.')
-
-    BotLabelRow
-      id: manaTraining
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-
-  BotBox
-    id: exerciseBox
-    !text: tr('Exercise Training')
-    anchors.top: supportBox.bottom
-    anchors.left: potionsBox.left
-    anchors.right: potionsBox.right
-    margin-top: 6
-    height: 63
-
-    BotBoxHelp
-      !tooltip: tr('Uses the exercise weapon on the nearest dummy, in protection zones. Swords, axes, clubs, shields and wraps need the dummy next to you.')
-
-    BotRow
-      id: exercise
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-
-      TibiaTextElide
-        id: label
-        anchors.left: slot.right
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        margin-left: 7
-        height: 14
-        text-align: left
-
-  TibiaTextWrap
-    id: hint
-    anchors.left: parent.left
-    anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    height: 30
-    !text: tr('Click a slot to choose a spell or an item, right click to empty it. A red edge means the row cannot act: rest the mouse on the slot to read why.')

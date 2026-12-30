@@ -1,6 +1,6 @@
 // Cavebot tab of the bot window: the route in use, its points and its map, what to do with monsters and the start button.
 
-// number of a point on the map: green the one the bot goes to, yellow the chosen one
+// number of a point on the map: green the one the bot goes to, yellow the chosen one (colours told in the help of the map)
 BotRouteMark < UIWidget
   size: 7 7
   focusable: false
@@ -14,54 +14,62 @@ BotRouteMark < UIWidget
     background-color: #40e040
 
 BotCavebotPage < UIWidget
-  padding: 6
-
-  TibiaText
-    id: routeLabel
+  TibiaFrame2PixelUpFilled
+    id: routeBox
     anchors.top: parent.top
     anchors.left: parent.left
-    size: 46 20
-    text-align: left
-    !text: tr('Route:')
-
-  TibiaComboBox
-    id: routes
-    anchors.top: parent.top
-    anchors.left: routeLabel.right
-    margin-left: 5
-    width: 274
-
-  TibiaButton
-    id: deleteRoute
-    anchors.top: parent.top
     anchors.right: parent.right
-    width: 86
-    !text: tr('Delete')
+    height: 36
 
-  TibiaButton
-    id: renameRoute
-    anchors.top: parent.top
-    anchors.right: deleteRoute.left
-    margin-right: 5
-    width: 86
-    !text: tr('Rename')
+    TibiaText
+      id: routeLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 8 0 0 11
+      size: 46 20
+      text-align: left
+      !text: tr('Route:')
 
-  TibiaButton
-    id: newRoute
-    anchors.top: parent.top
-    anchors.right: renameRoute.left
-    margin-right: 5
-    width: 86
-    !text: tr('New')
+    TibiaComboBox
+      id: routes
+      anchors.top: routeLabel.top
+      anchors.left: routeLabel.right
+      margin-left: 5
+      width: 366
+
+    BotIconButton
+      id: deleteRoute
+      icon: /images/icons/icon-no
+      anchors.top: routeLabel.top
+      anchors.right: parent.right
+      margin-right: 9
+      !text: tr('Delete')
+
+    BotIconButton
+      id: renameRoute
+      icon: /images/icons/icon-edit
+      anchors.top: routeLabel.top
+      anchors.right: deleteRoute.left
+      margin-right: 6
+      !text: tr('Rename')
+
+    BotIconButton
+      id: newRoute
+      icon: /images/icons/icon-add
+      anchors.top: routeLabel.top
+      anchors.right: renameRoute.left
+      margin-right: 6
+      !text: tr('New')
+      !tooltip: tr('Makes an empty route or brings one from the old bot.')
 
   BotBox
     id: pointsBox
     !text: tr('Points')
-    anchors.top: routeLabel.bottom
+    anchors.top: routeBox.bottom
     anchors.left: parent.left
+    anchors.bottom: parent.bottom
     margin-top: 7
-    width: 330
-    height: 287
+    width: 430
 
     BotBoxHelp
       !tooltip: tr('Press Record and walk: the points, stairs, ladders, doors, ropes and shovels are written by themselves. A point in red will not work: its reason is in the tooltip. Right click on a point for more options.') .. '\n\n' .. tr('Town: go to the locker, bank, shop or boat and use Add beside it. End the hunt with "Check supplies": with enough it goes back to the label, without it goes on to the steps below. Loot is only what you have more of than when the cavebot was started; what you already had is never sold or stored.')
@@ -71,61 +79,90 @@ BotCavebotPage < UIWidget
       anchors.top: parent.top
       anchors.left: parent.left
       anchors.right: parent.right
-      anchors.bottom: recordButton.top
-      margin-bottom: 6
+      anchors.bottom: parent.bottom
+      margin-bottom: 54
 
-    TibiaButton
+    BotNote
+      id: pointsEmpty
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: points.verticalCenter
+      margin: 0 40 0 40
+      height: 54
+      text-align: center
+
+    BotIconButton
       id: recordButton
+      icon: /images/icons/icon-star-gold
       anchors.left: parent.left
-      anchors.bottom: addButton.top
-      margin-bottom: 5
-      width: 155
+      anchors.bottom: parent.bottom
+      margin-left: 0
+      margin-bottom: 26
+      width: 202
       !text: tr('Record')
+      !tooltip: tr('Writes the points while you walk.')
 
-    TibiaButton
+    BotIconButton
       id: hereButton
+      icon: /images/icons/icon-pin
       anchors.right: parent.right
-      anchors.bottom: recordButton.bottom
-      width: 155
+      anchors.bottom: parent.bottom
+      margin-right: 0
+      margin-bottom: 26
+      width: 202
       !text: tr('Point Here')
+      !tooltip: tr('Adds a point on the square where you are.')
 
-    TibiaButton
+    BotIconButton
       id: addButton
+      icon: /images/icons/icon-add
       anchors.left: parent.left
       anchors.bottom: parent.bottom
-      width: 58
+      margin-left: 0
+      margin-bottom: 0
+      width: 100
       !text: tr('Add')
+      !tooltip: tr('Adds a label, a wait or something to do in town.')
 
-    TibiaButton
+    BotIconButton
       id: editButton
-      anchors.left: addButton.right
+      icon: /images/icons/icon-edit
+      anchors.left: parent.left
       anchors.bottom: parent.bottom
-      margin-left: 5
-      width: 59
+      margin-left: 106
+      margin-bottom: 0
+      width: 96
       !text: tr('Edit')
+      !tooltip: tr('Changes the chosen point.')
 
-    TibiaButton
+    BotIconButton
       id: removeButton
-      anchors.left: editButton.right
+      icon: /images/icons/icon-no
+      anchors.left: parent.left
       anchors.bottom: parent.bottom
-      margin-left: 5
-      width: 59
+      margin-left: 208
+      margin-bottom: 0
+      width: 96
       !text: tr('Remove')
+      !tooltip: tr('Takes the chosen point out of the route.')
 
-    TibiaButton
+    BotSmallButton
       id: upButton
-      anchors.left: removeButton.right
-      anchors.bottom: parent.bottom
-      margin-left: 5
-      width: 58
-      !text: tr('Up')
-
-    TibiaButton
-      id: downButton
+      icon: /images/icons/icon-uparrow
       anchors.right: parent.right
       anchors.bottom: parent.bottom
-      width: 59
-      !text: tr('Down')
+      margin-right: 32
+      width: 26
+      !tooltip: tr('Moves the chosen point up.')
+
+    BotSmallButton
+      id: downButton
+      icon: /images/icons/icon-downarrow
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-right: 0
+      width: 26
+      !tooltip: tr('Moves the chosen point down.')
 
   BotBox
     id: mapBox
@@ -133,8 +170,11 @@ BotCavebotPage < UIWidget
     anchors.top: pointsBox.top
     anchors.left: pointsBox.right
     anchors.right: parent.right
-    margin-left: 6
-    height: 287
+    margin-left: 8
+    height: 208
+
+    BotBoxHelp
+      !tooltip: tr('Each square is a point of the route on this floor: green is where the bot is going, yellow the one you chose. Click on one to choose it.')
 
     TibiaSunkenRectangle
       id: mapFrame
@@ -147,12 +187,12 @@ BotCavebotPage < UIWidget
 
   BotBox
     id: monstersBox
-    !text: tr('Monsters')
-    anchors.top: pointsBox.bottom
-    anchors.left: parent.left
-    margin-top: 6
-    width: 197
-    height: 114
+    !text: tr('On the Way')
+    anchors.top: mapBox.bottom
+    anchors.left: mapBox.left
+    anchors.bottom: parent.bottom
+    margin-top: 7
+    width: 206
 
     BotBoxHelp
       !tooltip: tr('The targets are chosen as in the Combat tab. To walk up to the monster, turn on "Chase Opponent" in the combat controls. A target that loses no health for 10 seconds is left alone.')
@@ -163,38 +203,31 @@ BotCavebotPage < UIWidget
       anchors.left: parent.left
       anchors.right: parent.right
 
-    TibiaText
+    TibiaTextElide
       id: stopLabel
       anchors.top: caveMonsters.bottom
       anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 7
-      height: 14
+      anchors.right: caveStopAt.left
+      margin-top: 6
+      margin-right: 4
+      height: 20
       text-align: left
-      !text: tr('Monsters to stop:')
+      !text: tr('From:')
+      !tooltip: tr('How many monsters it takes to stop and fight.')
 
     TibiaSpinBox
       id: caveStopAt
-      anchors.top: stopLabel.bottom
-      anchors.left: parent.left
-      margin-top: 4
+      anchors.top: caveMonsters.bottom
+      margin-top: 6
+      anchors.right: parent.right
       width: 114
       minimum: 1
       maximum: 10
 
-  BotBox
-    id: walkBox
-    !text: tr('Rules')
-    anchors.top: monstersBox.top
-    anchors.left: monstersBox.right
-    anchors.right: runBox.left
-    margin-left: 6
-    margin-right: 5
-    height: 114
-
     TibiaTextCheckBox
       id: caveLoot
-      anchors.top: parent.top
+      anchors.top: prev.bottom
+      margin-top: 8
       anchors.left: parent.left
       anchors.right: parent.right
       !text: tr('Loot corpses')
@@ -203,7 +236,7 @@ BotCavebotPage < UIWidget
     TibiaTextCheckBox
       id: caveRepeat
       anchors.top: prev.bottom
-      margin-top: 6
+      margin-top: 7
       anchors.left: parent.left
       anchors.right: parent.right
       !text: tr('Repeat the route')
@@ -212,26 +245,20 @@ BotCavebotPage < UIWidget
     TibiaTextCheckBox
       id: caveFields
       anchors.top: prev.bottom
-      margin-top: 6
+      margin-top: 7
       anchors.left: parent.left
       anchors.right: parent.right
       !text: tr('Cross fields')
       !tooltip: tr('When there is no other way, walks over fire, poison and energy fields. They hurt.')
 
-    TibiaButton
-      id: suppliesButton
-      anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      !text: tr('Supplies')
-
   BotBox
     id: runBox
     !text: tr('Progress')
     anchors.top: monstersBox.top
+    anchors.left: monstersBox.right
     anchors.right: parent.right
-    width: 197
-    height: 114
+    anchors.bottom: parent.bottom
+    margin-left: 8
 
     BotToggleButton
       id: startButton
@@ -240,13 +267,21 @@ BotCavebotPage < UIWidget
       anchors.right: parent.right
       !text: tr('Start')
 
-    TibiaTextWrap
-      id: state
+    TibiaProgressBarSmall
+      id: progress
       anchors.top: startButton.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      margin-top: 5
-      height: 28
+      margin-top: 7
+      fill-source: /images/bars/progressbar-green-small
+
+    TibiaTextWrap
+      id: state
+      anchors.top: progress.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 7
+      height: 40
       text-align: topLeft
 
     TibiaTextElide
@@ -256,3 +291,4 @@ BotCavebotPage < UIWidget
       anchors.right: parent.right
       height: 14
       text-align: left
+      color: $text-caption

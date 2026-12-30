@@ -14,10 +14,25 @@ local KEY_WINDOW = 'Open Bot'
 
 local REFRESH_MS = 500 -- what changes by itself in the window and in the status panel
 local SAVE_DELAY = 500
-local OPTIONS = { haste = 'movementBox', hasteInPz = 'movementBox', eat = 'functionsBox',
-    changeGold = 'huntBox', skin = 'huntBox', stake = 'huntBox' }
 
-local TABS = { 'healing', 'combat', 'cavebot' }
+local TABS = { 'healing', 'combat', 'cavebot', 'supplies', 'automation', 'settings' }
+
+-- in the order of the Settings tab
+local SHORTCUTS = { { KEY_WINDOW_CATEGORY, KEY_WINDOW }, { KEY_CATEGORY, KEY_TOGGLE }, { KEY_CATEGORY, KEY_PROFILE },
+    { KEY_CATEGORY, KEY_ATTACK }, { KEY_CATEGORY, KEY_TARGET }, { KEY_CATEGORY, KEY_BOTH }, { KEY_CATEGORY, KEY_CAVEBOT } }
+
+-- how each tab is used: keys of tr(), at the foot of the window
+local SLOT_HINT = 'Click a slot to choose, right click to empty it. A red edge means that the row cannot act.'
+local HINTS = {
+    healing = SLOT_HINT, combat = SLOT_HINT, supplies = 'Click a slot to choose the item, right click to empty it.',
+    cavebot = 'Right click on a point for more options. A point in red will not work.',
+    automation = 'Everything here works with the bot turned on, except Reconnect.',
+    settings = 'The profiles are of this character; the routes are of all of them.'
+}
+
+-- they come and go while playing: told in the row, but not in the tab
+local PASSING = { ['You do not have enough mana.'] = true, ['You must be in a protection zone.'] = true,
+    ['There is no exercise dummy in reach.'] = true }
 
 -- keys of tr(): translated when shown
 local STOP_TEXTS = {
@@ -32,7 +47,7 @@ local window
 local termsWindow
 local nameWindow
 local confirmBox
-local toolWindow -- supplies or import
+local toolWindow -- import
 local button
 local data
 local playerId
@@ -52,12 +67,6 @@ end
 
 -- ---------------------------------------------------------------- drawing
 
-local function keyText(action)
-    local key = Keybind.getKeybindKeys(KEY_CATEGORY, action).primary
-    key = key and tostring(key) or ''
-    return key ~= '' and key or tr('None')
-end
-
 local function statusText()
     if BotEngine.isRunning() then
         return tr('The bot is on.')
@@ -66,36 +75,79 @@ local function statusText()
     return text and tr(text) or tr('The bot is off.')
 end
 
-local function refreshKeys()
-    local box = window.profileBox
-    box.toggleKey.value:setText(keyText(KEY_TOGGLE))
-    box.profileKey.value:setText(keyText(KEY_PROFILE))
-end
-
 local ROW_ORDER = { 'healSpells1', 'healSpells2', 'healSpells3', 'potions1', 'potions2', 'potions3', 'friend', 'shield',
     'support', 'manaTraining', 'exercise', 'stance', 'aura', 'attacks1', 'attacks2', 'attacks3', 'attacks4', 'attacks5',
     'attacks6', 'attacks7' }
 
-local function firstProblem(profile)
-    local picture = BotGame.picture()
-    if not picture then return end
-    local healing, combat = BotHealing.problems(profile, picture), BotCombat.problems(profile, picture)
-    for _, id in ipairs(ROW_ORDER) do
-        if healing[id] or combat[id] then
-            return tr(healing[id] or combat[id])
+-- tab of each row that is not of the Healing tab nor of the Combat tab
+local AUTOMATION = { manaTraining = true, exercise = true }
+
+-- what is on and cannot act: the first of all of them, and for each tab { [key of tr()] = true }
+local function findProblems(profile)
+    local picture, first, tabs = BotGame.picture(), nil, {}
+    if not picture then return nil, tabs end
+    local function add(tab, key)
+        if not key then return end
+        first = first or tr(key)
+        if not PASSING[key] then
+            tabs[tab] = tabs[tab] or {}
+            tabs[tab][key] = true
         end
     end
+    local healing, combat = BotHealing.problems(profile, picture), BotCombat.problems(profile, picture)
+    for _, id in ipairs(ROW_ORDER) do
+        add(AUTOMATION[id] and 'automation' or healing[id] and 'healing' or 'combat', healing[id] or combat[id])
+    end
     local hunt = BotExtras.problems(profile, picture)
-    local problem = hunt.skin or hunt.stake
-    return problem and tr(problem)
+    add('automation', hunt.skin)
+    add('automation', hunt.stake)
+    for _, key in pairs(BotSuppliesTab.problems(profile)) do add('supplies', key) end
+    return first, tabs
 end
 
-local function refreshStatus()
-    if data and BotStatusPanel.isVisible() then
-        local profile = BotData.currentProfile(data)
-        BotStatusPanel.refresh(statusText(), profile.name, firstProblem(profile))
+local notices = {} -- text shown in each tab: written again only when it changes
+
+local function refreshNotices(tabs)
+    for _, id in ipairs(TABS) do
+        local lines = {}
+        for key in pairs(tabs[id] or {}) do lines[#lines + 1] = tr(key) end
+        table.sort(lines)
+        local wrong = id == 'cavebot' and BotCavebotTab.problemCount() or 0
+        if wrong > 0 then lines[1] = tr('Points of the route that will not work: %d.', wrong) end
+        local text = table.concat(lines, '\n')
+        if notices[id] ~= text then
+            notices[id] = text
+            window.tabBar:setTabNotice(id, text ~= '' and '/images/icons/icon-inline-warning' or nil, text)
+        end
     end
 end
+
+local function detailText()
+    if BotEngine.isRunning() then
+        if BotCavebot.active then return tr('Cavebot:') .. ' ' .. BotCavebot.describe() end
+        return BotEngine.lastAction and tr('Last:') .. ' ' .. BotEngine.lastAction or tr('Waiting for something to do.')
+    end
+    local key = BotSettingsTab.keyText(KEY_CATEGORY, KEY_TOGGLE)
+    return key and tr('Press the button or %s to turn it on.', key) or tr('Press the button to turn it on.')
+end
+
+-- what changes by itself in the window and in the status panel
+local function refreshStatus()
+    if not data then return end
+    local open, panel = window:isVisible(), BotStatusPanel.isVisible()
+    if not open and not panel then return end
+    local profile = BotData.currentProfile(data)
+    local first, tabs = findProblems(profile)
+    if open then
+        refreshNotices(tabs)
+        window.statusBox.detail:setText(detailText())
+        window.page.settings.shareBox.importButton:setDisabledReason(busyReason())
+    end
+    if panel then BotStatusPanel.refresh(statusText(), profile.name, first) end
+end
+
+local PAGES = { healing = BotHealingTab, combat = BotCombatTab, cavebot = BotCavebotTab, supplies = BotSuppliesTab,
+    automation = BotAutomationTab }
 
 local function refresh()
     if not window or not data then
@@ -108,6 +160,7 @@ local function refresh()
     toggle:setOn(running)
     toggle:setText(running and tr('Bot: On') or tr('Bot: Off'))
     window.statusBox.status:setText(statusText())
+    window.statusBox.status:setChecked(running)
 
     local box = window.profileBox
     box.profiles:clearOptions()
@@ -121,20 +174,16 @@ local function refresh()
     box.newButton:setDisabledReason(full)
     box.copyButton:setDisabledReason(full)
     box.deleteButton:setDisabledReason(#data.profiles <= 1 and tr('You cannot delete the last profile.') or nil)
-    refreshKeys()
 
-    window.functionsBox.reconnect:setChecked(g_settings.getBoolean('autoReconnect', false))
-    window.scriptsButton:setVisible(getScripts() ~= nil)
-    local profile = BotData.currentProfile(data)
-    for option, group in pairs(OPTIONS) do
-        window[group][option]:setChecked(profile[option])
-    end
-    window.movementBox.hasteInPz:setEnabled(profile.haste)
-    window.importButton:setDisabledReason(busyReason())
+    window.page.settings.scriptsBox:setVisible(getScripts() ~= nil)
+    window.hint:setText(tr(HINTS[window.tabBar:getActiveTab()]))
     updating = false
-    BotHealingTab.refresh()
-    BotCombatTab.refresh()
-    BotCavebotTab.refresh()
+    BotSettingsTab.refreshKeys()
+    -- the route in use belongs to the bot too, with its tab hidden; the other tabs are drawn when they are opened
+    local active = PAGES[window.tabBar:getActiveTab()]
+    if active then active.refresh() end
+    if active ~= BotCavebotTab then BotCavebotTab.refresh() end
+    notices = {} -- the language may be another
     refreshStatus()
 end
 
@@ -158,6 +207,9 @@ function selectTab(tabId)
     for _, id in ipairs(TABS) do
         window.page[id]:setVisible(id == tabId)
     end
+    window.hint:setText(tr(HINTS[tabId]))
+    -- the hidden tabs are not kept up to date
+    if data and PAGES[tabId] then PAGES[tabId].refresh() end
 end
 
 -- ---------------------------------------------------------------- dialogs of the window
@@ -310,75 +362,6 @@ local function freeName(base)
     return ''
 end
 
-local supplies = {} -- rows of the open window
-
-local function supplyEntries()
-    local list, seen, picture = {}, {}, BotGame.picture()
-    local function add(id, name)
-        if not seen[id] then
-            seen[id] = true
-            list[#list + 1] = { id = id, name = name }
-        end
-    end
-    for _, potion in ipairs(BotHealing.usablePotions(picture)) do add(potion.id, potion.name) end
-    for _, rune in ipairs(BotCombat.RUNES) do add(rune.id, rune.name) end
-    for index, id in ipairs(BotGame.carriedItems()) do
-        if index <= 20 then add(id, BotCavebotTab.itemName(id)) end
-    end
-    return list
-end
-
-local function refreshSupplies()
-    if not toolWindow or not toolWindow.rows then return end
-    updating = true
-    local profile = BotData.currentProfile(data)
-    for index, line in ipairs(supplies) do
-        local row = profile.supplies[index]
-        local name = row.item > 0 and BotCavebotTab.itemName(row.item) or nil
-        BotSlots.showItem(line.slot, name and { id = row.item, name = name } or nil, tr('Choose an item.'))
-        BotSlots.setProblem(line.slot, name and row.max < row.min and 'It buys less than the minimum.' or nil)
-        line.label:setText(name or tr('Choose an item.'))
-        for _, field in ipairs({ 'min', 'max' }) do
-            line[field]:setValue(row[field])
-            line[field]:setEnabled(name ~= nil)
-        end
-    end
-    for _, field in ipairs({ 'minCapacity', 'minStamina' }) do toolWindow[field].value:setValue(profile[field]) end
-    updating = false
-end
-
-local function showSupplies()
-    local dialog = openTool('BotSuppliesWindow')
-    local function edit(change)
-        if updating or not data then return end
-        change(BotData.currentProfile(data))
-        profileEdited()
-        refreshSupplies()
-    end
-    supplies = {}
-    for index = 1, BotServices.SUPPLY_ROWS do
-        local line = g_ui.createWidget('BotSupplyRow', dialog.rows)
-        local function row(profile) return profile.supplies[index] end
-        BotSlots.bindItem(line.slot, supplyEntries, 'You have no item.', row, edit, function(target, entry)
-            target.item = entry.id
-            if target.max == 0 then target.min, target.max = 20, 100 end
-        end)
-        for _, field in ipairs({ 'min', 'max' }) do
-            line[field].onValueChange = function(_, value) edit(function(profile) row(profile)[field] = value end) end
-        end
-        supplies[index] = line
-    end
-    dialog.minCapacity.label:setText(tr('Minimum capacity (oz):'))
-    dialog.minCapacity.value:setMaximum(BotServices.MAX_CAPACITY)
-    dialog.minStamina.label:setText(tr('Minimum stamina (hours):'))
-    dialog.minStamina.value:setMaximum(BotServices.MAX_STAMINA)
-    for _, field in ipairs({ 'minCapacity', 'minStamina' }) do
-        dialog[field].value.onValueChange = function(_, value) edit(function(profile) profile[field] = value end) end
-    end
-    dialog.closeButton.onClick, dialog.onEnter = closeDialogs, closeDialogs
-    refreshSupplies()
-end
-
 function newProfile()
     askName(tr('New Profile'), freeName(tr('Profile')), nil, function(name)
         BotData.addProfile(data, name)
@@ -408,7 +391,7 @@ end
 
 function exportCode()
     if not data then return end
-    local menu, from = g_ui.createWidget('PopupMenu'), window.exportButton
+    local menu, from = g_ui.createWidget('PopupMenu'), window.page.settings.shareBox.exportButton
     local profile, route = BotData.currentProfile(data), BotCavebotTab.getRoute()
     if route and #route.steps == 0 then route = nil end
     menu:setGameMenu(true)
@@ -603,20 +586,6 @@ local function toggleByKeyOf(fields)
     modules.game_textmessage.displayStatusMessage(tr(text) .. ': ' .. (on and tr('Off') or tr('On')))
 end
 
-function setReconnect(checked)
-    if not updating then
-        g_settings.set('autoReconnect', checked)
-    end
-end
-
-function setOption(option, checked)
-    if updating or not data then
-        return
-    end
-    BotData.currentProfile(data)[option] = checked
-    profileEdited()
-end
-
 function toggleStatus()
     BotStatusPanel.toggle()
     refreshStatus()
@@ -624,6 +593,12 @@ end
 
 function openKeys()
     modules.client_options.openOptionsCategory('Controls', 'General Hotkeys')
+end
+
+-- from the Settings tab: only to read them again
+function readTerms()
+    closeDialogs()
+    confirmBox = displayInfoBox(tr('Bot: Terms of Use'), tr(TERMS_TEXT))
 end
 
 function openScripts()
@@ -647,10 +622,10 @@ function show()
         showTerms(show)
         return
     end
-    refresh()
     window:show()
     window:raise()
     window:focus()
+    refresh()
 end
 
 function hide()
@@ -677,6 +652,8 @@ function botWindowController:onInit()
     g_ui.importStyle('combat')
     g_ui.importStyle('cavebot')
     g_ui.importStyle('supplies')
+    g_ui.importStyle('automation')
+    g_ui.importStyle('settings')
     window = g_ui.displayUI('botwindow')
     window:hide()
     window.profileBox.profiles.keepLanguage = true
@@ -691,7 +668,8 @@ function botWindowController:onInit()
         -- back from the Options: the shortcuts may have changed
         onFocusChange = function(_, focused)
             if focused and data then
-                refreshKeys()
+                BotSettingsTab.refreshKeys()
+                window.statusBox.detail:setText(detailText())
             end
         end
     })
@@ -701,7 +679,7 @@ function botWindowController:onInit()
     BotCombatTab.setup(window.page.combat, profile, profileEdited)
     BotCavebotTab.setup(window.page.cavebot, profile, profileEdited, {
         askText = askText, confirm = askYesNo, start = startCavebot, stop = stopCavebot,
-        chooseFile = chooseFile, showSupplies = showSupplies,
+        chooseFile = chooseFile,
         routeRenamed = function(old, new)
             for _, other in ipairs(data.profiles) do
                 if other.route == old then other.route = new end
@@ -710,17 +688,14 @@ function botWindowController:onInit()
             profileEdited()
         end
     })
+    BotSuppliesTab.setup(window.page.supplies, profile, profileEdited)
+    BotAutomationTab.setup(window.page.automation, profile, profileEdited)
+    BotSettingsTab.setup(window.page.settings, SHORTCUTS)
     BotStatusPanel.setup()
     refreshEvent = cycleEvent(function()
         if data and window:isVisible() then
-            window.importButton:setDisabledReason(busyReason())
-            if window.page.combat:isVisible() then
-                BotCombatTab.refreshState()
-            elseif window.page.cavebot:isVisible() then
-                BotCavebotTab.refreshState()
-            else
-                BotHealingTab.refreshState()
-            end
+            local page = PAGES[window.tabBar:getActiveTab()]
+            if page then page.refreshState() end
         end
         refreshStatus()
     end, REFRESH_MS)
@@ -830,6 +805,9 @@ function botWindowController:onTerminate()
     BotHealingTab.terminate()
     BotCombatTab.terminate()
     BotCavebotTab.terminate()
+    BotSuppliesTab.terminate()
+    BotAutomationTab.terminate()
+    BotSettingsTab.terminate()
     BotStatusPanel.terminate()
     closeDialogs()
     Keybind.delete(KEY_WINDOW_CATEGORY, KEY_WINDOW)

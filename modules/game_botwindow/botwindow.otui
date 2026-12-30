@@ -1,250 +1,168 @@
-// Bot window: the column on the left is the same in the three tabs. Each tab is a child of "page".
+// Bot window: the strip at the top (on/off and profile) is the same in every tab. Each tab is a child of "page".
 TibiaMainDialog
   id: botWindow
   !text: tr('Bot')
-  size: 860 572
+  size: 860 600
   @onEscape: modules.game_botwindow.hide()
 
-  BotBox
+  TibiaFrame2PixelUpFilled
     id: statusBox
-    !text: tr('Status')
     anchors.top: parent.top
     anchors.left: parent.left
-    width: 200
-    height: 90
+    width: 470
+    height: 50
 
     BotToggleButton
       id: toggleButton
-      anchors.top: parent.top
       anchors.left: parent.left
-      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 11
+      width: 130
+      !tooltip: tr('Turns the whole bot on or off.')
       @onClick: modules.game_botwindow.toggleRunning()
 
-    TibiaTextWrap
+    // "checked" is on
+    TibiaTextElide
       id: status
-      anchors.top: toggleButton.bottom
-      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.left: toggleButton.right
       anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      margin-top: 6
+      margin: 9 8 0 12
+      height: 15
+      text-align: left
 
-  BotBox
+      $checked:
+        color: $text-positive
+
+    TibiaTextElide
+      id: detail
+      anchors.top: status.bottom
+      anchors.left: toggleButton.right
+      anchors.right: parent.right
+      margin: 1 8 0 12
+      height: 15
+      text-align: left
+      color: $text-caption
+
+  TibiaFrame2PixelUpFilled
     id: profileBox
-    !text: tr('Profile')
-    anchors.top: statusBox.bottom
-    margin-top: 6
-    anchors.left: parent.left
-    width: 200
-    height: 166
-
-    TibiaComboBox
-      id: profiles
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-
-    TibiaButton
-      id: newButton
-      anchors.top: profiles.bottom
-      anchors.left: parent.left
-      margin-top: 6
-      width: 91
-      !text: tr('New')
-      @onClick: modules.game_botwindow.newProfile()
-
-    TibiaButton
-      id: renameButton
-      anchors.top: newButton.top
-      anchors.right: parent.right
-      width: 91
-      !text: tr('Rename')
-      @onClick: modules.game_botwindow.renameProfile()
-
-    TibiaButton
-      id: copyButton
-      anchors.top: newButton.bottom
-      anchors.left: parent.left
-      margin-top: 6
-      width: 91
-      !text: tr('Copy')
-      @onClick: modules.game_botwindow.copyProfile()
-
-    TibiaButton
-      id: deleteButton
-      anchors.top: copyButton.top
-      anchors.right: parent.right
-      width: 91
-      !text: tr('Delete')
-      @onClick: modules.game_botwindow.deleteProfile()
-
-    BotKeyRow
-      id: toggleKey
-      anchors.top: copyButton.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 8
-      !text: tr('On/off key:')
-
-    BotKeyRow
-      id: profileKey
-      anchors.top: toggleKey.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      margin-top: 4
-      !text: tr('Next profile key:')
-
-    TibiaButton
-      id: keysButton
-      anchors.bottom: parent.bottom
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Change Keys')
-      @onClick: modules.game_botwindow.openKeys()
-
-  BotBox
-    id: movementBox
-    !text: tr('Movement')
-    anchors.top: profileBox.bottom
-    margin-top: 6
-    anchors.left: parent.left
-    width: 200
-    height: 65
-
-    TibiaGuiHelp
-      id: help
-      anchors.top: parent.top
-      anchors.right: parent.right
-      margin-top: -19
-      margin-right: -4
-      !tooltip: tr('Casts the strongest haste spell of your vocation whenever you are not hasted.')
-
-    TibiaTextCheckBox
-      id: haste
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Auto haste')
-      @onCheckChange: modules.game_botwindow.setOption('haste', self:isChecked())
-
-    TibiaTextCheckBox
-      id: hasteInPz
-      anchors.top: prev.bottom
-      margin-top: 7
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Also in protection zones')
-      @onCheckChange: modules.game_botwindow.setOption('hasteInPz', self:isChecked())
-
-  BotBox
-    id: functionsBox
-    !text: tr('Functions')
-    anchors.top: movementBox.bottom
-    margin-top: 6
-    anchors.left: parent.left
-    width: 200
-    height: 65
-
-    TibiaGuiHelp
-      id: help
-      anchors.top: parent.top
-      anchors.right: parent.right
-      margin-top: -19
-      margin-right: -4
-      !tooltip: tr('Eats common food from your containers when you are almost hungry. Reconnect is the option of the character list and is not part of the profile.')
-
-    TibiaTextCheckBox
-      id: eat
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Eat food')
-      @onCheckChange: modules.game_botwindow.setOption('eat', self:isChecked())
-
-    TibiaTextCheckBox
-      id: reconnect
-      anchors.top: prev.bottom
-      margin-top: 7
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Reconnect')
-      @onCheckChange: modules.game_botwindow.setReconnect(self:isChecked())
-
-  BotBox
-    id: huntBox
-    !text: tr('Hunt')
-    anchors.top: functionsBox.bottom
-    margin-top: 6
-    anchors.left: parent.left
-    width: 200
-    height: 85
-
-    TibiaGuiHelp
-      id: help
-      anchors.top: parent.top
-      anchors.right: parent.right
-      margin-top: -19
-      margin-right: -4
-      !tooltip: tr('Change gold turns every full stack of coins in an open backpack into the next coin. Skin and stake use the obsidian knife and the blessed wooden stake on the corpses beside you, after the loot: by the cavebot at once, by hand after 3 seconds.')
-
-    TibiaTextCheckBox
-      id: changeGold
-      anchors.top: parent.top
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Change gold')
-      @onCheckChange: modules.game_botwindow.setOption('changeGold', self:isChecked())
-
-    TibiaTextCheckBox
-      id: skin
-      anchors.top: prev.bottom
-      margin-top: 7
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Skin corpses')
-      @onCheckChange: modules.game_botwindow.setOption('skin', self:isChecked())
-
-    TibiaTextCheckBox
-      id: stake
-      anchors.top: prev.bottom
-      margin-top: 7
-      anchors.left: parent.left
-      anchors.right: parent.right
-      !text: tr('Stake corpses')
-      @onCheckChange: modules.game_botwindow.setOption('stake', self:isChecked())
-
-  TibiaDialogTabBar
-    id: tabBar
     anchors.top: parent.top
     anchors.left: statusBox.right
     anchors.right: parent.right
-    margin-left: 11
-    button-image-x-offset: 8
+    margin-left: 8
+    height: 50
+
+    TibiaText
+      id: label
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 11
+      size: 54 20
+      text-align: left
+      !text: tr('Profile:')
+
+    TibiaComboBox
+      id: profiles
+      anchors.left: label.right
+      anchors.right: newButton.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 5
+      margin-right: 8
+      !tooltip: tr('Each profile keeps the choices of every tab.')
+
+    BotSmallButton
+      id: newButton
+      icon: /images/icons/icon-add
+      anchors.right: copyButton.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      !tooltip: tr('New Profile')
+      @onClick: modules.game_botwindow.newProfile()
+
+    BotSmallButton
+      id: copyButton
+      icon: /game_botwindow/images/icon-copy
+      anchors.right: renameButton.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      !tooltip: tr('Copy Profile')
+      @onClick: modules.game_botwindow.copyProfile()
+
+    BotSmallButton
+      id: renameButton
+      icon: /images/icons/icon-edit
+      anchors.right: deleteButton.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      !tooltip: tr('Rename Profile')
+      @onClick: modules.game_botwindow.renameProfile()
+
+    BotSmallButton
+      id: deleteButton
+      icon: /images/icons/icon-no
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 11
+      !tooltip: tr('Delete Profile')
+      @onClick: modules.game_botwindow.deleteProfile()
+
+  TibiaDialogTabBar
+    id: tabBar
+    anchors.top: statusBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 7
 
     TibiaDialogTab
       id: healing
       !text: tr('Healing')
-      tab-icon: /images/icons/icon-healing
+      !tooltip: tr('Spells and potions that keep you and your friends alive.')
+      tab-icon: /game_botwindow/images/tab-healing
       @onSelect: modules.game_botwindow.selectTab('healing')
 
     TibiaDialogTab
       id: combat
       !text: tr('Combat')
-      tab-icon: /images/icons/icon-damage
+      !tooltip: tr('Attacks, choice of the target and stance.')
+      tab-icon: /game_bossdifficulty/images/bds_start_fight_icon_enabled
       @onSelect: modules.game_botwindow.selectTab('combat')
 
     TibiaDialogTab
       id: cavebot
       !text: tr('Cavebot')
-      tab-icon: /images/icons/icon-pin
+      !tooltip: tr('Walks a route by itself, hunts and goes to town.')
+      tab-icon: /game_cyclopedia/images/tabs/icon-cyclopedia-map
       @onSelect: modules.game_botwindow.selectTab('cavebot')
 
-  TibiaSunkenRectangle
+    TibiaDialogTab
+      id: supplies
+      !text: tr('Supplies')
+      !tooltip: tr('What the cavebot carries and buys.')
+      tab-icon: /images/game/depot/icon-supplystash
+      @onSelect: modules.game_botwindow.selectTab('supplies')
+
+    TibiaDialogTab
+      id: automation
+      !text: tr('Automation')
+      !tooltip: tr('Haste, food, gold, corpses and trainings.')
+      tab-icon: /game_taskboard/assets/images/icon-weeklytasks
+      @onSelect: modules.game_botwindow.selectTab('automation')
+
+    TibiaDialogTab
+      id: settings
+      !text: tr('Settings')
+      !tooltip: tr('Shortcuts, status panel and sharing.')
+      tab-icon: /game_social/images/icon-friends-configuration
+      @onSelect: modules.game_botwindow.selectTab('settings')
+
+  UIWidget
     id: page
     anchors.top: tabBar.bottom
-    anchors.left: tabBar.left
+    anchors.left: parent.left
     anchors.right: parent.right
-    anchors.bottom: huntBox.bottom
-    margin-top: 6
+    anchors.bottom: separator.top
+    margin-top: 7
+    margin-bottom: $margin-unrelated
 
     BotHealingPage
       id: healing
@@ -261,6 +179,21 @@ TibiaMainDialog
       anchors.fill: parent
       visible: false
 
+    BotSuppliesPage
+      id: supplies
+      anchors.fill: parent
+      visible: false
+
+    BotAutomationPage
+      id: automation
+      anchors.fill: parent
+      visible: false
+
+    BotSettingsPage
+      id: settings
+      anchors.fill: parent
+      visible: false
+
   TibiaHorizontalSeparator
     id: separator
     anchors.left: parent.left
@@ -268,40 +201,16 @@ TibiaMainDialog
     anchors.bottom: closeButton.top
     margin-bottom: $margin-unrelated
 
-  TibiaButton
-    id: scriptsButton
+  // how the tab is used
+  TibiaTextElide
+    id: hint
     anchors.left: parent.left
-    anchors.bottom: parent.bottom
-    width: $button-width-widest
-    !text: tr('Advanced Scripts')
-    @onClick: modules.game_botwindow.openScripts()
-
-  TibiaButton
-    id: statusButton
-    anchors.left: scriptsButton.right
-    anchors.bottom: parent.bottom
-    margin-left: $margin-related
-    width: $button-width-widest
-    !text: tr('Status Panel')
-    @onClick: modules.game_botwindow.toggleStatus()
-
-  TibiaButton
-    id: importButton
-    anchors.left: statusButton.right
-    anchors.bottom: parent.bottom
-    margin-left: $margin-related
-    width: 91
-    !text: tr('Import')
-    @onClick: modules.game_botwindow.importCode()
-
-  TibiaButton
-    id: exportButton
-    anchors.left: importButton.right
-    anchors.bottom: parent.bottom
-    margin-left: $margin-related
-    width: 91
-    !text: tr('Export')
-    @onClick: modules.game_botwindow.exportCode()
+    anchors.right: closeButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-right: 10
+    height: 16
+    text-align: left
+    color: $text-caption
 
   TibiaButton
     id: closeButton

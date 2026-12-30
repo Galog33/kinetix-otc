@@ -1,8 +1,8 @@
 Module
   name: game_botwindow
-  description: Bot window (Healing, Combat and Cavebot) with its own engine
+  description: Bot window (Healing, Combat, Cavebot, Supplies, Automation and Settings) with its own engine
   author: otclient
   sandboxed: true
-  scripts: [ data, queue, engine, healing, combat, routes, recorder, cavebot, services, importer, extras, share, game, slots, healingtab, combattab, cavebottab, statuspanel, botwindow ]
+  scripts: [ data, queue, engine, healing, combat, routes, recorder, cavebot, services, importer, extras, share, game, slots, healingtab, combattab, cavebottab, suppliestab, automationtab, settingstab, statuspanel, botwindow ]
   @onLoad: botWindowController:init()
   @onUnload: botWindowController:terminate()

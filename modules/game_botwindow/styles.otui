@@ -1,17 +1,34 @@
 // Styles of the bot window. Margins between siblings are 1 px bigger than the gap (the anchor starts on the last pixel).
 
-// "name: value" of the shortcuts, the value at the right edge
-BotKeyRow < TibiaText
-  height: 14
-  text-align: left
+// a shortcut: what it does and its key at the right edge
+BotKeyRow < UIWidget
+  height: 26
 
   TibiaTextDefault
     id: value
     anchors.top: parent.top
-    anchors.bottom: parent.bottom
     anchors.right: parent.right
-    text-auto-resize: true
+    height: 16
+    text-horizontal-auto-resize: true
     text-align: right
+
+    $on:
+      color: $text-disabled
+
+  TibiaTextElide
+    id: label
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: value.left
+    margin-right: 8
+    height: 16
+    text-align: left
+
+  TibiaHorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
 
 // on/off: grey while off, green while on
 BotToggleButton < TibiaButtonHigh
@@ -24,8 +41,155 @@ BotToggleButton < TibiaButtonHigh
     image-source: /images/ui/buttons/button-green-down
     text-offset: 1 2
 
+// a button with a small icon at the left, as those of the guild window
+BotIconButton < TibiaButton
+  width: 96
+  padding-left: 18
+  text-offset: 8 1
+  icon-align: left
+  icon-offset: 6 0
+  icon-color: white
+
+  $pressed:
+    text-offset: 9 2
+    icon-offset: 7 1
+
+  $disabled:
+    icon-color: #ffffff60
+
+// only the icon: what it does is in the tooltip
+BotSmallButton < TibiaButton
+  width: 22
+  icon-align: center
+  icon-color: white
+
+  $disabled:
+    icon-color: #ffffff60
+
 BotBox < TibiaFrame2PixelUpFilledWithCaption
-  padding: 22 7 7 7
+  padding: 24 9 9 9
+
+// a paragraph that explains what is beside it
+BotNote < TibiaTextWrap
+  color: $text-caption
+  phantom: true
+
+// the help stays on the caption of the box
+BotBoxHelp < TibiaGuiHelp
+  id: help
+  anchors.top: parent.top
+  anchors.right: parent.right
+  margin-top: -21
+  margin-right: -6
+
+// spell or item: a cross while it is empty, a red edge when its row is on and cannot act (the reason is in the row)
+BotSlot < UIButton
+  size: 34 34
+  image-source: /images/ui/containerslot
+  focusable: false
+  cursor: pointer
+  $!on !hover:
+    border-width: 0
+  $hover !on:
+    border-width: 1
+    border-color: $text-caption
+  $on:
+    border-width: 1
+    border-color: $text-error
+
+  UIWidget
+    id: empty
+    anchors.centerIn: parent
+    image-source: /images/icons/icon-add
+    image-auto-resize: true
+    opacity: 0.35
+    phantom: true
+
+  UIWidget
+    id: spell
+    anchors.centerIn: parent
+    size: 32 32
+    phantom: true
+
+  UIItem
+    id: item
+    anchors.centerIn: parent
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  TibiaTextWhite
+    id: count
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-right: 1
+    height: 12
+    text-auto-resize: true
+    text-align: right
+    font: $font-small
+    phantom: true
+
+// box, slot, name of what is in the slot and, under it, what it is or why it cannot act
+BotRow < UIWidget
+  height: 34
+
+  TibiaCheckBox
+    id: on
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    !tooltip: tr('Turns this row on or off.')
+
+  BotSlot
+    id: slot
+    anchors.left: on.right
+    anchors.top: parent.top
+    margin-left: 7
+
+// the two lines of a row: the row says where they end. "checked" is a row that is on, "on" one that cannot act
+BotRowTitle < TibiaTextElide
+  id: title
+  anchors.left: slot.right
+  anchors.top: slot.top
+  margin: 2 8 0 8
+  height: 15
+  text-align: left
+
+  $checked:
+    color: $text-default
+
+BotRowInfo < TibiaTextElide
+  id: info
+  anchors.left: slot.right
+  anchors.top: slot.top
+  margin: 17 8 0 8
+  height: 15
+  text-align: left
+  color: $text-caption
+
+  $on:
+    color: $text-warning
+
+// between two rows
+BotLine < TibiaHorizontalSeparator
+  anchors.left: parent.left
+  anchors.right: parent.right
+
+BotColumnTitle < TibiaTextCaption
+  height: 14
+  text-align: center
+
+// covers a block the vocation has no use for
+BotLock < TibiaDisabledOverlay
+  anchors.fill: parent
+  phantom: false
+  visible: false
+  !tooltip: tr('No spell of your vocation fits here.')
+
+  UIWidget
+    anchors.centerIn: parent
+    image-source: /images/icons/icon-lock-grey
+    image-auto-resize: true
+    phantom: true
 
 BotTermsWindow < TibiaMainDialog
   !text: tr('Bot: Terms of Use')
