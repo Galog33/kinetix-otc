@@ -368,25 +368,17 @@ end
 -- =============================================*/
 --- Executes the action assigned to a button
 function onExecuteAction(button, isPress)
-    local cache = getButtonCache(button)
-    if cache.lastClick > g_clock.millis() then
-        return true
-    end
-
     if modules.game_interface.getMainRightPanel():isFocusable() or modules.game_interface.getLeftPanel():isFocusable() then
         return true
     end
 
-    if not isPress then
-        button.cache.nextDownKey = g_clock.millis() + 500
-    end
-
-    if isPress and button.cache.nextDownKey > g_clock.millis() then
+    -- every new press or click runs; only the auto-repeat of a held key is throttled
+    local now = g_clock.millis()
+    if isPress and button.cache.nextDownKey > now then
         return true
     end
+    button.cache.nextDownKey = now + (isPress and 600 or 500)
 
-    local cooldown = isPress and 600 or 150
-    button.cache.lastClick = g_clock.millis() + cooldown
     local action = button.cache.actionType
     if action == 0 then
         return true
@@ -558,7 +550,6 @@ function getButtonCache(button)
             actionType = 0,
             upgradeTier = 0,
             hotkey = nil,
-            lastClick = 0,
             nextDownKey = 0,
             isDragging = false,
             buttonIndex = 0,
@@ -584,7 +575,6 @@ function getButtonCache(button)
             actionType = 0,
             upgradeTier = 0,
             hotkey = nil,
-            lastClick = 0,
             nextDownKey = 0,
             isDragging = false,
             buttonIndex = 0,
@@ -672,7 +662,6 @@ function resetButtonCache(button)
     c.actionType = 0
     c.upgradeTier = 0
     c.hotkey = nil
-    c.lastClick = 0
     c.nextDownKey = 0
     c.isDragging = false
     c.buttonIndex = 0

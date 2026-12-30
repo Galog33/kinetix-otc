@@ -316,14 +316,37 @@ step(function()
         local realEquip, sentEquip = g_game.equipItemId, nil
         g_game.equipItemId = function(id, tier) sentEquip = { id, tier } end
         inventory[InventorySlotFinger] = Item.create(WORN_RING, 1)
-        ring.cache.lastClick, ring.cache.nextDownKey = 0, 0
         mod.onExecuteAction(ring, false)
         eq(sentEquip and sentEquip[1], WORN_RING, 'worn version sent')
         inventory[InventorySlotFinger] = nil
-        sentEquip, ring.cache.lastClick, ring.cache.nextDownKey = nil, 0, 0
+        sentEquip = nil
         mod.onExecuteAction(ring, false)
         eq(sentEquip and sentEquip[1], SMART_RING, 'not worn: the ring of the action is equipped')
         g_game.equipItemId = realEquip
+    end)
+    test('presses: every new one runs, only the auto-repeat of a held key is throttled', function()
+        local potion = button(1, 7)
+        local realUse, realMillis, now, used = g_game.useInventoryItemWith, g_clock.millis, 100000, 0
+        g_game.useInventoryItemWith = function() used = used + 1 end
+        g_clock.millis = function() return now end
+        local function at(time, isPress) now = time; mod.onExecuteAction(potion, isPress) end
+        local ok, err = pcall(function()
+            potion.cache.nextDownKey = 0
+            for i = 1, 20 do at(100000 + i * 100, false) end
+            eq(used, 20, 'rapid taps')
+            used = 0
+            at(200000, false); at(200000, true)
+            eq(used, 1, 'key down + first key press')
+            at(200499, true); eq(used, 1, 'held, before 500 ms')
+            at(200500, true); eq(used, 2, 'first repeat')
+            at(201099, true); eq(used, 2, 'held, before the next repeat')
+            at(201100, true); eq(used, 3, 'second repeat')
+            at(201150, false); at(201150, true)
+            eq(used, 4, 'tap right after releasing a held key')
+        end)
+        g_game.useInventoryItemWith, g_clock.millis = realUse, realMillis
+        potion.cache.nextDownKey = 0
+        if not ok then error(err, 0) end
     end)
     test('button menu: the official options, without "Assign Action"', function()
         local ring = button(1, 14)
