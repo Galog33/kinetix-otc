@@ -3233,6 +3233,8 @@ function extendedViewCanSee(bool)
     gameBottomPanel:setImageSource('')
     gameBottomPanel:setPhantom(true)
     gameBottomPanel:show()
+    -- Showing the panel may restore the current tab scrollbar.
+    scrollbar:setVisible(false)
 end
 
 function returnChat()
