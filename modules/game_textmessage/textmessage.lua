@@ -297,10 +297,10 @@ local function getMessageTab(mode, channelId)
     if channelId and not (isParty and channelId == 0) then
         local tab = modules.game_console.getChannelTab(channelId)
         if tab then
-            return tab:getText()
+            return tab
         end
     end
-    return tr('Server Log')
+    return modules.game_console.serverTab
 end
 
 -- Whether a message may be written in the game window. name: who spoke, for the spells
@@ -388,7 +388,8 @@ function displayLocalMessage(text, onScreen)
     if not g_game.isOnline() then
         return
     end
-    modules.game_console.addText(text, MessageSettings.serverLog, tr('Server Log'))
+    local console = modules.game_console
+    console.addText(text, MessageSettings.serverLog, console.serverTab)
     if onScreen and isShownOnScreen(MessageModes.Status) then
         showOnScreen('statusLabel', text, TextColors.white)
     end
@@ -423,16 +424,16 @@ function displayMessage(mode, text, channelId)
         end
         text = ItemsDatabase.setColorLootMessage(text)
         -- an open Loot channel gets every loot message, even without Show Info Messages (FUN_14026df90)
-        local lootTab = tr(msgtype.consoleTab)
-        local isOpen = console.getTab(lootTab) ~= nil
-        if isOpen or not msgtype.consoleOption or modules.client_options.getOption(msgtype.consoleOption) then
-            console.addText(text, lineType, isOpen and lootTab or tr('Server Log'))
+        local lootTab = console.getLootTab()
+        if lootTab or not msgtype.consoleOption or modules.client_options.getOption(msgtype.consoleOption) then
+            console.addText(text, lineType, lootTab or console.serverTab)
         end
     elseif msgtype.channel then
         console.addText(text, msgtype, getMessageTab(mode, channelId))
     elseif msgtype.consoleTab and
         (not msgtype.consoleOption or modules.client_options.getOption(msgtype.consoleOption)) then
-        console.addText(text, msgtype, tr(msgtype.consoleTab))
+        local tab = msgtype.consoleTab == 'Server Log' and console.serverTab or console.defaultTab
+        console.addText(text, msgtype, tab)
     end
 
     if msgtype.screenTarget and isShownOnScreen(mode) then

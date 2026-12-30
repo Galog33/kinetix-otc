@@ -1041,11 +1041,18 @@ function getTab(name)
 end
 
 function getChannelTab(channelId)
-    local channel = channels[channelId]
-    if channel then
-        return getTab(channel)
+    if channelId == nil then
+        return nil
     end
-    return nil
+    for _, tab in ipairs(consoleTabBar:getTabs()) do
+        if tab.channelId == channelId then
+            return tab
+        end
+    end
+end
+
+function getLootTab()
+    return getChannelTab(LOOT_CHANNEL_ID)
 end
 
 function getCurrentTab()
@@ -1301,8 +1308,10 @@ function addPrivateText(text, speaktype, name, isPrivateCommand, creatureName, s
     addTabText(text, speaktype, privateTab, creatureName, nil, statement)
 end
 
-function addText(text, speaktype, tabName, creatureName, statement)
-    local tab = getTab(tabName)
+function addText(text, speaktype, tab, creatureName, statement)
+    if type(tab) == 'string' then
+        tab = getTab(tab)
+    end
     if tab ~= nil then
         addTabText(text, speaktype, tab, creatureName, nil, statement)
         if tab == serverTab then
@@ -2459,7 +2468,7 @@ function onTalk(name, level, mode, message, channelId, creaturePos, statementId)
     -- client.exe 15.40: what a gamemaster says to everybody or in private goes, in red, to the Server Log and to the
     -- channels that show the server messages, and to the game window
     if mode == MessageModes.GamemasterBroadcast or mode == MessageModes.GamemasterPrivateFrom then
-        addText(newLine(message, name, level), SpeakTypesSettings.broadcast, tr('Server Log'), name,
+        addText(newLine(message, name, level), SpeakTypesSettings.broadcast, serverTab, name,
             { id = statementId or 0, text = message })
         modules.game_textmessage.displayGamemasterMessage(name, message)
         return
@@ -2525,13 +2534,13 @@ function onTalk(name, level, mode, message, channelId, creaturePos, statementId)
             modules.game_textmessage.displayPrivateMessage(name, message)
         end
     else
-        local channel = not isLocal and channels[channelId]
-        if not channel and (isLocal or channelId == 0) then
-            channel = tr('Local Chat')
+        local tab = not isLocal and getChannelTab(channelId)
+        if not tab and (isLocal or channelId == 0) then
+            tab = defaultTab
         end
 
-        if channel then
-            addText(line, speaktype, channel, name, statement)
+        if tab then
+            addText(line, speaktype, tab, name, statement)
             if not isLocal then
                 playChatSound(speaktype, name, channelId)
             end
