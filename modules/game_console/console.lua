@@ -3225,15 +3225,14 @@ function extendedViewCanSee(bool)
         widget:setVisible(widget == consoleContentPanel)
     end
     state.visibility[buffer] = buffer:isExplicitlyVisible()
-    state.visibility[scrollbar] = scrollbar:isExplicitlyVisible()
     consoleContentPanel:disable()
     buffer:setVisible(true)
-    scrollbar:setVisible(false)
     buffer:setImageSource('')
     gameBottomPanel:setImageSource('')
     gameBottomPanel:setPhantom(true)
     gameBottomPanel:show()
-    -- Showing the panel may restore the current tab scrollbar.
+    -- Showing the panel restores the current tab scrollbar. Record that state.
+    state.visibility[scrollbar] = scrollbar:isExplicitlyVisible()
     scrollbar:setVisible(false)
 end
 
