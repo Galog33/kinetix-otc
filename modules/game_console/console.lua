@@ -827,8 +827,13 @@ function clear()
         returnChat()
     end
     -- close channels
-    for _, channelName in pairs(channels) do
-        local tab = consoleTabBar:getTab(channelName)
+    for channelId, channelName in pairs(channels) do
+        local tab
+        if type(channelId) == 'number' then
+            tab = getChannelTab(channelId)
+        else
+            tab = consoleTabBar:getTab(channelName)
+        end
         if tab and tab ~= defaultTab and tab ~= serverTab and not tab.npcChat then
             consoleTabBar:removeTab(tab)
         end
@@ -2605,7 +2610,7 @@ function onCloseChannel(channelId)
     local channel = channels[channelId]
     if channel then
         -- client.exe 15.40: the tab stays, with what was said and the notice in red
-        local tab = getTab(channel)
+        local tab = getChannelTab(channelId)
         if tab then
             tab.channelId = nil
             tab.ownerPrivateChannel = nil
@@ -3125,12 +3130,9 @@ function onChannelEvent(channelId, name, type)
         return
     end
 
-    local channel = channels[channelId]
-    if channel then
-        local tab = getTab(channel)
-        if tab then
-            addTabText(tr(fmt, name), SpeakTypesSettings.channelEvent, tab)
-        end
+    local tab = getChannelTab(channelId)
+    if tab then
+        addTabText(tr(fmt, name), SpeakTypesSettings.channelEvent, tab)
     end
 end
 
