@@ -1,12 +1,6 @@
 // Window of the characters on sale. In the official game this is on the website: the layout is ours, with the components
 // of the client. The window that puts a character on sale is official and is in game_charactertrade.
 
-BazaarButtonIcon < UIWidget
-  anchors.centerIn: parent
-  image-source: /game_store/images/icon-charactertrade
-  image-auto-resize: true
-  phantom: true
-
 // a small picture of any size, in the middle of a place that is always the same: setBazaarIcon (card.lua)
 BazaarIcon < UIWidget
   size: 14 16

@@ -267,7 +267,7 @@ end
 
 -- Messages of the server: templates with parts that change, one table per language (see data/locales/pt-server.lua)
 local serverTexts = {}
-local PART_PATTERNS = { d = '([%d.,]*%d)', n = '(.-)', s = '(.-)', t = '(.-)', p = 's?' }
+local PART_PATTERNS = { d = '([%d.,]*%d)', n = '(.-)', s = '(.-)', t = '(.-)', w = '(.-)', p = 's?' }
 
 -- "{n} loses {d} mana." -> its pattern, the kind of each part and the longest fixed piece, searched first
 local function compileTemplate(template, translation)
@@ -317,6 +317,8 @@ local function translatePart(locale, kind, part)
         return (part:gsub('^[Aa]n? ', ''):gsub('^the ', ''))
     elseif kind == 't' then
         return locale.terms[part] or (part:gsub('%a+', locale.words))
+    elseif kind == 'w' then
+        return trServer(part)
     end
     return part
 end

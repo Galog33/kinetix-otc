@@ -1945,14 +1945,12 @@ end
 -- opens the Store at one offer (official onClickedOpenStoreOffer of the outfit window). The server may send the offer
 -- id 0 (the Canary does): then the Store searches for the name, which is our fallback, not the official behaviour.
 function openOffer(offerId, name)
-    if not controllerShop.ui then
-        return
-    end
-    show()
     if offerId and offerId > 0 then
-        g_game.sendRequestStoreOfferById(offerId, 0, StoreSource.OtherWindow)
+        openShortcut(function() g_game.sendRequestStoreOfferById(offerId, 0, StoreSource.OtherWindow) end)
     elseif name and name ~= '' then
-        g_game.sendRequestStoreSearch(name, 0, StoreSource.OtherWindow)
+        openShortcut(function() g_game.sendRequestStoreSearch(name, 0, StoreSource.OtherWindow) end)
+    else
+        show()
     end
 end
 

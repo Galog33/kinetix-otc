@@ -1,0 +1,8 @@
+Module
+  name: game_battlepass
+  description: Battle pass window (missions, the road with its chests, the shop, past seasons)
+  author: Kinetix
+  sandboxed: true
+  scripts: [ protocol, texts, missions, road, shop, dialogs, window, battlepass ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -32,6 +32,8 @@ CurrencyDetails = {
     LesserFragments = { '/images/game/wheel/icon-fragments-lesser', 'Lesser Fragments' },
     GreaterFragments = { '/images/game/wheel/icon-fragments-greater', 'Greater Fragments' },
     BountyPoints = { '/game_taskboard/assets/images/icon-currency-bountypoints', 'Bounty Points' },
+    -- not in the official list: the shop of the battle pass
+    BattlePassPoints = { '/game_battlepass/images/icon-points', 'Battle Pass Points' },
     TaskReroll = { '/game_taskboard/assets/images/icon-currency-taskreroll', 'Bounty Reroll Token' },
     SoulSeals = { '/game_taskboard/assets/images/icon-currency-soulseals', 'Soulseals' },
     EliteBountyPoints = { '/game_taskboard/assets/images/icon-currency-elite-bountypoints', 'Elite Bounty Points' },

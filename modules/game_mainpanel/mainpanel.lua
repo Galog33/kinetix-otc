@@ -24,6 +24,7 @@ local CONTROL_BUTTON_NAMES = {
     QuestLogTracker = 'Quest Tracker',
     unjustifiedPointsButton = 'Unjustified Points',
     instanceButton = 'Instances',
+    battlePassButton = 'Battle Pass',
     preyButton = 'Prey Dialog',
     preyTrackerButton = 'Prey Tracker',
     taskboardTrackerButton = 'Kill Tracker',
