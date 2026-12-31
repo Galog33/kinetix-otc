@@ -64,6 +64,7 @@ public:
     void setOpacity(float opacity);
     void setResolution(const Size& resolution);
     void updateTime();
+    void restartTime(); // u_Time counts from now on
 
     void addMultiTexture(const std::string& file);
     void bindMultiTextures() const;

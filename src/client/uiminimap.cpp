@@ -25,6 +25,7 @@
 
 #include "minimap.h"
 #include "satellitemap.h"
+#include "framework/graphics/drawpoolmanager.h"
 #include "uimapanchorlayout.h"
 #include "framework/otml/otmlnode.h"
 #include "framework/ui/uilayout.h"
@@ -44,6 +45,95 @@ void UIMinimap::drawSelf(const DrawPoolType drawPane)
         g_satelliteMap.drawStaticMinimap(getPaddingRect(), m_cameraPosition, m_scale, m_color);
     else
         g_minimap.draw(getPaddingRect(), m_cameraPosition, m_scale, m_color);
+
+    drawOutline();
+}
+
+Point UIMinimap::getTileCorner(const Point& tile, const Rect& screenRect) const
+{
+    return g_minimap.getTilePoint(Position(tile.x, tile.y, m_cameraPosition.z), screenRect, m_cameraPosition, m_scale) - (Point(1) * m_scale) / 2;
+}
+
+void UIMinimap::drawOutlineShade(const Rect& screenRect)
+{
+    const auto it = m_outlinedRows.find(m_cameraPosition.z);
+    if (it == m_outlinedRows.end())
+        return;
+
+    static const Color shade(0, 0, 0, 120);
+    static const std::vector<std::pair<int, int>> none;
+    const auto& rows = it->second;
+    const auto rowAt = [&](const int y) -> const auto& {
+        const auto row = rows.find(y);
+        return row != rows.end() ? row->second : none;
+    };
+
+    const int left = screenRect.left();
+    const int right = screenRect.right() + 1;
+    const int reach = static_cast<int>(screenRect.height() / m_scale / 2) + 2;
+    const int last = m_cameraPosition.y + reach;
+    int y = std::max<int>(m_cameraPosition.y - reach, 0);
+    while (y <= last) {
+        // rows alike are drawn as one
+        const auto& runs = rowAt(y);
+        int next = y + 1;
+        while (next <= last && rowAt(next) == runs)
+            ++next;
+
+        const int top = getTileCorner(Point(0, y), screenRect).y;
+        const int height = getTileCorner(Point(0, next), screenRect).y - top;
+        int from = left;
+        const auto fill = [&](const int to) {
+            if (to > from && height > 0)
+                g_drawPool.addFilledRect(Rect(from, top, to - from, height), shade);
+        };
+        for (const auto& [first, end] : runs) {
+            fill(std::min<int>(getTileCorner(Point(first, y), screenRect).x, right));
+            from = std::max<int>(from, getTileCorner(Point(end + 1, y), screenRect).x);
+        }
+        fill(right);
+        y = next;
+    }
+}
+
+void UIMinimap::drawOutline()
+{
+    const auto it = m_outline.find(m_cameraPosition.z);
+    if (it == m_outline.end())
+        return;
+
+    const auto& screenRect = getPaddingRect();
+    if (screenRect.isEmpty())
+        return;
+
+    const auto oldClipRect = g_drawPool.getClipRect();
+    g_drawPool.setClipRect(screenRect);
+    drawOutlineShade(screenRect);
+
+    // The line has a light core with the color around it. Far away there is only room for the color.
+    const int core = m_scale >= 4.f ? 2 : 1;
+    const auto draw = [&](const int width, const Color& color) {
+        const int shift = (width - core) / 2;
+        for (const auto& [from, to] : it->second) {
+            Point start = getTileCorner(from, screenRect) - Point(shift);
+            const auto& end = getTileCorner(to, screenRect) - Point(shift);
+            // The draw pool takes two rects in a row from the same corner as one and drops the second: a piece that goes
+            // down starts after the one across, which already fills the corner.
+            if (from.x == to.x)
+                start.y += width;
+            const Rect line(start, Size(std::max<int>(end.x - start.x, 0) + width, std::max<int>(end.y - start.y, 0) + width));
+            if (line.intersects(screenRect))
+                g_drawPool.addFilledRect(line, color);
+        }
+    };
+    if (m_scale < 4.f)
+        draw(core, m_outlineColor);
+    else {
+        const auto lighter = [](const uint8_t part) { return static_cast<uint8_t>(part + (255 - part) * 3 / 5); };
+        draw(core + 2, m_outlineColor);
+        draw(core, Color(lighter(m_outlineColor.r()), lighter(m_outlineColor.g()), lighter(m_outlineColor.b())));
+    }
+    g_drawPool.setClipRect(oldClipRect);
 }
 
 bool UIMinimap::setZoom(const int8_t zoom)

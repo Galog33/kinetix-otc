@@ -90,12 +90,44 @@ public:
     }
     bool isUseStaticMinimap() const { return m_useStaticMinimap; }
 
+    // Line around an area of the map: straight pieces that go along the sides of the tiles, from the corner of one tile to
+    // the corner of another on the same row or column.
+    void addOutline(const uint8_t z, const uint16_t fromX, const uint16_t fromY, const uint16_t toX, const uint16_t toY)
+    {
+        m_outline[z].emplace_back(Point(fromX, fromY), Point(toX, toY));
+        repaint();
+    }
+    // Tiles inside of the line, one row at a time: the rest of the floor is drawn darker.
+    void addOutlinedRow(const uint8_t z, const uint16_t y, const uint16_t firstX, const uint16_t lastX)
+    {
+        m_outlinedRows[z][y].emplace_back(firstX, lastX);
+        repaint();
+    }
+    void clearOutline()
+    {
+        m_outline.clear();
+        m_outlinedRows.clear();
+        repaint();
+    }
+    void setOutlineColor(const Color& color)
+    {
+        m_outlineColor = color;
+        repaint();
+    }
+
 protected:
     virtual void onZoomChange(int zoom, int oldZoom);
     virtual void onCameraPositionChange(const Position& position, const Position& oldPosition);
     void onStyleApply(std::string_view styleName, const OTMLNodePtr& styleNode) override;
 
 private:
+    void drawOutline();
+    void drawOutlineShade(const Rect& screenRect);
+    Point getTileCorner(const Point& tile, const Rect& screenRect) const;
+
+    std::unordered_map<uint8_t, std::vector<std::pair<Point, Point>>> m_outline;
+    std::unordered_map<uint8_t, std::map<int, std::vector<std::pair<int, int>>>> m_outlinedRows;
+    Color m_outlineColor{ Color::red };
     Rect m_mapArea;
     Position m_cameraPosition;
     float m_scale{ 1.f };

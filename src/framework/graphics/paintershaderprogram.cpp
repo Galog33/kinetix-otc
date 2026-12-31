@@ -131,6 +131,8 @@ void PainterShaderProgram::setResolution(const Size& resolution)
     m_resolution = resolution;
 }
 
+void PainterShaderProgram::restartTime() { m_startTime = g_clock.seconds(); }
+
 void PainterShaderProgram::updateTime()
 {
     const float time = g_clock.seconds() - m_startTime;

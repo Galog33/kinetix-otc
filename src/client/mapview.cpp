@@ -102,6 +102,7 @@ void MapView::registerEvents() {
                 m_shader->setUniformValue(ShaderManager::MAP_CENTER_COORD, center.x / static_cast<float>(m_rectDimension.width()), 1.f - center.y / static_cast<float>(m_rectDimension.height()));
                 m_shader->setUniformValue(ShaderManager::MAP_GLOBAL_COORD, globalCoord.x / static_cast<float>(m_rectDimension.height()), globalCoord.y / static_cast<float>(m_rectDimension.height()));
                 m_shader->setUniformValue(ShaderManager::MAP_ZOOM, m_pool->getScaleFactor());
+                m_shader->setUniformValue(ShaderManager::MAP_TILES, static_cast<float>(m_drawDimension.width()), static_cast<float>(m_drawDimension.height()));
 
                 Point last = transformPositionTo2D(camera, m_shaderPosition);
                 //Reverse vertical axis.
@@ -1117,7 +1118,10 @@ void MapView::setShader(const std::string_view name, const float fadein, const f
         m_fadeInTime = fadein;
         m_fadeOutTime = fadeout;
 
-        if (shader) m_shaderPosition = getCameraPosition();
+        if (shader) {
+            m_shaderPosition = getCameraPosition();
+            shader->restartTime(); // an effect that plays once starts from its beginning
+        }
     });
 }
 

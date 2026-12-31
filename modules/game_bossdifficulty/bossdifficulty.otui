@@ -330,6 +330,15 @@ TibiaMainDialog
       anchors.right: parent.right
       margin-top: 10
 
+    // EXTENSION of our server: the fight goes on in a copy of the room that is only of this team
+    TibiaTextCheckBox
+      id: instance
+      anchors.verticalCenter: cancelButton.verticalCenter
+      anchors.left: parent.left
+      width: 220
+      visible: false
+      !text: tr('Fight in an instance')
+
     TibiaButton
       id: cancelButton
       anchors.bottom: parent.bottom

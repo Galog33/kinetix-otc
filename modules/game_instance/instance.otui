@@ -1,0 +1,686 @@
+// Bar at the bottom of the game view (the copy of a hunt, or the question of the lever of a boss), window of the sidebar
+// with the time of the day, and the window that confirms a purchase.
+
+InstanceBarSeparator < TibiaVerticalSeparator
+  anchors.verticalCenter: parent.verticalCenter
+  height: 24
+
+InstanceBarText < TibiaTextWrap
+  anchors.top: parent.top
+  anchors.bottom: parent.bottom
+  text-align: left
+  phantom: false
+
+InstanceBlessing < UIWidget
+  size: 20 20
+  image-source: /game_blessing/images/blessings-icons
+  image-smooth: true
+  phantom: true
+
+  UIWidget
+    id: missing
+    anchors.centerIn: parent
+    size: 12 9
+    image-source: /images/icons/icon-no
+    phantom: true
+
+InstanceBar < TibiaFrame2PixelUpFilled
+  size: 500 36
+  anchors.bottom: parent.bottom
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-bottom: 26 // over the line of the status messages
+  phantom: false
+  focusable: false
+
+  TibiaFrame1PixelDownBackdrop
+    id: portal
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    size: 26 26
+
+    UIWidget
+      id: image
+      anchors.centerIn: parent
+      size: 24 24
+      image-source: /game_instance/images/portal
+      phantom: true
+
+  UIWidget
+    id: visit
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: portal.right
+    anchors.right: parent.right
+    margin: 2 5 2 7
+    phantom: true
+
+    TibiaButton
+      id: fold
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      width: 16
+      padding: 0
+      icon-align: center
+      @onClick: modules.game_instance.fold()
+
+    InstanceBarSeparator
+      id: afterGo
+      anchors.right: fold.left
+      margin-right: 5
+
+    TibiaButton
+      id: go
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: afterGo.left
+      margin-right: 5
+      width: 62
+      @onClick: modules.game_instance.toggle()
+
+    InstanceBarSeparator
+      id: beforeGo
+      anchors.right: go.left
+      margin-right: 5
+
+    // the losses and the time: a click opens the window of the sidebar
+    UIWidget
+      id: day
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: beforeGo.left
+      margin-right: 5
+      size: 106 20
+      @onClick: modules.game_instance.toggleWindow()
+
+      TibiaFrame1PixelDownBackdrop
+        id: losses
+        anchors.left: parent.left
+        anchors.top: parent.top
+        size: 40 20
+        phantom: true
+
+        UIWidget
+          id: loot
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 5
+          image-source: /images/game/prey/official/prey-bonus-improved-loot-small
+          image-auto-resize: true
+          phantom: true
+
+        UIWidget
+          id: experience
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 4
+          image-source: /images/game/prey/official/prey-bonus-improved-xp-small
+          image-auto-resize: true
+          phantom: true
+
+      TibiaFrame1PixelDownBackdrop
+        id: time
+        anchors.right: parent.right
+        anchors.top: parent.top
+        size: 62 20
+        phantom: true
+
+        TibiaText
+          id: label
+          anchors.fill: parent
+          text-align: center
+          phantom: true
+
+    UIWidget
+      id: blessings
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: beforeGo.left
+      margin-right: 5
+      size: 106 20
+      layout:
+        type: horizontalBox
+        spacing: 1
+
+    InstanceBarSeparator
+      id: beforeDay
+      anchors.right: day.left
+      margin-right: 5
+
+    InstanceBarText
+      id: text
+      anchors.left: parent.left
+      anchors.right: beforeDay.left
+      margin-right: 5
+
+  UIWidget
+    id: rooms
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    anchors.left: portal.right
+    anchors.right: parent.right
+    margin: 2 5 2 7
+    phantom: true
+
+    TibiaButton
+      id: cancel
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: parent.right
+      width: 70
+      !text: tr('Cancel')
+      @onClick: modules.game_instance.chooseRoom()
+
+    InstanceBarSeparator
+      id: beforeCancel
+      anchors.right: cancel.left
+      margin-right: 5
+
+    TibiaButton
+      id: copy
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: beforeCancel.left
+      margin-right: 5
+      width: 86
+      !text: tr('Instance')
+      @onClick: modules.game_instance.chooseRoom('copy')
+
+    TibiaButton
+      id: common
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.right: copy.left
+      margin-right: 5
+      width: 86
+      !text: tr('Common room')
+      @onClick: modules.game_instance.chooseRoom('common')
+
+    InstanceBarSeparator
+      id: beforeCommon
+      anchors.right: common.left
+      margin-right: 5
+
+    InstanceBarText
+      id: text
+      anchors.left: parent.left
+      anchors.right: beforeCommon.left
+      margin-right: 5
+
+// ---------------------------------------------------------------- window of the sidebar
+
+InstanceWindowRow < UIWidget
+  height: 14
+
+  TibiaText
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    phantom: true
+
+  TibiaText
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    phantom: true
+
+InstanceIcon < UIWidget
+  size: 15 15
+  phantom: true
+
+InstanceLossBar < TibiaProgressBar
+  fill-source: /images/bars/progressbar-orange-large
+  phantom: false
+
+InstanceRestoreRow < UIWidget
+  height: 20
+
+  UIWidget
+    id: branch
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    size: 7 7
+    image-source: /images/ui/hierarchy-branch
+    phantom: true
+
+  UIWidget
+    id: icon
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.horizontalCenter: parent.left
+    margin-left: 18
+    phantom: true
+
+  TibiaText
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 29
+    text-auto-resize: true
+    phantom: true
+
+  TibiaButton
+    id: button
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    size: 20 20
+    padding: 0
+    icon-align: center
+
+InstanceWindow < MiniWindow
+  id: instanceWindow
+  height: 196
+  caption: Instances
+  caption-icon: /game_instance/images/icon-instance-widget
+  header-buttons: contextMenuButton lockButton
+  @onOpen: modules.game_instance.onMiniWindowOpen()
+  @onClose: modules.game_instance.onMiniWindowClose()
+  &save: true
+
+  // no MiniWindowContents: the height is fixed and nothing scrolls
+  UIWidget
+    id: contentsPanel
+    anchors.top: miniwindowHeader.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 1 4 4 4
+    padding: 6 5 3 5
+    phantom: true
+
+    InstanceWindowRow
+      id: situation
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+
+    TibiaHorizontalSeparator
+      id: underSituation
+      anchors.top: situation.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+
+    InstanceWindowRow
+      id: time
+      anchors.top: underSituation.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+
+    // compact view
+    UIWidget
+      id: gain
+      anchors.top: time.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 1
+      height: 15
+
+      TibiaText
+        id: name
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        text-auto-resize: true
+        phantom: true
+
+      TibiaText
+        id: experience
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text-auto-resize: true
+        phantom: true
+
+      InstanceIcon
+        id: experienceIcon
+        anchors.right: experience.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 2
+        image-source: /game_instance/images/experience-grey
+
+      TibiaText
+        id: loot
+        anchors.right: experienceIcon.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 5
+        text-auto-resize: true
+        phantom: true
+
+      InstanceIcon
+        id: lootIcon
+        anchors.right: loot.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 2
+        image-source: /game_instance/images/loot-grey
+
+    UIWidget
+      id: full
+      anchors.top: time.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      phantom: true
+
+      InstanceLossBar
+        id: last
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.horizontalCenter
+        margin-top: 6
+        margin-right: 1
+
+        InstanceIcon
+          id: loot
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.horizontalCenter: parent.horizontalCenter
+          image-source: /game_instance/images/loot-grey
+
+        UIWidget
+          id: divider
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.horizontalCenter: parent.horizontalCenter
+          size: 1 12
+          background-color: #ffffff50
+          phantom: true
+
+        InstanceIcon
+          id: experience
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.horizontalCenter: parent.horizontalCenter
+          margin-left: 12
+          image-source: /game_instance/images/experience-grey
+
+      InstanceLossBar
+        id: first
+        anchors.top: parent.top
+        anchors.left: parent.horizontalCenter
+        anchors.right: parent.right
+        margin-top: 6
+        margin-left: 1
+
+        InstanceIcon
+          id: loot
+          anchors.centerIn: parent
+          image-source: /game_instance/images/loot-grey
+
+      TibiaHorizontalSeparator
+        id: underBars
+        anchors.top: last.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+
+      TibiaTextWhite
+        id: restore
+        anchors.top: underBars.bottom
+        anchors.left: parent.left
+        margin-top: 5
+        height: 14
+        text-auto-resize: true
+        !text: tr('Restore')
+
+      InstanceRestoreRow
+        id: hours
+        anchors.top: restore.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 2
+
+      InstanceRestoreRow
+        id: experience
+        anchors.top: hours.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 1
+
+      TibiaHorizontalSeparator
+        id: underRestore
+        anchors.top: experience.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+
+      TibiaButton
+        id: map
+        anchors.top: underRestore.bottom
+        anchors.left: parent.left
+        anchors.right: parent.horizontalCenter
+        margin-top: 5
+        margin-right: 2
+        !text: tr('Map')
+        !tooltip: tr('Show the closest hunt with instances on the map.')
+        @onClick: modules.game_instance.showOnMap()
+
+      TibiaButton
+        id: more
+        anchors.top: underRestore.bottom
+        anchors.left: parent.horizontalCenter
+        anchors.right: parent.right
+        margin-top: 5
+        margin-left: 2
+        !text: tr('See more')
+        !tooltip: tr('How instances work and which hunts have them.')
+        @onClick: modules.game_instance.showMore()
+
+// ---------------------------------------------------------------- confirmation of a purchase
+
+InstancePriceLine < UIWidget
+  height: 18
+
+  TibiaText
+    id: turn
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: coin
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    image-source: /images/icons/icon-goldcoin
+    image-auto-resize: true
+    phantom: true
+
+  TibiaText
+    id: price
+    anchors.right: coin.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 5
+    text-auto-resize: true
+    phantom: true
+
+// the Lua gives the height: it follows the prices and the lines of the note
+InstancePurchase < TibiaMainDialog
+  id: instancePurchase
+  !text: tr('Confirm Purchase')
+  size: 430 215
+
+  TibiaFrame1PixelDownBackdrop
+    id: picture
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 80 80
+
+    UIWidget
+      id: image
+      anchors.centerIn: parent
+      size: 45 45
+      image-smooth: false
+      phantom: true
+
+  TibiaTextWhite
+    id: name
+    anchors.top: parent.top
+    anchors.left: picture.right
+    anchors.right: parent.right
+    margin-left: 12
+    height: 14
+
+  TibiaHorizontalSeparator
+    id: underName
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  TibiaTextCaption
+    id: gain
+    anchors.top: underName.bottom
+    anchors.left: name.left
+    margin-top: 7
+    text-auto-resize: true
+
+  TibiaText
+    id: gained
+    anchors.top: gain.top
+    anchors.right: parent.right
+    text-auto-resize: true
+
+  UIWidget
+    id: prices
+    anchors.top: gain.bottom
+    anchors.left: name.left
+    anchors.right: parent.right
+    margin-top: 2
+    phantom: true
+    layout:
+      type: verticalBox
+      fit-children: true
+
+  TibiaCurrentBalanceView
+    id: balance
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    balance-type: GoldCoin
+    width: 180
+
+  TibiaButton
+    id: cancel
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 86
+    !text: tr('Cancel')
+
+  TibiaButtonBlue
+    id: buy
+    anchors.right: cancel.left
+    anchors.bottom: parent.bottom
+    margin-right: 5
+    width: 86
+    !text: tr('Buy')
+
+  TibiaHorizontalSeparator
+    id: underNote
+    anchors.bottom: cancel.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10
+
+  TibiaTextWrap
+    id: note
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: underNote.top
+    margin-left: 18
+    margin-bottom: 8
+    text-auto-resize: true
+
+  UIWidget
+    id: noteIcon
+    anchors.left: parent.left
+    anchors.top: note.top
+    margin-top: 1
+    margin-left: 1
+    size: 11 11
+    image-source: /game_instance/images/note
+    phantom: true
+
+  TibiaHorizontalSeparator
+    id: underPrices
+    anchors.bottom: note.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 8
+
+// ---------------------------------------------------------------- how it works and where
+
+InstanceHuntLine < UIWidget
+  height: 24
+
+  UIWidget
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    size: 12 12
+    image-source: /game_instance/images/icon-instance-widget
+    phantom: true
+
+  TibiaTextElide
+    id: name
+    anchors.left: icon.right
+    anchors.right: map.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    margin-right: 6
+    height: 14
+    phantom: true
+
+  TibiaButton
+    id: map
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 64
+    !text: tr('Map')
+
+InstanceMore < TibiaMainDialog
+  id: instanceMore
+  !text: tr('Instances')
+  size: 420 380
+  @onEnter: modules.game_instance.closeMore()
+  @onEscape: modules.game_instance.closeMore()
+
+  TibiaTextWrap
+    id: rules
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-auto-resize: true
+
+  TibiaTextWhite
+    id: title
+    anchors.top: rules.bottom
+    anchors.left: parent.left
+    margin-top: 10
+    text-auto-resize: true
+    !text: tr('Hunts with instances')
+
+  TibiaButton
+    id: close
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 86
+    !text: tr('Close')
+    @onClick: modules.game_instance.closeMore()
+
+  TibiaHorizontalSeparator
+    id: line
+    anchors.bottom: close.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 10
+
+  TibiaFrame1PixelDownBackdrop
+    id: frame
+    anchors.top: title.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: line.top
+    margin-top: 6
+    margin-bottom: 10
+
+  TibiaScrollView
+    id: hunts
+    anchors.fill: frame
+    margin: 2
+    scroll-bar-as-needed: true
+    layout:
+      type: verticalBox

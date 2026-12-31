@@ -45,6 +45,7 @@ local ICON_PRO = '/game_bossdifficulty/images/bds_pro_icon'
 local window
 local state -- { selectionId, bossId, leader, minLevel, groupCap, personalCap, pity, players, bossName, level, effects, rewards }
 local updating = false
+local instance -- { commonProblem, copyProblem }: this leader may also fight in a copy of the room (EXTENSION of our server)
 
 -- ---------------------------------------------------------------- sending
 
@@ -134,12 +135,27 @@ local function drawBoss(content)
     content.bossBox:setText(name)
 end
 
+local function drawInstance()
+    local box = window.content.instance
+    box:setVisible(instance ~= nil and state ~= nil and state.leader)
+    if instance then
+        local problem = instance.copyProblem
+        box:setEnabled(problem == '' and instance.commonProblem == '')
+        if problem ~= '' or instance.commonProblem ~= '' then
+            box:setTooltip(trServer(problem ~= '' and problem or instance.commonProblem))
+        else
+            box:setTooltip(tr('A copy of the room that is only yours. The common room stays free for the others.'))
+        end
+    end
+end
+
 local function draw()
     if not window or not state then
         return
     end
     local content = window.content
     drawBoss(content)
+    drawInstance()
     content.groupValue:setText(tostring(state.groupCap))
     content.personalValue:setText(tostring(state.personalCap))
     content.bonusValue:setText(string.format('%g%%', math.floor(state.pity / PITY_SCALE * 100 + 0.5) / 100)) -- two decimals at most
@@ -190,6 +206,7 @@ local function hideWindow()
         stopAnimations()
         window:hide()
     end
+    instance = nil
 end
 
 -- ---------------------------------------------------------------- user input
@@ -294,6 +311,29 @@ local function setCooldownMask(mask)
     draw()
 end
 
+-- who may choose the room is told by the module of the copies; nil when there is no choice
+function setInstance(choice)
+    instance = choice
+    if not window then
+        return
+    end
+    local box = window.content.instance
+    updating = true
+    box:setChecked(false)
+    updating = false
+    -- with the common room taken there is only the copy left
+    if choice and choice.commonProblem ~= '' and choice.copyProblem == '' then
+        box:setChecked(true)
+    end
+    drawInstance()
+end
+
+local function onInstanceChange(_, checked)
+    if not updating and instance then
+        modules.game_instance.sendRoom(checked and 'copy' or 'common')
+    end
+end
+
 local function onCooldownOpcode(_, _, buffer)
     setCooldownMask(tonumber(buffer) or 0)
 end
@@ -312,6 +352,7 @@ function bossDifficultyController:onInit()
     stopAnimations() -- they only run while the window is open
     content.creature:setSharpScaling(true) -- smoothTextureFiltering: false
     content.level.onValueChange = onLevelValueChange
+    content.instance.onCheckChange = onInstanceChange
     content.startButton.onClick = function() bossDifficultyController:start() end
     content.cancelButton.onClick = function() bossDifficultyController:requestClose() end
     ProtocolGame.unregisterOpcode(OPCODE_WINDOW)
