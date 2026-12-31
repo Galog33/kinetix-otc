@@ -73,8 +73,8 @@ end
 
 local MEMBERS = { row('members', 7, 0, 3, 124),
     row(1, 'Aldo', 4, 120, 1, 1, 3, 'the Leader', 'the Founder', NOW - 100 * DAY, 0, 1),
-    row(2, 'Berta', 2, 99, 1, 2, 2, 'a Vice-Leader', '', NOW - 90 * DAY, 0, 0),
-    row(4, 'Dora', 1, 40, 0, 3, 1, 'a Member', 'the Loud', NOW - 9 * DAY, NOW + 9 * DAY, 1) }
+    row(2, 'Berta', 2, 99, 1, 2, 2, 'a Vice-Leader', '', NOW - 90 * DAY, 0, 0, 0),
+    row(4, 'Dora', 1, 40, 0, 3, 1, 'a Member', 'the Loud', NOW - 9 * DAY, NOW + 9 * DAY, 1, 1) }
 
 local function fill()
     for i = 5, 30 do
@@ -269,6 +269,9 @@ local function tour(name)
             for _, id in ipairs({ 'rankButton', 'titleButton', 'excludeButton', 'leaderButton' }) do
                 eq(tab[id]:isEnabled(), true, id)
             end
+            eq(tab.promotionButton:isEnabled(), false, 'a vice leader')
+            eq(tab.excludeButton:getX() + tab.excludeButton:getWidth() < tab.leaderButton:getX(), true, 'exclude')
+            eq(tab.leaderButton:getX() + tab.leaderButton:getWidth() < tab.pager:getX(), true, 'room for the pager')
             tab.table:setSorting(4)
             eq(lastSent(), 'members\t7\t0\tlevel\t')
             answer(unpack(MEMBERS))
@@ -284,6 +287,42 @@ local function tour(name)
         end)
     end)
     shot('rank')
+    -- the window below is free again only after the dialog is gone
+    step(function() topDialog('GuildChoiceDialog').cancelButton:onClick() end)
+    step(function()
+        test(name .. ' automatic promotion of a member', function()
+            local tab = panel('members')
+            tab.table:selectRow(tab.table.rows[3])
+            assert(tab.table.rows[3]:getTooltip():find(tr('This character is not promoted automatically.'), 1, true), 'tooltip')
+            eq(tab.promotionButton:isEnabled(), true)
+            tab.promotionButton:onClick()
+            local dialog = topDialog('GuildChoiceDialog')
+            eq(dialog.choice:getCurrentOption().data, 1)
+            dialog.okButton:onClick()
+            assert(lastSent():find('hold-member', 1, true) == nil, 'nothing new')
+        end)
+    end)
+    step(function()
+        test(name .. ' automatic promotion is given back', function()
+            panel('members').promotionButton:onClick()
+            topDialog('GuildChoiceDialog').choice:setCurrentOptionByData(0)
+        end)
+    end)
+    shot('promotion')
+    step(function()
+        test(name .. ' promotion sends', function()
+            topDialog('GuildChoiceDialog').okButton:onClick()
+            eq(lastSent(), 'hold-member\t4\t0')
+        end)
+    end)
+    step(function()
+        test(name .. ' change rank again', function()
+            local tab = panel('members')
+            tab.table:selectRow(tab.table.rows[2])
+            tab.rankButton:onClick()
+            topDialog('GuildChoiceDialog').choice:setCurrentOptionByData(4)
+        end)
+    end)
     step(function()
         test(name .. ' rank sends', function()
             topDialog('GuildChoiceDialog').okButton:onClick()

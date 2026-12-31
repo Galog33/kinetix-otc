@@ -679,11 +679,21 @@ GuildMembersTab < GuildTab
     !tooltip: tr('A title is only a text behind the name of the member.')
 
   GuildIconButton
-    id: excludeButton
-    icon: /images/icons/icon-no
+    id: promotionButton
+    icon: /game_store/images/store-flag-expires
     anchors.left: titleButton.right
     anchors.bottom: parent.bottom
     margin-left: 7
+    !text: tr('Promotion')
+    !tooltip: tr('Says whether the member gets ranks automatically when their conditions are fulfilled.')
+
+  GuildIconButton
+    id: excludeButton
+    icon: /images/icons/icon-no
+    anchors.left: promotionButton.right
+    anchors.bottom: parent.bottom
+    margin-left: 7
+    width: $button-width-wide
     !text: tr('Exclude')
 
   GuildIconButton

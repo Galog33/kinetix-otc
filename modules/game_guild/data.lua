@@ -104,6 +104,7 @@ GuildSuccess = {
     ['change-terms'] = 'Your terms have been sent. The other guild has to answer.',
     ['accept-war'] = 'The war begins with the next server save.',
     ['rank-goal'] = 'The automatic promotion has been saved.',
+    ['hold-member'] = 'The automatic promotion has been saved.',
     ['announce'] = 'The event has been announced.',
     ['change-event'] = 'The event has been saved.',
     ['cancel-event'] = 'The event has been cancelled.',
@@ -153,6 +154,8 @@ GuildNews = {
     { '%s changed the event %s.', 'who', 'detail', icon = GuildIcons.Pencil },
     { '%s cancelled the event %s.', 'who', 'detail', icon = GuildIcons.No },
     { '%s was promoted automatically: %s.', 'who', 'detail', icon = GuildIcons.Up },
+    { '%s turned off the automatic promotion of %s.', 'who', 'whom', icon = GuildIcons.Hourglass },
+    { '%s turned on the automatic promotion of %s.', 'who', 'whom', icon = GuildIcons.Hourglass },
 }
 
 WarEnds = { 'Kill limit', 'Time is up', 'Surrender', 'Guild disbanded' }
