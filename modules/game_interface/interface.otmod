@@ -57,6 +57,8 @@ Module
     - game_creatureinformation
     - game_rewardwall
     - game_anniversary
+    - game_instance
+    - game_battlepass
     - game_bossdifficulty
     - game_botwindow
     - game_compendium

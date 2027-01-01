@@ -62,6 +62,7 @@ local function box(key) return options.panels.interfaceHUD:recursiveGetChildById
 step(function()
     g_minimap.saveOtmm = function() end -- the explored minimap of the user stays as it is
     g_game.setClientVersion(g_game.getFixedClientVersion())
+    g_game.setProtocolVersion(1540)
     if EnterGame and EnterGame.hide then EnterGame.hide() end
     local file = assert(io.open(RECORD, 'w'))
     file:write('< 100 000F\n< 200000 1D\n')

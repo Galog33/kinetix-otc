@@ -4312,6 +4312,26 @@ function UIMinimap:setMaxZoom(maxZoom) end
 ---@return boolean
 function UIMinimap:floorUp() end
 
+--- A piece of a line around an area, from the corner of a tile to the corner of another on the same row or column.
+---@param z integer
+---@param fromX integer
+---@param fromY integer
+---@param toX integer
+---@param toY integer
+function UIMinimap:addOutline(z, fromX, fromY, toX, toY) end
+
+--- A row of tiles inside of the line, from the first to the last column: what is not in any row of the floor gets darker.
+---@param z integer
+---@param y integer
+---@param firstX integer
+---@param lastX integer
+function UIMinimap:addOutlinedRow(z, y, firstX, lastX) end
+
+function UIMinimap:clearOutline() end
+
+---@param color Color | string
+function UIMinimap:setOutlineColor(color) end
+
 ---@return boolean
 function UIMinimap:floorDown() end
 

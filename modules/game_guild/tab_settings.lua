@@ -47,7 +47,8 @@ function Tabs.settings.create(panel)
         'disbanded is gone at once, and its guildhall is cleared with the next server save.'))
     panel.endBox.leaderButton.onClick = function() selectGuildTab('members') end
     panel.endBox.disbandButton.onClick = function()
-        askGuildName(tr('Disband Guild'), tr('This cannot be undone. All members lose their guild.'), function(name)
+        askGuildName(tr('Disband Guild'), tr('This cannot be undone. All members lose their guild, and the ' ..
+            'gold left in its bank account is lost. Withdraw it first.'), function(name)
             sendGuildRequest('disband', name)
         end)
     end

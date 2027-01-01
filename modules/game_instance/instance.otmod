@@ -1,0 +1,9 @@
+Module
+  name: game_instance
+  description: Own copy of a hunt or of the room of a boss, for one player or a party
+  author: Kinetix
+  sandboxed: true
+  scripts: [ line, day, instance ]
+  dependencies: [ game_interface ]
+  @onLoad: instanceController:init()
+  @onUnload: instanceController:terminate()

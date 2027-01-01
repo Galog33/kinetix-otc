@@ -79,6 +79,8 @@ local function findWearItem()
 end
 
 step(function()
+    g_game.setClientVersion(g_game.getFixedClientVersion())
+    g_game.setProtocolVersion(1540)
     if EnterGame and EnterGame.hide then EnterGame.hide() end
     for _, name in ipairs({ 'getLocalPlayer', 'isOnline' }) do real[name] = g_game[name] end
     Api.saveData = function() end

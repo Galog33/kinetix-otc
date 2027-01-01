@@ -24,7 +24,8 @@ local EVENT = { '#id', '#guild', 'guildName', '#emblem', '#startsAt', '?public',
 -- answers that are a list: where the page begins in the first line, and the fields of an entry
 local LISTS = {
     ['list'] = { 2, { '#id', 'name', '#emblem', '#members', '#online', '?active', '?takesApplications' } },
-    ['members'] = { 3, join(FACE, { '#rank', '#rankLevel', 'rankName', 'title', '#joinedAt', '#leavesAt', '?premium' }) },
+    ['members'] = { 3, join(FACE, { '#rank', '#rankLevel', 'rankName', 'title', '#joinedAt', '#leavesAt', '?premium',
+        '?held' }) },
     ['invitations'] = { 2, join(FACE, { '#at' }) },
     ['applications'] = { 2, join(FACE, { '#at', 'message' }) },
     ['events'] = { 2, EVENT },

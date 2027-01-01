@@ -1,0 +1,1269 @@
+// Window of the battle pass. The official game has none: the layout is ours, with the components of the client.
+
+// a creature, an item or an image in the middle of a sunken square: showPassPicture (texts.lua)
+PassPicture < TibiaFrame1PixelDownBackdrop
+  size: 68 68
+
+  UICreature
+    id: creature
+    size: 64 64
+    anchors.centerIn: parent
+    creature-center: true
+    phantom: true
+    visible: false
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.centerIn: parent
+    virtual: true
+    phantom: true
+    visible: false
+
+  UIWidget
+    id: image
+    anchors.centerIn: parent
+    image-auto-resize: true
+    phantom: true
+    visible: false
+
+PassLevel < TibiaFrame1PixelDownBackdrop
+  size: 52 46
+
+  TibiaTextCaption
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 14
+    text-align: center
+    !text: tr('Level')
+    phantom: true
+
+  TibiaText
+    id: value
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 18
+    text-align: center
+    color: #f0c040
+    phantom: true
+
+PassBar < TibiaProgressBar
+
+PassGreenBar < TibiaProgressBar
+  fill-source: /images/bars/progressbar-green-large
+
+// small images that say what the text at their side is about
+PassIcon < UIWidget
+  image-auto-resize: true
+  phantom: true
+
+PassPointsIcon < PassIcon
+  image-source: /game_battlepass/images/icon-points
+
+PassHourglass < PassIcon
+  image-source: /images/icons/icon-cooldown-finished
+
+PassCheck < PassIcon
+  image-source: /game_questlog/images/icon-checkmark
+
+PassLock < PassIcon
+  image-source: /images/icons/icon-lock-grey
+
+// over a mission that is not there yet
+PassBigLock < UIWidget
+  size: 18 28
+  image-source: /images/icons/icon-lock-grey
+  image-smooth: false
+  opacity: 0.7
+  phantom: true
+
+// "Exchange" with its arrow
+PassExchangeButton < TibiaButton
+  width: 76
+  padding-left: 18
+  text-offset: 6 1
+  icon: /images/icons/icon-refresh
+  icon-align: left
+  icon-offset: 5 0
+  !text: tr('Exchange')
+
+  $pressed:
+    text-offset: 7 2
+
+// missions ----------------------------------------------------------------------------------------------------------
+
+PassWeekButton < TibiaButton
+  size: 86 26
+  font: $font-default
+  color: $text-dialog
+
+  PassIcon
+    id: mark
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    margin-left: 7
+
+  // of a week that did not begin yet
+  $on:
+    image-source: /images/ui/buttons/button-grey-up
+    color: $text-disabled
+    text-offset: 5 1
+
+  $checked:
+    image-source: /images/ui/buttons/button-blue-down
+    color: $text-white
+    text-offset: 0 1
+
+  $on checked:
+    image-source: /images/ui/buttons/button-blue-down
+    color: $text-white
+    text-offset: 5 1
+
+PassMissionCard < TibiaFrame2PixelUpFilledWithCaption
+  size: 239 192
+
+  PassPicture
+    id: picture
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin: 25 0 0 9
+
+  PassBigLock
+    id: padlock
+    anchors.centerIn: picture
+    visible: false
+
+  PassCheck
+    id: check
+    anchors.right: picture.right
+    anchors.bottom: picture.bottom
+    margin: 0 3 3 0
+    visible: false
+
+  PassIcon
+    id: medal
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 26 9 0 0
+    phantom: false
+
+  PassPointsIcon
+    id: coin
+    anchors.top: parent.top
+    anchors.left: picture.right
+    margin: 30 0 0 9
+
+  TibiaText
+    id: points
+    anchors.top: parent.top
+    anchors.left: coin.right
+    anchors.right: medal.left
+    margin: 26 2 0 5
+    height: 16
+    color: #f0c040
+    phantom: true
+
+  TibiaTextWrap
+    id: name
+    anchors.top: points.bottom
+    anchors.left: picture.right
+    anchors.right: medal.left
+    margin: 3 2 0 9
+    height: 46
+    text-align: topleft
+    color: $text-white
+    phantom: true
+
+  TibiaTextWrap
+    id: goal
+    anchors.top: picture.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 9 9 0 9
+    height: 45
+    text-align: topleft
+    phantom: true
+
+  PassExchangeButton
+    id: exchange
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 9 10 0
+
+  PassGreenBar
+    id: progress
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 91 10 9
+
+// a medal and how many missions of it are finished
+PassRankCount < UIWidget
+  size: 73 62
+  phantom: false
+
+  PassIcon
+    id: medal
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+
+  TibiaText
+    id: count
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 16
+    text-align: center
+    phantom: true
+
+// the last one tells of the whole week
+PassWeekCard < TibiaFrame2PixelUpFilledWithCaption
+  size: 239 192
+
+  TibiaGuiHelp
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin: 4 5 0 0
+    !tooltip: tr('You lose no mission by missing a week.') .. '\n' .. tr('Its missions stay open until the season ends.')
+
+  UIWidget
+    id: ranks
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 25 9 0 9
+    height: 62
+    phantom: true
+    layout:
+      type: horizontalBox
+
+  PassPointsIcon
+    id: coin
+    anchors.top: ranks.bottom
+    anchors.left: parent.left
+    margin: 11 0 0 10
+
+  TibiaText
+    id: points
+    anchors.verticalCenter: coin.verticalCenter
+    anchors.left: coin.right
+    anchors.right: parent.right
+    margin: 0 9 0 5
+    height: 16
+    color: #f0c040
+    phantom: true
+
+  PassHourglass
+    id: hourglass
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin: 0 0 13 10
+
+  TibiaTextWrap
+    id: text
+    anchors.verticalCenter: hourglass.verticalCenter
+    anchors.left: hourglass.right
+    anchors.right: parent.right
+    margin: 0 8 0 8
+    height: 30
+    text-align: left
+    phantom: true
+
+  PassGreenBar
+    id: progress
+    anchors.top: points.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 4 9 0 9
+
+PassDailyCard < TibiaFrame2PixelUpFilled
+  size: 104 260
+
+  PassPicture
+    id: picture
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 9
+
+  PassBigLock
+    id: padlock
+    anchors.centerIn: picture
+    visible: false
+
+  PassCheck
+    id: check
+    anchors.right: picture.right
+    anchors.bottom: picture.bottom
+    margin: 0 3 3 0
+    visible: false
+
+  TibiaText
+    id: points
+    anchors.top: picture.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin: 6 0 0 7
+    text-auto-resize: true
+    color: #f0c040
+    phantom: true
+
+  PassPointsIcon
+    id: coin
+    anchors.verticalCenter: points.verticalCenter
+    anchors.right: points.left
+    margin-right: 4
+
+  TibiaTextWrap
+    id: name
+    anchors.top: picture.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 25 4 0 4
+    height: 30
+    text-align: top
+    color: $text-white
+    phantom: true
+
+  TibiaTextWrap
+    id: goal
+    anchors.top: name.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 3 4 0 4
+    height: 62
+    text-align: top
+    phantom: true
+
+  PassGreenBar
+    id: progress
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: exchange.top
+    margin: 0 7 5 7
+
+  PassExchangeButton
+    id: exchange
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 7 8 7
+
+PassMissionsTab < UIWidget
+  anchors.fill: parent
+
+  TibiaFrame2PixelUpFilled
+    id: season
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 232 186
+
+    UIWidget
+      id: view
+      anchors.fill: parent
+      margin: 4
+      clipping: true
+      phantom: true
+
+      UIWidget
+        id: road
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin: -92 0 0 -482
+        size: 1280 352
+        phantom: true
+
+      UICreature
+        id: creature
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        margin-top: 42
+        size: 64 64
+        creature-center: true
+        phantom: true
+
+    UIWidget
+      id: shade
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 4 4 4
+      height: 44
+      background-color: #000000c0
+      phantom: true
+
+      TibiaText
+        id: name
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 6 40 0 6
+        height: 16
+        color: #f0c040
+        phantom: true
+
+      TibiaText
+        id: week
+        anchors.top: name.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 0 40 0 6
+        height: 16
+        phantom: true
+
+    TibiaButton
+      id: history
+      anchors.verticalCenter: shade.verticalCenter
+      anchors.right: shade.right
+      margin-right: 7
+      size: 30 30
+      icon: /images/icons/icon-info-list
+      icon-align: center
+      !tooltip: tr('What this character did in the seasons that are over.')
+
+  TibiaFrame2PixelUpFilledWithCaption
+    id: daily
+    anchors.top: season.bottom
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 232
+    margin-top: 6
+    !text: tr('Daily Missions')
+
+    UIScrollArea
+      id: list
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: time.top
+      margin: 23 7 6 9
+      layout:
+        type: grid
+        cell-size: 104 260
+        cell-spacing: 5
+        flow: true
+
+    // the day that is left
+    PassBar
+      id: time
+      phantom: false
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 0 9 9 9
+
+  TibiaFrame2PixelUpFilledWithCaption
+    id: progress
+    anchors.top: parent.top
+    anchors.left: season.right
+    anchors.right: parent.right
+    margin-left: 6
+    height: 84
+    !text: tr('Your Progress')
+
+    PassLevel
+      id: level
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 26 0 0 9
+
+    PassPointsIcon
+      id: coin
+      anchors.top: parent.top
+      anchors.left: level.right
+      margin: 31 0 0 14
+
+    TibiaTextWhite
+      id: nextLabel
+      anchors.top: parent.top
+      anchors.left: coin.right
+      margin: 27 0 0 6
+      size: 200 16
+      !text: tr('Next level')
+
+    PassBar
+      id: points
+      phantom: false
+      anchors.top: nextLabel.bottom
+      anchors.left: level.right
+      margin: 6 0 0 14
+      width: 372
+
+    PassHourglass
+      id: hourglass
+      anchors.top: parent.top
+      anchors.left: points.right
+      margin: 28 0 0 16
+
+    TibiaTextWhite
+      id: ends
+      anchors.top: parent.top
+      anchors.left: hourglass.right
+      margin: 27 0 0 6
+      size: 200 16
+      !text: tr('The season ends in')
+
+    PassBar
+      id: end
+      anchors.top: ends.bottom
+      anchors.left: points.right
+      anchors.right: parent.right
+      margin: 6 10 0 16
+
+  UIWidget
+    id: weeks
+    anchors.top: progress.bottom
+    anchors.left: season.right
+    anchors.right: parent.right
+    margin: 6 0 0 6
+    height: 26
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  TibiaScrollView
+    id: cards
+    scroll-bar-as-needed: true
+    anchors.top: weeks.bottom
+    anchors.left: season.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 6 0 0 6
+    layout:
+      type: grid
+      cell-size: 239 192
+      cell-spacing: 6
+      flow: true
+
+// the road ----------------------------------------------------------------------------------------------------------
+
+// what a chest has, in a frame of the color of its kind (showPlate, texts.lua); the great ones are larger
+PassPlate < UIWidget
+  size: 50 50
+  image-source: /images/ui/rarity_frames-34
+  image-clip: 0 0 34 34
+  // the shade at the edges stays there on a larger plate
+  image-border: 12
+  phantom: false
+  focusable: false
+  cursor: pointer
+
+  UICreature
+    id: creature
+    size: 64 64
+    anchors.centerIn: parent
+    creature-center: true
+    phantom: true
+    visible: false
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 4
+    virtual: true
+    phantom: true
+    visible: false
+
+  UIWidget
+    id: image
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    image-auto-resize: true
+    phantom: true
+    visible: false
+
+  UILabel
+    id: amount
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 3 3 3
+    height: 13
+    font: verdana-11px-rounded
+    color: #ffffff
+    background-color: #000000a0
+    text-align: center
+    phantom: true
+
+  // it waits to be opened
+  UIWidget
+    id: glow
+    anchors.fill: parent
+    border-width: 2
+    border-color: #ffe27a
+    visible: false
+    phantom: true
+
+  PassCheck
+    id: check
+    anchors.centerIn: parent
+    visible: false
+
+  $on:
+    size: 80 80
+
+PassChest < UIWidget
+  size: 48 48
+  phantom: false
+  cursor: pointer
+  focusable: false
+
+  // it waits to be opened
+  UIWidget
+    id: glow
+    anchors.fill: parent
+    border-width: 1
+    border-color: #ffe27a
+    background-color: #ffe27a40
+    visible: false
+    phantom: true
+
+  UIItem
+    id: item
+    size: 32 32
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 7
+    virtual: true
+    phantom: true
+
+  PassLock
+    id: padlock
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin: 0 3 6 0
+    visible: false
+
+PassMark < UIWidget
+  size: 28 22
+  image-source: /images/ui/2pixel-up-frame-borderimage-dark
+  image-border: 2
+  font: $font-default
+  color: $text-disabled
+  text-align: center
+  text-offset: 0 1
+  phantom: true
+
+  // reached
+  $on:
+    image-source: /images/ui/buttons/button-gold-up
+    color: #ffffff
+
+PassStop < UIWidget
+  anchors.top: parent.top
+  anchors.left: parent.left
+  size: 128 352
+  phantom: true
+
+  PassMark
+    id: mark
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 181
+
+// the way between two levels; gold once it was walked
+PassWay < UIWidget
+  height: 8
+  background-color: #00000080
+  border-width: 1
+  border-color: #000000
+  phantom: true
+
+  $on:
+    background-color: #d8a830
+
+PassTrackName < UIWidget
+  background-color: #000000c0
+  border-width: 1
+  border-color: #777777
+  font: $font-default
+  color: $text-white
+  size: 78 22
+  text-align: center
+  text-offset: 0 1
+  phantom: true
+
+// below the road: the next chest and what one plays for
+PassGreatPrize < TibiaFrame2PixelUpFilled
+  size: 230 86
+  phantom: false
+  focusable: false
+  cursor: pointer
+
+  PassPlate
+    id: plate
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    size: 70 70
+    phantom: true
+
+  TibiaText
+    id: level
+    anchors.top: parent.top
+    anchors.left: plate.right
+    anchors.right: parent.right
+    margin: 10 8 0 10
+    height: 16
+    color: #f0c040
+    phantom: true
+
+  TibiaTextElide
+    id: name
+    anchors.top: level.bottom
+    anchors.left: plate.right
+    anchors.right: parent.right
+    margin: 2 8 0 10
+    height: 16
+    color: $text-white
+    phantom: true
+
+  PassBar
+    id: progress
+    anchors.left: plate.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 9 9 10
+
+PassRoadTab < UIWidget
+  anchors.fill: parent
+
+  PassLevel
+    id: level
+    anchors.top: parent.top
+    anchors.left: parent.left
+
+  PassPointsIcon
+    id: coin
+    anchors.top: parent.top
+    anchors.left: level.right
+    margin: 5 0 0 12
+
+  TibiaTextWhite
+    id: nextLabel
+    anchors.top: parent.top
+    anchors.left: coin.right
+    margin: 1 0 0 6
+    size: 200 16
+    !text: tr('Next level')
+
+  PassBar
+    id: points
+    phantom: false
+    anchors.top: nextLabel.bottom
+    anchors.left: level.right
+    margin: 6 0 0 12
+    width: 420
+
+  TibiaButtonGreen
+    id: collectAll
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-top: 23
+    width: 130
+    !text: tr('Collect All')
+
+  TibiaButton
+    id: here
+    anchors.right: collectAll.left
+    anchors.top: parent.top
+    margin: 23 6 0 0
+    width: 90
+    !text: tr('Go to Me')
+    !tooltip: tr('Shows the part of the road where you are.')
+
+  TibiaButton
+    id: buyLevel
+    anchors.right: here.left
+    anchors.top: parent.top
+    margin: 23 6 0 0
+    width: 110
+    !text: tr('Buy Levels')
+
+  UIScrollArea
+    id: view
+    anchors.top: level.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 352
+    horizontal-scrollbar: viewScrollBar
+    phantom: false
+
+  TibiaFrame1PixelDown
+    anchors.fill: view
+    phantom: true
+
+  PassTrackName
+    id: freeName
+    anchors.top: view.top
+    anchors.left: view.left
+    margin: 8 0 0 8
+    !text: tr('Free')
+
+  PassTrackName
+    id: premiumName
+    anchors.bottom: view.bottom
+    anchors.left: view.left
+    margin: 0 0 8 8
+    border-color: #f0c040
+    color: #f0c040
+    !text: tr('Premium')
+
+  TibiaHorizontalScrollBar
+    id: viewScrollBar
+    anchors.top: view.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1
+    step: 64
+
+  UIWidget
+    id: great
+    anchors.top: viewScrollBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 86
+    layout:
+      type: horizontalBox
+      spacing: 6
+
+// the shop ----------------------------------------------------------------------------------------------------------
+
+PassWareCard < TibiaFrame2PixelUpFilledWithCaption
+  size: 317 235
+
+  // the ware stands on the road of its season
+  TibiaFrame1PixelDown
+    id: stage
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 24 9 0 9
+    height: 100
+
+    UIWidget
+      id: road
+      anchors.fill: parent
+      margin: 1
+      phantom: true
+
+    UICreature
+      id: creature
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      margin-bottom: 4
+      size: 64 64
+      creature-center: true
+      phantom: true
+      visible: false
+
+    PassPlate
+      id: plate
+      anchors.centerIn: parent
+      size: 56 56
+      phantom: true
+      visible: false
+
+    PassCheck
+      id: check
+      anchors.top: parent.top
+      anchors.left: parent.left
+      margin: 8 0 0 8
+      visible: false
+
+  // folded over the right edge of the card, as in the shop of the task board
+  PassIcon
+    id: ribbon
+    anchors.top: stage.top
+    anchors.right: parent.right
+    margin: 6 -3 0 0
+
+  TibiaTextWrap
+    id: note
+    anchors.top: stage.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 7 10 0 10
+    height: 45
+    text-align: topleft
+    phantom: true
+
+  // how much of the price one has
+  PassBar
+    id: saved
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: buy.top
+    margin: 0 9 7 9
+
+  TibiaCurrencyView
+    id: price
+    anchors.left: parent.left
+    anchors.right: buy.left
+    anchors.verticalCenter: buy.verticalCenter
+    margin: 0 6 0 9
+    icon-id: BattlePassPoints
+    right-aligned: true
+
+  TibiaButtonGreen
+    id: buy
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 9 9 0
+    width: 110
+    !text: tr('Buy')
+
+PassShopTab < UIWidget
+  anchors.fill: parent
+
+  PassWeekButton
+    id: now
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 130 26
+    !text: tr('This Season')
+
+  PassWeekButton
+    id: past
+    anchors.top: parent.top
+    anchors.left: now.right
+    margin-left: 4
+    size: 150 26
+    !text: tr('Past Seasons')
+
+  PassPointsIcon
+    id: coin
+    anchors.verticalCenter: now.verticalCenter
+    anchors.left: past.right
+    margin-left: 14
+
+  TibiaTextElide
+    id: rule
+    anchors.verticalCenter: now.verticalCenter
+    anchors.left: coin.right
+    anchors.right: parent.right
+    margin-left: 6
+    height: 16
+
+  TibiaScrollView
+    id: list
+    scroll-bar-as-needed: true
+    anchors.top: now.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 8
+    layout:
+      type: grid
+      cell-size: 317 235
+      cell-spacing: 6
+      flow: true
+
+  TibiaText
+    id: empty
+    anchors.fill: list
+    text-align: center
+    visible: false
+    phantom: true
+
+// dialogs -----------------------------------------------------------------------------------------------------------
+
+// a line of the sums below: what it costs, what one has
+PassSumRow < UIWidget
+  height: 24
+  phantom: true
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.verticalCenter: value.verticalCenter
+    margin-right: 10
+    height: 16
+    phantom: true
+
+  TibiaCurrencyView
+    id: value
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 140
+    right-aligned: true
+
+// the same with the gold of the player, which follows it
+PassGoldRow < UIWidget
+  height: 24
+  phantom: true
+
+  TibiaText
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.verticalCenter: value.verticalCenter
+    margin-right: 10
+    height: 16
+    phantom: true
+
+  TibiaCurrentBalanceView
+    id: value
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 140
+    balance-type: GoldCoin
+
+// a prize, a purchase or an exchange; dialogs.lua makes it as high as what is in it
+PassDialog < TibiaMainDialog
+  size: 400 200
+
+  PassPlate
+    id: plate
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 84 84
+    phantom: true
+
+  TibiaText
+    id: caption
+    anchors.top: parent.top
+    anchors.left: plate.right
+    anchors.right: parent.right
+    margin: 2 0 0 12
+    height: 16
+    color: #f0c040
+
+  TibiaTextElide
+    id: name
+    anchors.top: caption.bottom
+    anchors.left: plate.right
+    anchors.right: parent.right
+    margin: 2 0 0 12
+    height: 16
+    color: $text-white
+
+  TibiaTextWrap
+    id: note
+    anchors.top: name.bottom
+    anchors.left: plate.right
+    margin: 6 0 0 12
+    width: 272
+    text-vertical-auto-resize: true
+
+  // what one should know before going on, or how the chest stands
+  TibiaTextWrap
+    id: warning
+    anchors.top: note.bottom
+    anchors.left: plate.right
+    margin: 6 0 0 12
+    width: 272
+    text-vertical-auto-resize: true
+    color: $text-message-warning
+
+  UIWidget
+    id: sums
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: line.top
+    margin-bottom: 4
+    height: 0
+    phantom: true
+    layout:
+      type: verticalBox
+
+  TibiaHorizontalSeparator
+    id: line
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 86
+    !text: tr('Close')
+
+  TibiaButtonGreen
+    id: actionButton
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    width: 130
+
+PassHistoryLine < TibiaFrame1PixelDownBackdrop
+  height: 58
+
+  PassLevel
+    id: level
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+
+  TibiaTextWhite
+    id: name
+    anchors.top: parent.top
+    anchors.left: level.right
+    margin: 8 0 0 10
+    text-auto-resize: true
+    phantom: true
+
+  PassIcon
+    id: premium
+    anchors.verticalCenter: name.verticalCenter
+    anchors.left: name.right
+    margin-left: 6
+    image-source: /images/icons/pic-premium
+    phantom: false
+    !tooltip: tr('Premium')
+
+  TibiaText
+    id: points
+    anchors.verticalCenter: name.verticalCenter
+    anchors.right: parent.right
+    margin-right: 10
+    text-auto-resize: true
+    color: #f0c040
+    phantom: true
+
+  PassPointsIcon
+    anchors.verticalCenter: name.verticalCenter
+    anchors.right: points.left
+    margin-right: 5
+
+  PassBar
+    id: progress
+    anchors.left: level.right
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin: 0 9 7 10
+
+// dialogs.lua makes it as high as its lines, up to five of them
+PassHistoryDialog < TibiaMainDialog
+  !text: tr('Past Seasons')
+  size: 460 320
+
+  TibiaScrollView
+    id: list
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: line.top
+    margin-bottom: 10
+    scroll-bar-as-needed: true
+    layout:
+      type: verticalBox
+      spacing: 4
+
+  TibiaHorizontalSeparator
+    id: line
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 86
+    !text: tr('Close')
+
+// the window --------------------------------------------------------------------------------------------------------
+
+PassWindow < TibiaMainDialog
+  id: battlePassWindow
+  !text: tr('Battle Pass')
+  size: 1000 640
+
+  TibiaDialogTabBar
+    id: tabBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    button-text-x-offset: 27
+
+  UIWidget
+    id: content
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: line.top
+    margin-top: 8
+    margin-bottom: 8
+
+  TibiaText
+    id: empty
+    anchors.fill: content
+    text-align: center
+    visible: false
+    phantom: true
+
+  TibiaHorizontalSeparator
+    id: line
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: 30
+
+  TibiaCurrentBalanceView
+    id: gold
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 130
+    balance-type: GoldCoin
+
+  TibiaCurrentBalanceView
+    id: coins
+    anchors.left: gold.right
+    anchors.bottom: parent.bottom
+    margin-left: 6
+    width: 90
+    balance-type: TibiaCoin
+
+  TibiaCurrencyView
+    id: purse
+    anchors.left: coins.right
+    anchors.bottom: parent.bottom
+    margin-left: 6
+    width: 80
+    icon-id: BattlePassPoints
+    right-aligned: true
+
+  TibiaButton
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    !text: tr('Close')
+
+  TibiaButtonGold
+    id: premiumButton
+    anchors.right: closeButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    width: 130
+
+    $disabled:
+      color: $text-white
+
+  TibiaTextPositive
+    id: positive
+    anchors.left: purse.right
+    anchors.right: premiumButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin: 0 10 0 10
+    height: 16
+    visible: false
+
+  TibiaTextError
+    id: negative
+    anchors.left: purse.right
+    anchors.right: premiumButton.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin: 0 10 0 10
+    height: 16
+    visible: false

@@ -21,6 +21,10 @@ local function whyNot(action, member)
         return onlyLeader()
     elseif action == 'exclude' then
         return onlyOfficers() or whyNotBelow(member)
+    elseif action == 'promotion' then
+        return guildRule('promotion') ~= 1 and tr('Automatic promotion is not available on this game world.') or onlyLeader()
+            or member.rankLevel ~= GuildLevel.Member and tr('Only members below the vice leaders are promoted automatically.')
+            or nil
     end
     if onlyLeader() then
         return onlyLeader()
@@ -45,6 +49,16 @@ end
 local function changeTitle(member)
     askGuildText(tr('Change Title'), tr('Which title should %s have? Without a text the title is taken away.', member.name),
         member.title, GuildLimit.Title, function(title) sendGuildRequest('give-title', member.id, title) end)
+end
+
+local function changePromotion(member)
+    askGuildChoice(tr('Automatic Promotion'), tr('Should %s get the ranks whose conditions are fulfilled?', member.name),
+        { { tr('Yes, automatically'), 0 }, { tr('No, only from other members'), 1 } }, member.held and 1 or 0,
+        function(held)
+            if (held == 1) ~= member.held then
+                sendGuildRequest('hold-member', member.id, held)
+            end
+        end)
 end
 
 local function exclude(member)
@@ -74,6 +88,7 @@ local function menu(member)
     end
     add('rank', 'Change Rank', changeRank)
     add('title', 'Change Title', changeTitle)
+    add('promotion', 'Automatic Promotion', changePromotion)
     add('exclude', 'Exclude', exclude)
     add('leader', 'Pass Leadership', passLeadership)
     if options[#options] == '-' then
@@ -89,12 +104,16 @@ local function updateButtons(member)
     end
     panel.rankButton:setDisabledReason(whyNot('rank', member))
     panel.titleButton:setDisabledReason(whyNot('title', member))
+    panel.promotionButton:setDisabledReason(whyNot('promotion', member))
     panel.excludeButton:setDisabledReason(whyNot('exclude', member))
     panel.leaderButton:setDisabledReason(whyNot('leader', member))
 end
 
 local function memberTooltip(member)
     local lines = { tr('Member since: %s', formatDay(member.joinedAt)) }
+    if member.held then
+        lines[#lines + 1] = tr('This character is not promoted automatically.')
+    end
     if member.leavesAt > 0 then
         lines[#lines + 1] = tr('This character will be deleted on %s.', formatDay(member.leavesAt))
     end
@@ -144,6 +163,7 @@ function Tabs.members.create(panel)
     end)
     panel.rankButton.onClick = function() changeRank(list:getSelected()) end
     panel.titleButton.onClick = function() changeTitle(list:getSelected()) end
+    panel.promotionButton.onClick = function() changePromotion(list:getSelected()) end
     panel.excludeButton.onClick = function() exclude(list:getSelected()) end
     panel.leaderButton.onClick = function() passLeadership(list:getSelected()) end
 end

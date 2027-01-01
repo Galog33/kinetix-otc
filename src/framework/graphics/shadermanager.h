@@ -42,6 +42,7 @@ public:
         TEXT_CENTER_UNIFORM = 19,
         MAP_TEXTURE_SIZE = 20,
         MAP_TEXEL_STEP = 21,
+        MAP_TILES = 22,
     };
 
     void init();

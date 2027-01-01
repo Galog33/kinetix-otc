@@ -1363,6 +1363,10 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UIMinimap>("anchorPosition", &UIMinimap::anchorPosition);
     g_lua.bindClassMemberFunction<UIMinimap>("fillPosition", &UIMinimap::fillPosition);
     g_lua.bindClassMemberFunction<UIMinimap>("centerInPosition", &UIMinimap::centerInPosition);
+    g_lua.bindClassMemberFunction<UIMinimap>("addOutline", &UIMinimap::addOutline);
+    g_lua.bindClassMemberFunction<UIMinimap>("addOutlinedRow", &UIMinimap::addOutlinedRow);
+    g_lua.bindClassMemberFunction<UIMinimap>("clearOutline", &UIMinimap::clearOutline);
+    g_lua.bindClassMemberFunction<UIMinimap>("setOutlineColor", &UIMinimap::setOutlineColor);
     g_lua.bindClassMemberFunction<UIMinimap>("setSatelliteMode", &UIMinimap::setSatelliteMode);
     g_lua.bindClassMemberFunction<UIMinimap>("setUseStaticMinimap", &UIMinimap::setUseStaticMinimap);
     g_lua.bindClassMemberFunction<UIMinimap>("isUseStaticMinimap", &UIMinimap::isUseStaticMinimap);

@@ -213,8 +213,7 @@ function onBazaarRules()
     destroyBazaarWindow()
     if isBazaarEnabled() then
         button = modules.game_mainpanel.addToggleButton('bazaarButton', tr('Open Char Bazaar'),
-            '/images/options/button_empty', toggle, false)
-        g_ui.createWidget('BazaarButtonIcon', button)
+            '/game_bazaar/images/button-bazaar', toggle, false)
         button:setOn(false)
     end
 end

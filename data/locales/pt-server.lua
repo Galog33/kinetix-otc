@@ -1,5 +1,5 @@
 -- Messages of the server (0xB4) in Portuguese, used by trServerMessage. Parts that change: {n} name, shown without its
--- English article; {d} number; {s} any text; {t} term or time, translated too; {p} optional plural s, not counted.
+-- English article; {d} number; {s} any text; {t} term or time, translated too; {w} a text that windows show too; {p} optional plural s, not counted.
 -- {1}, {2}... are the parts in the translation. The first line that fits wins: the more specific ones come before.
 -- Creature, item and spell names stay in English.
 modules.client_locales.installServerTexts('pt', {
@@ -35,6 +35,12 @@ modules.client_locales.installServerTexts('pt', {
         { 'It will disappear in {t}', 'Desaparece em {1}' }
     },
     texts = {
+        -- battle pass (kinetix-server, pass)
+        { "Battle Pass: you finished the mission '{w}' and got {d} points.", "Passe de Batalha: você concluiu a missão '{1}' e ganhou {2} pontos." },
+        { 'Battle Pass: you got {d} prizes that you left in a past season.', 'Passe de Batalha: você recebeu {1} recompensas que deixou em uma temporada passada.' },
+        { 'Battle Pass: {d} prizes of a past season do not fit yet. Make room for them and log in again.', 'Passe de Batalha: {1} recompensas de uma temporada passada ainda não cabem. Abra espaço e entre de novo.' },
+        { 'You are now at level {d} of the battle pass.', 'Você está agora no nível {1} do passe de batalha.' },
+        { 'You have the Premium Battle Pass of "{w}".', 'Você tem o Passe de Batalha Premium de "{1}".' },
         -- characters on sale (kinetix-server, sale_news.rs)
         { 'You were outbid in the auction of {s}. The current bid is {d} Tibia Coins.', 'Seu lance no leilão de {1} foi superado. O lance atual é de {2} Tibia Coins.' },
         { 'You bought {s} for {d} Tibia Coins. The character is now in your account.', 'Você comprou {1} por {2} Tibia Coins. O personagem já está na sua conta.' },
